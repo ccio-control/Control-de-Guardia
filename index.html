@@ -899,7 +899,7 @@ function renderVivo(){
   const P=R.rows.filter(r=>r.isP), NP=R.rows.filter(r=>!r.isP&&(r.tr>0||r.ru>0)), PSonly=R.rows.filter(r=>!r.isP&&r.tr===0&&r.ru===0&&r.pst>0);
   const cg=`<colgroup><col style="width:11%">${'<col>'.repeat(8)}${XP?'<col>':''}<col style="width:5.5%">${'<col>'.repeat(5+(XM?2:0))}${XA?'<col>':''}<col style="width:5%"></colgroup>`;
   let h=`<table class="rep">${cg}<thead>${cols}</thead><tbody>`;
-  h+=`<tr class="grp"><td colspan="${NC}">Programado (${P.length})</td></tr>`+P.map(line).join('')+(P.length?'':'<tr><td colspan="${NC}" class="note">Sin programa de guardia.</td></tr>');
+  h+=`<tr class="grp"><td colspan="${NC}">Programado (${P.length})</td></tr>`+P.map(line).join('')+(P.length?'':`<tr><td colspan="${NC}" class="note" style="text-align:left">Sin programa de guardia: cárgalo en Ingreso ②.</td></tr>`);
   if(NP.length) h+=`<tr class="grp"><td colspan="${NC}">No programado (${NP.length})</td></tr>`+NP.map(line).join('');
   const all=R.rows.filter(r=>r.isP||r.tr>0||r.ru>0||r.pst>0);
   h+=`</tbody><tfoot>${subt('Total guardia',all).replace('class="sub"','')}</tfoot></table>`;
@@ -940,7 +940,7 @@ function fitBox(box,maxFs,minFs,margin){ // alto fijo: se ajusta la letra y el e
   if(!ok) ok=[minFs,1];
   set(ok[0],ok[1]);
   const rows=t.querySelectorAll('tr').length, extra=H-t.offsetHeight;
-  if(extra>2&&rows){ set(ok[0],ok[1]+extra/rows/2); if(t.offsetHeight>H) set(ok[0],ok[1]); }
+  if(extra>2&&rows){ set(ok[0],Math.min(ok[1]+extra/rows/2,ok[0]*0.75)); if(t.offsetHeight>H) set(ok[0],ok[1]); }
   box.style.overflowY=t.offsetHeight>H+margin?'auto':'hidden';
 }
 function placeX(sel){ if(!sel){ placeX('#vTab'); placeX('#vDia'); return; } const box=$(sel); if(!box) return; const card=box.parentElement, ov=card.querySelector('.xov'), t=box.querySelector('table'), h3=card.querySelector('h3'); if(!ov||!t) return;
@@ -1015,6 +1015,7 @@ function renderCierre(R){
   const h0=h.length;
   if(R.isCur&&P.needV>P.cap) h+=`<div class="warnbox" style="margin-bottom:6px;padding:5px 9px">Caben ≈ ${P.cap} viajes y faltan ${P.needV}: prioriza la lista.</div>`;
   else if(R.isCur&&P.needV>0&&P.dispT<P.needV) h+=`<div class="warnbox" style="margin-bottom:6px;padding:5px 9px">Solo hay ${P.dispT} viajes disponibles en «Falta» para ${P.needV}: súbele «Falta» a las labores que puedan dar más.</div>`;
+  else if(!(metaDia(R.d).v>0)) h+=`<div class="warnbox" style="margin-bottom:6px;padding:5px 9px">Sin meta del día: carga el plan semanal en Ingreso ① o escribe la meta en Ingreso ②.</div>`;
   else if(P.needV===0) h+=`<div class="warnbox" style="margin-bottom:6px;padding:5px 9px;border-color:var(--good)">Con balanza + ruta ya se cubre la meta del día.</div>`;
   if(h.length>h0) h=h.slice(0,h0)+'<div class="cmsg">'+h.slice(h0)+'</div>';
   const rows=[...P.sug.values()].sort((a,b)=>(b.why.includes('Adherencia plan sem.')-a.why.includes('Adherencia plan sem.'))||b.c.zn-a.c.zn);
