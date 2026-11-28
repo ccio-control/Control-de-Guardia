@@ -188,7 +188,8 @@ body.vivo #chipsRow{display:none}
 .vtop{display:grid;grid-template-columns:200px 1fr;gap:10px;align-items:stretch}
 .vmain{display:grid;gap:10px;min-width:0;grid-template-rows:auto 1fr}
 .vrow{display:grid;grid-template-columns:1fr 1.35fr;gap:10px}
-@media(max-width:1050px){.vtop,.vrow{grid-template-columns:1fr}}
+.vrow{height:max(330px,calc(100vh - 575px))}.vrow>*{min-height:0;height:100%}
+@media(max-width:1050px){.vtop,.vrow{grid-template-columns:1fr}.vrow{height:auto}}
 .kside{display:grid;gap:7px}
 .kside{gap:6px}
 .kside{grid-auto-rows:minmax(82px,1fr);align-content:stretch}
@@ -961,9 +962,7 @@ function fitDia(){ const blk=$('#vDBlock'), box=$('#vDia'), cb=$('#cDayBox'); if
   fitBox(box,15,8,4); placeX('#vDia');
   const k1=$('#vDKpi .kpi'); if(k1){ const h=k1.clientHeight; $('#vDKpi').style.setProperty('--kf',Math.max(0.82,Math.min(1.1,h/100)).toFixed(2)); }
   if(charts.cDay) try{ charts.cDay.resize(); }catch(e){} }
-function fitVivo(){ const el=$('#vFit'); if(!el) return; el.style.zoom=''; fitTable(); if(window.innerWidth<1050){ return; }
-  const hh=$('header').getBoundingClientRect().height; const avail=window.innerHeight-hh-12; const need=el.scrollHeight;
-  const z=need>avail?Math.max(0.7,avail/need):1; if(z<0.999){ el.style.zoom=z.toFixed(3); for(const c of Object.values(charts)) try{ c.resize(); }catch(e){} } placeX(); }
+function fitVivo(){ const el=$('#vFit'); if(!el) return; el.style.zoom=''; fitTable(); placeX(); } // vista fija: sin zoom
 window.addEventListener('resize',()=>{ clearTimeout(window.__fz); window.__fz=setTimeout(()=>{ if(UI.view==='vivo') renderVivo(); },200); });
 let rutaTimer=null, rutaDraft=null;
 function rutaChanged(inp){ const k=sk(UI.d,UI.t); if(!rutaDraft||rutaDraft.k!==k){ const cur=ST.d.ruta[k]||{}; rutaDraft={k,r:Object.assign({},cur.r||{}),f:Object.assign({},cur.f||{})}; }
@@ -1018,7 +1017,7 @@ function renderCierre(R){
   else if(R.isCur&&P.needV>0&&P.dispT<P.needV) h+=`<div class="warnbox" style="margin-bottom:6px;padding:5px 9px">Solo hay ${P.dispT} viajes disponibles en «Falta» para ${P.needV}: súbele «Falta» a las labores que puedan dar más.</div>`;
   else if(!(metaDia(R.d).v>0)) h+=`<div class="warnbox" style="margin-bottom:6px;padding:5px 9px">Sin meta del día: carga el plan semanal en Ingreso ① o escribe la meta en Ingreso ②.</div>`;
   else if(P.needV===0) h+=`<div class="warnbox" style="margin-bottom:6px;padding:5px 9px;border-color:var(--good)">Con balanza + ruta ya se cubre la meta del día.</div>`;
-  if(h.length>h0) h=h.slice(0,h0)+'<div class="cmsg">'+h.slice(h0)+'</div>';
+    h=h.slice(0,h0)+'<div class="cmsg">'+h.slice(h0)+'</div>';
   const rows=[...P.sug.values()].sort((a,b)=>(b.why.includes('Adherencia plan sem.')-a.why.includes('Adherencia plan sem.'))||b.c.zn-a.c.zn);
   const rest=P.cand.filter(c=>!P.sug.has(c.lab));
   const bloq=R.rows.filter(r=>r.isP&&r.falta>0.5&&!P.cand.some(c=>c.lab===r.lab));
@@ -1027,7 +1026,7 @@ function renderCierre(R){
     ${rest.map(c=>`<tr class="rest"><td></td><td>${esc(c.lab)}</td><td class="n">${c.disp}</td><td class="n">${fmt(c.zn,2)}</td><td class="n">0</td><td class="n">—</td><td></td><td class="txtc">${R.isCur&&P.cap<=P.asign?'sin capacidad':'no hace falta'}</td></tr>`).join('')}
     </tbody><tfoot><tr><td></td><td>Total</td><td class="n">${P.dispT}</td><td></td><td class="n">${P.asign}V</td><td class="n">${fmt(P.asign*P.avgT)} t</td><td class="n">${fmt(rows.reduce((s,o)=>s+o.v*P.avgT*o.c.zn/100*RZ(),0),1)} t</td><td></td></tr></tfoot></table></div>`; }
   else h+='<div class="note">No hay labores con viajes disponibles (columna «Falta»).</div>';
-  if(bloq.length) h+=`<div class="txtc cexc">${bloq.length?`Excluidas (causa registrada, sin pesadas): ${bloq.map(r=>`<span class="tag" title="${esc(((obsOf(R.d,R.t,r.lab)||{}).txt)||'')}">${esc(r.lab)} · ${esc((obsOf(R.d,R.t,r.lab)||{}).c||'')}</span>`).join(' ')}.`:''}</div>`;
+    h+=`<div class="txtc cexc">${bloq.length?`Excluidas (causa registrada, sin pesadas): ${bloq.map(r=>`<span class="tag" title="${esc(((obsOf(R.d,R.t,r.lab)||{}).txt)||'')}">${esc(r.lab)} · ${esc((obsOf(R.d,R.t,r.lab)||{}).c||'')}</span>`).join(' ')}.`:''}</div>`;
 
   el.innerHTML=h;
   renderAlertas(R);
