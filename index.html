@@ -1016,7 +1016,7 @@ function renderCierre(R){
   const h0=h.length;
   if(R.isCur&&P.needV>P.cap) h+=`<div class="warnbox" style="margin-bottom:6px;padding:5px 9px">Caben ≈ ${P.cap} viajes y faltan ${P.needV}: prioriza la lista.</div>`;
   else if(R.isCur&&P.needV>0&&P.dispT<P.needV) h+=`<div class="warnbox" style="margin-bottom:6px;padding:5px 9px">Solo hay ${P.dispT} viajes disponibles en «Falta» para ${P.needV}: súbele «Falta» a las labores que puedan dar más.</div>`;
-  els  else if(!(metaDia(R.d).v>0)) h+=`<div class="warnbox" style="margin-bottom:6px;padding:5px 9px">Sin meta del día: carga el plan semanal en Ingreso ① o escribe la meta en Ingreso ②.</div>`;
+  else if(!(metaDia(R.d).v>0)) h+=`<div class="warnbox" style="margin-bottom:6px;padding:5px 9px">Sin meta del día: carga el plan semanal en Ingreso ① o escribe la meta en Ingreso ②.</div>`;
   else if(P.needV===0) h+=`<div class="warnbox" style="margin-bottom:6px;padding:5px 9px;border-color:var(--good)">Con balanza + ruta ya se cubre la meta del día.</div>`;
   if(h.length>h0) h=h.slice(0,h0)+'<div class="cmsg">'+h.slice(h0)+'</div>';
   const rows=[...P.sug.values()].sort((a,b)=>(b.why.includes('Adherencia plan sem.')-a.why.includes('Adherencia plan sem.'))||b.c.zn-a.c.zn);
