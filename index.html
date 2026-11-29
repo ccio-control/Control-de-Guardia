@@ -262,6 +262,7 @@ body.vivo #chipsRow{display:none}
 table.cen th,table.cen td{text-align:center} :root{--fz:#b07800}
 
 html:not(.cost-on) .costx{display:none!important}
+#vAlInc.on{background:var(--brand,var(--acc));color:#fff;border-color:transparent}
 #costBtn.on{background:var(--acc,#0a9d58);color:#fff;border-color:transparent}
 .alert{padding:7px 11px;border-left:3px solid var(--line);background:var(--s2);border-radius:6px;margin:5px 0;font-size:13px;line-height:1.4}
 .alert.crit{border-left-color:var(--neg)} .alert.warn{border-left-color:var(--warn)}
@@ -314,7 +315,7 @@ details.card>summary{cursor:pointer;list-style:none;display:flex;align-items:cen
   <div class="spacer"></div>
 
   <div class="grid g2">
-    <div class="card"><h3>Labores del plan semanal que no están saliendo — ¿por qué?</h3><div id="vAlert"></div></div>
+    <div class="card"><h3>Labores del plan semanal que no están saliendo — ¿por qué?<button id="vAlInc" title="Mostrar también las labores que sí salieron pero no completan su plan semanal" style="margin-left:auto;text-transform:none;letter-spacing:0;font-size:12px;padding:3px 10px;font-weight:500"></button></h3><div id="vAlert"></div></div>
     <div class="card"><h3>Volquetes</h3><div id="vTruck"></div></div>
   </div>
   <div class="spacer"></div>
@@ -808,7 +809,7 @@ function renderRentBase(){ const b=$('#rBaseBox'); if(b.dataset.done) return; b.
     <div class="note">Foto fija de los Excel de materiales y tarifas del 25/11. Los valores de voladura y sostenimiento reales de esta tabla son los que se usan por defecto en «Parámetros de costo».</div>`; }
 
 // ============================================================ ESTADO UI
-const UI={d:null,t:'D',view:'vivo',bucket:60,xProy:lget('ccio5-xProy',false),xAdh:lget('ccio5-xAdh',false),dHid:false,dxP:lget('ccio5-dxP',false),dxL:lget('ccio5-dxL',false),psHide0:lget('ccio5-psHide0',false),rp:lget('ccio5-rp','g'),xMar:lget('ccio5-xMar',false),cost:lget('ccio5-cost',false),dxR:lget('ccio5-dxR',false)};
+const UI={d:null,t:'D',view:'vivo',bucket:60,xProy:lget('ccio5-xProy',false),xAdh:lget('ccio5-xAdh',false),dHid:false,dxP:lget('ccio5-dxP',false),dxL:lget('ccio5-dxL',false),psHide0:lget('ccio5-psHide0',false),rp:lget('ccio5-rp','g'),xMar:lget('ccio5-xMar',false),cost:lget('ccio5-cost',false),dxR:lget('ccio5-dxR',false),alInc:lget('ccio5-alInc',false)};
 (function(){ const c=curShift(); UI.d=c.d; UI.t=c.t; const b=lget('ccio4-bucket',60); UI.bucket=b; })();
 let rq=null, fromSnap=false;
 function scheduleRender(snap){ fromSnap=fromSnap||!!snap; if(rq) return; rq=requestAnimationFrame(()=>{ rq=null; const s=fromSnap; fromSnap=false; render(s); }); }
@@ -1046,12 +1047,12 @@ function pendingLabs(R,all){ // labores del plan semanal de esta guardia que no 
   const O=compute(R.d,R.t==='D'?'N':'D'), oth=new Map(O.rows.map(r=>[r.lab,r])); const out=[];
   for(const r of R.rows){ if(!(r.pst>0)) continue; const p=R.ps[r.lab]||{tD:r.pst,tN:0}; const dp=p.tD+p.tN, o=oth.get(r.lab)||{}, dr=r.tr+n0(o.tr);
     if(dr>=dp*(all?0.999:0.9)) continue;
-    let why=null; const ps=` · PS ${fmt(r.pst)} t`;
-    if(all){ if(r.tr<r.pst*0.999) why=(r.vr?`${pct(r.tr/r.pst)} del plan sem.`:'Sin pesadas')+ps; }
-    else if(r.vr===0&&r.ru===0&&(R.cut>=120||!R.isCur)) why='Sin pesadas ni ruta'+ps;
-    else if(R.isCur&&r.last!=null&&R.cut-r.last>120&&r.tr<r.pst) why=`Sin descargar hace ${fmt((R.cut-r.last)/60,1)} h`+ps;
-    else if(!R.isCur&&R.cut>=720&&r.tr<r.pst*0.9) why=`Cerró al ${pct(r.tr/r.pst)} del plan sem.`;
-    if(why) out.push({r,why}); }
+    let why=null, inc=false; const fal=`faltan ${fmt(Math.max(0,r.pst-r.tr))} t`;
+    if(all){ if(r.tr<r.pst*0.999) why=r.vr?`Incompleto · ${fal}`:'Sin pesadas'; }
+    else if(r.vr===0&&r.ru===0&&(R.cut>=120||!R.isCur)) why='Sin pesadas ni ruta';
+    else if(R.isCur&&r.last!=null&&R.cut-r.last>120&&r.tr<r.pst) why=`Sin descargar hace ${fmt((R.cut-r.last)/60,1)} h · último ${hhmm(R.s0+r.last)}`;
+    else if(r.tr>0&&r.tr<r.pst*0.999&&(!R.isCur||R.cut>=120)){ why=`Incompleto · ${fal}`; inc=true; }
+    if(why) out.push({r,why,inc}); }
   return out;
 }
 function obsRowHtml(R,r,why,compact){
@@ -1059,9 +1060,9 @@ function obsRowHtml(R,r,why,compact){
   return `<div class="obsrow" data-lab="${esc(r.lab)}" style="display:grid;grid-template-columns:${compact?'200px 1fr':'190px 150px 1fr'};gap:6px 10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--grid)">
     <div><b>${esc(r.lab)}</b><div class="txtc">${why}</div></div>
     ${compact?'':`<div class="txtc">plan sem. ${fmt(r.pst||0)} t · real ${fmt(r.tr)} t</div>`}
-    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-      <select class="keep oc" style="max-width:260px">${causaOpts(o.c||'')}</select>
-      <input class="keep ot" placeholder="Observación (qué pasó)" value="${esc(o.txt||'')}" style="flex:1;min-width:160px">
+    <div style="display:flex;gap:6px;flex-wrap:nowrap;align-items:center;min-width:0">
+      <select class="keep oc" style="flex:0 1 215px;min-width:0">${causaOpts(o.c||'')}</select>
+      <input class="keep ot" placeholder="Observación (qué pasó)" value="${esc(o.txt||'')}" style="flex:1;min-width:90px">
       <button class="osave">${o.c||o.txt?'Actualizar':'Registrar'}</button>${o.c||o.txt?'<span class="st good">Registrado</span>':'<span class="st warn">Falta causa</span>'}
     </div></div>`;
 }
@@ -1070,9 +1071,10 @@ function bindObs(root,R){
     row.querySelector('.osave').onclick=async()=>{ const c=row.querySelector('.oc').value, txt=row.querySelector('.ot').value.trim(); await setObs(R.d,R.t,lab,{c,txt}); document.activeElement&&document.activeElement.blur(); scheduleRender(); }; });
 }
 function renderAlertas(R){
-  const L=pendingLabs(R); const el=$('#vAlert');
+  const LA=pendingLabs(R), nI=LA.filter(x=>x.inc).length, L=LA.filter(x=>UI.alInc||!x.inc), el=$('#vAlert');
+  const bt=$('#vAlInc'); if(bt){ bt.textContent=`Ton incompleto (${nI})`; bt.classList.toggle('on',!!UI.alInc); bt.style.display=nI?'':'none'; bt.onclick=()=>{ UI.alInc=!UI.alInc; lset('ccio5-alInc',UI.alInc); renderAlertas(R); }; }
   if(!R.psT){ el.innerHTML='<div class="note">Sin plan semanal para esta guardia.</div>'; return; }
-  if(!L.length){ el.innerHTML='<div class="note"><span class="st good">Todas las labores del plan semanal de esta guardia están saliendo.</span></div>'; return; }
+  if(!L.length){ el.innerHTML=`<div class="note"><span class="st good">Todas las labores del plan semanal de esta guardia están saliendo.</span>${nI?` ${nI} con tonelaje incompleto: botón «Ton incompleto».`:''}</div>`; return; }
   const reg=L.filter(x=>{const o=obsOf(R.d,R.t,x.r.lab);return o&&(o.c||o.txt);}).length;
   el.innerHTML=`<div class="txtc" style="margin-bottom:4px">${L.length} labores · ${reg} con causa registrada</div>`+L.map(x=>obsRowHtml(R,x.r,x.why,true)).join('');
   bindObs(el,R);
