@@ -314,7 +314,7 @@ details.card>summary{cursor:pointer;list-style:none;display:flex;align-items:cen
   <div class="spacer"></div>
 
   <div class="grid g2">
-    <div class="card"><h3>Labores programadas que no están saliendo — ¿por qué?</h3><div id="vAlert"></div></div>
+    <div class="card"><h3>Labores del plan semanal que no están saliendo — ¿por qué?</h3><div id="vAlert"></div></div>
     <div class="card"><h3>Volquetes</h3><div id="vTruck"></div></div>
   </div>
   <div class="spacer"></div>
@@ -351,7 +351,7 @@ details.card>summary{cursor:pointer;list-style:none;display:flex;align-items:cen
     <div class="card"><h3>Labores fuera del plan semanal</h3><div class="tw" id="sFuera"></div></div>
   </div><div class="spacer"></div>
   <div class="grid g2">
-    <div class="card"><h3>Causas de incumplimiento</h3><div class="legend"><span><i class="sq" style="background:var(--neg)"></i>Toneladas programadas que no salieron</span></div><div class="chart"><canvas id="cCausa"></canvas></div><div id="sCausaTab"></div></div>
+    <div class="card"><h3>Causas de incumplimiento</h3><div class="legend"><span><i class="sq" style="background:var(--neg)"></i>Toneladas del plan semanal que no salieron</span></div><div class="chart"><canvas id="cCausa"></canvas></div><div id="sCausaTab"></div></div>
     <div class="card"><h3>Por área responsable</h3><div id="sArea"></div><div class="spacer"></div><h3>Labores que más fallaron</h3><div id="sLab"></div></div>
   </div><div class="spacer"></div>
   <div class="card"><h3>Bitácora de causas</h3><div class="tw" id="sLog"></div></div>
@@ -420,7 +420,7 @@ details.card>summary{cursor:pointer;list-style:none;display:flex;align-items:cen
 
   <div class="card" id="card5"><h3><span class="step">5</span>Causas de incumplimiento — por qué no salió una labor</h3>
     <div id="obsGrid"></div>
-    <div class="note">Aparecen las labores programadas de la guardia que no llegaron a su programa. Elige la causa (mismos códigos del control de adherencia) y escribe la observación; se acumulan en «Resumen semanal».</div>
+    <div class="note">Aparecen las labores con plan semanal en esta guardia que no llegaron a su plan (si se completó en la otra guardia del mismo día, no aparece). Elige la causa (mismos códigos del control de adherencia) y escribe la observación; se acumulan en «Resumen semanal».</div>
   </div>
   <div class="spacer"></div>
 
@@ -1017,7 +1017,7 @@ function renderCierre(R){
   else if(R.isCur&&P.needV>0&&P.dispT<P.needV) h+=`<div class="warnbox" style="margin-bottom:6px;padding:5px 9px">Solo hay ${P.dispT} viajes disponibles en «Falta» para ${P.needV}: súbele «Falta» a las labores que puedan dar más.</div>`;
   else if(!(metaDia(R.d).v>0)) h+=`<div class="warnbox" style="margin-bottom:6px;padding:5px 9px">Sin meta del día: carga el plan semanal en Ingreso ① o escribe la meta en Ingreso ②.</div>`;
   else if(P.needV===0) h+=`<div class="warnbox" style="margin-bottom:6px;padding:5px 9px;border-color:var(--good)">Con balanza + ruta ya se cubre la meta del día.</div>`;
-    h=h.slice(0,h0)+'<div class="cmsg">'+h.slice(h0)+'</div>';
+  h=h.slice(0,h0)+'<div class="cmsg">'+h.slice(h0)+'</div>';
   const rows=[...P.sug.values()].sort((a,b)=>(b.why.includes('Adherencia plan sem.')-a.why.includes('Adherencia plan sem.'))||b.c.zn-a.c.zn);
   const rest=P.cand.filter(c=>!P.sug.has(c.lab));
   const bloq=R.rows.filter(r=>r.isP&&r.falta>0.5&&!P.cand.some(c=>c.lab===r.lab));
@@ -1026,7 +1026,7 @@ function renderCierre(R){
     ${rest.map(c=>`<tr class="rest"><td></td><td>${esc(c.lab)}</td><td class="n">${c.disp}</td><td class="n">${fmt(c.zn,2)}</td><td class="n">0</td><td class="n">—</td><td></td><td class="txtc">${R.isCur&&P.cap<=P.asign?'sin capacidad':'no hace falta'}</td></tr>`).join('')}
     </tbody><tfoot><tr><td></td><td>Total</td><td class="n">${P.dispT}</td><td></td><td class="n">${P.asign}V</td><td class="n">${fmt(P.asign*P.avgT)} t</td><td class="n">${fmt(rows.reduce((s,o)=>s+o.v*P.avgT*o.c.zn/100*RZ(),0),1)} t</td><td></td></tr></tfoot></table></div>`; }
   else h+='<div class="note">No hay labores con viajes disponibles (columna «Falta»).</div>';
-    h+=`<div class="txtc cexc">${bloq.length?`Excluidas (causa registrada, sin pesadas): ${bloq.map(r=>`<span class="tag" title="${esc(((obsOf(R.d,R.t,r.lab)||{}).txt)||'')}">${esc(r.lab)} · ${esc((obsOf(R.d,R.t,r.lab)||{}).c||'')}</span>`).join(' ')}.`:''}</div>`;
+  h+=`<div class="txtc cexc">${bloq.length?`Excluidas (causa registrada, sin pesadas): ${bloq.map(r=>`<span class="tag" title="${esc(((obsOf(R.d,R.t,r.lab)||{}).txt)||'')}">${esc(r.lab)} · ${esc((obsOf(R.d,R.t,r.lab)||{}).c||'')}</span>`).join(' ')}.`:''}</div>`;
 
   el.innerHTML=h;
   renderAlertas(R);
@@ -1042,21 +1042,23 @@ function renderMineral(R){
   el.innerHTML=rows.length?`<div class="mingrid">${rows.slice(0,6).map(r=>`<div><b>${esc(r.lab)}</b><span class="num">${fmt(r.zn,2)}%</span><span class="num">${fmt(r.saldo)} t · ${Math.floor(r.saldo/tv)} v</span>${r.hoy?`<span class="tag">${esc(r.hoy)}</span>`:'<span></span>'}</div>`).join('')}</div>
     <div class="txtc">Total ${fmt(tot)} t en ${rows.length} labores${rows.length>6?' (se muestran las 6 de mayor ley)':''}</div>`:'<span class="txtc">Todas las labores ya cumplieron su plan semanal.</span>';
 }
-function pendingLabs(R){ // programadas que no están saliendo
-  const out=[];
-  for(const r of R.rows){ if(!r.isP) continue;
-    let why=null;
-    if(r.vr===0&&r.ru===0&&(R.cut>=120||!R.isCur)) why='Sin pesadas ni ruta';
-    else if(R.isCur&&r.last!=null&&R.cut-r.last>120&&r.falta>0.5) why=`Sin descargar hace ${fmt((R.cut-r.last)/60,1)} h`;
-    else if(!R.isCur&&R.cut>=720&&r.pt&&r.tr<r.pt*0.9) why=`Cerró al ${pct(r.tr/r.pt)}`;
+function pendingLabs(R,all){ // labores del plan semanal de esta guardia que no están saliendo (el día completo cuenta: si salió en la otra guardia del mismo día, no se lista)
+  const O=compute(R.d,R.t==='D'?'N':'D'), oth=new Map(O.rows.map(r=>[r.lab,r])); const out=[];
+  for(const r of R.rows){ if(!(r.pst>0)) continue; const p=R.ps[r.lab]||{tD:r.pst,tN:0}; const dp=p.tD+p.tN, o=oth.get(r.lab)||{}, dr=r.tr+n0(o.tr);
+    if(dr>=dp*(all?0.999:0.9)) continue;
+    let why=null; const ps=` · PS ${fmt(r.pst)} t`;
+    if(all){ if(r.tr<r.pst*0.999) why=(r.vr?`${pct(r.tr/r.pst)} del plan sem.`:'Sin pesadas')+ps; }
+    else if(r.vr===0&&r.ru===0&&(R.cut>=120||!R.isCur)) why='Sin pesadas ni ruta'+ps;
+    else if(R.isCur&&r.last!=null&&R.cut-r.last>120&&r.tr<r.pst) why=`Sin descargar hace ${fmt((R.cut-r.last)/60,1)} h`+ps;
+    else if(!R.isCur&&R.cut>=720&&r.tr<r.pst*0.9) why=`Cerró al ${pct(r.tr/r.pst)} del plan sem.`;
     if(why) out.push({r,why}); }
   return out;
 }
 function obsRowHtml(R,r,why,compact){
   const o=obsOf(R.d,R.t,r.lab)||{};
-  return `<div class="obsrow" data-lab="${esc(r.lab)}" style="display:grid;grid-template-columns:${compact?'150px 1fr':'140px 120px 1fr'};gap:6px 10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--grid)">
+  return `<div class="obsrow" data-lab="${esc(r.lab)}" style="display:grid;grid-template-columns:${compact?'200px 1fr':'190px 150px 1fr'};gap:6px 10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--grid)">
     <div><b>${esc(r.lab)}</b><div class="txtc">${why}</div></div>
-    ${compact?'':`<div class="txtc">prog ${fmt(r.pt)} t · real ${fmt(r.tr)} t</div>`}
+    ${compact?'':`<div class="txtc">plan sem. ${fmt(r.pst||0)} t · real ${fmt(r.tr)} t</div>`}
     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
       <select class="keep oc" style="max-width:260px">${causaOpts(o.c||'')}</select>
       <input class="keep ot" placeholder="Observación (qué pasó)" value="${esc(o.txt||'')}" style="flex:1;min-width:160px">
@@ -1069,8 +1071,8 @@ function bindObs(root,R){
 }
 function renderAlertas(R){
   const L=pendingLabs(R); const el=$('#vAlert');
-  if(!R.prog){ el.innerHTML='<div class="note">Sin programa de guardia.</div>'; return; }
-  if(!L.length){ el.innerHTML='<div class="note"><span class="st good">Todas las labores programadas están saliendo.</span></div>'; return; }
+  if(!R.psT){ el.innerHTML='<div class="note">Sin plan semanal para esta guardia.</div>'; return; }
+  if(!L.length){ el.innerHTML='<div class="note"><span class="st good">Todas las labores del plan semanal de esta guardia están saliendo.</span></div>'; return; }
   const reg=L.filter(x=>{const o=obsOf(R.d,R.t,x.r.lab);return o&&(o.c||o.txt);}).length;
   el.innerHTML=`<div class="txtc" style="margin-bottom:4px">${L.length} labores · ${reg} con causa registrada</div>`+L.map(x=>obsRowHtml(R,x.r,x.why,true)).join('');
   bindObs(el,R);
@@ -1145,7 +1147,7 @@ function renderDia(R){
   const line=o=>'<tr>'+C.map((c,i)=>`<td class="${i?'n':''}${cls(c)}">${c[1](o)}</td>`).join('')+'</tr>';
   const nx=(XP?2:0)+(XL?4:0)+(XR?2:0);
   let h=`<table class="rep"><colgroup><col style="width:${nx?10:12}%">${C.slice(1).map(c=>c[3]==='av'?'<col style="width:5.5%">':'<col>').join('')}</colgroup><thead><tr>${C.map((c,i)=>`<th class="${i?'n':''}${cls(c)}"${c[4]?` data-xh="${c[4]}"`:''}>${c[0]}</th>`).join('')}</tr></thead><tbody>`;
-  h+=`<tr class="grp"><td colspan="${NC}">Programado (${P.length})</td></tr>`+(P.length?P.map(line).join(''):`<tr><td colspan="${NC}" class="note" style="text-align:left">Sin programa de guardia: cárgalo en Ingreso ②.</td></tr>`);
+  h+=`<tr class="grp"><td colspan="${NC}">Programado (${P.length})</td></tr>`+(P.length?P.map(line).join(''):`<tr><td colspan="${NC}" class="note">Sin programa de guardia este día.</td></tr>`);
   if(NP.length) h+=`<tr class="grp"><td colspan="${NC}">No programado (${NP.length})</td></tr>`+NP.map(line).join('');
   if(show&&H.length) h+=`<tr class="grp" style="opacity:.75"><td colspan="${NC}">En plan semanal, sin programa ni extracción (${H.length})</td></tr>`+H.map(line).join('');
   h+=`</tbody><tfoot><tr>${C.map((c,i)=>`<td class="${i?'n':''}${cls(c)}">${c[2]}</td>`).join('')}</tr></tfoot></table>`;
@@ -1277,8 +1279,10 @@ function renderSemana(){
   const sAdhN=past.reduce((s,x)=>s+x.A.rows.filter(r=>r.isP).reduce((a,r)=>a+Math.min(r.tr,r.pt),0)+x.B.rows.filter(r=>r.isP).reduce((a,r)=>a+Math.min(r.tr,r.pt),0),0);
   // eventos: labores programadas con incumplimiento (+ las que tienen causa)
   const ev=[];
-  for(const x of past) for(const [X,t] of [[x.A,'D'],[x.B,'N']]){ if(!X.prog) continue; const ob=(ST.d.obs[sk(x.d,t)]||{}).r||{};
-    for(const r of X.rows){ const o=ob[r.lab]; const lost=Math.max(0,r.pt-r.tr); if((r.isP&&lost>r.pt*0.1&&!(X.isCur))||o) ev.push({d:x.d,t,lab:r.lab,pt:r.pt,tr:r.tr,lost,c:o&&o.c||'',txt:o&&o.txt||''}); } }
+  for(const x of past) for(const [X,t,Y] of [[x.A,'D',x.B],[x.B,'N',x.A]]){ const ob=(ST.d.obs[sk(x.d,t)]||{}).r||{}; const oy=new Map(Y.rows.map(r=>[r.lab,r]));
+    for(const r of X.rows){ const o=ob[r.lab]; let lost=0; // faltante vs plan semanal del día (día + noche), repartido entre las guardias con plan
+      if(r.pst>0&&!X.isCur){ const p=X.ps[r.lab]||{tD:r.pst,tN:0}, y=oy.get(r.lab)||{}; const dp=p.tD+p.tN, dr=r.tr+n0(y.tr), sh=Math.max(0,r.pst-r.tr), shT=sh+Math.max(0,n0(y.pst)-n0(y.tr)); lost=shT?Math.max(0,dp-dr)*sh/shT:0; }
+      if((r.pst>0&&lost>r.pst*0.1)||o) ev.push({d:x.d,t,lab:r.lab,pt:r.pst,tr:r.tr,lost,c:o&&o.c||'',txt:o&&o.txt||''}); } }
   const conCausa=ev.filter(e=>e.c||e.txt), sinCausa=ev.filter(e=>!e.c&&!e.txt&&e.lost>0);
   const k=[];
   k.push(kpi('Meta acumulada',fmt(sM),`${past.length} de ${days.length} días · semana ${fmt(dias.reduce((s,x)=>s+x.M,0))} t`));
@@ -1311,7 +1315,7 @@ function renderSemana(){
   $('#sArea').innerHTML=`<table><thead><tr><th>Área</th><th class="n">Eventos</th><th class="n">t no extraídas</th><th>%</th></tr></thead><tbody>${Object.values(ba).sort((a,b)=>b.t-a.t).map(x=>`<tr><td>${esc(x.a)}</td><td class="n">${x.n}</td><td class="n">${fmt(x.t)}</td><td><span class="mini"><i style="width:${ev.reduce((s,e)=>s+e.lost,0)?x.t/ev.reduce((s,e)=>s+e.lost,0)*100:0}%;background:var(--neg)"></i></span></td></tr>`).join('')}</tbody></table>`;
   const bl={}; for(const e of ev){ if(!e.lost) continue; (bl[e.lab]=bl[e.lab]||{l:e.lab,n:0,t:0,c:new Set()}); bl[e.lab].n++; bl[e.lab].t+=e.lost; if(e.c) bl[e.lab].c.add(e.c); }
   $('#sLab').innerHTML=`<table><thead><tr><th>Labor</th><th class="n">Guardias con incumplimiento</th><th class="n">t no extraídas</th><th>Causas</th></tr></thead><tbody>${Object.values(bl).sort((a,b)=>b.t-a.t).slice(0,10).map(x=>`<tr><td><b>${esc(x.l)}</b></td><td class="n">${x.n}</td><td class="n">${fmt(x.t)}</td><td>${[...x.c].map(c=>`<span class="tag">${c}</span>`).join(' ')||'<span class="txtc">sin causa</span>'}</td></tr>`).join('')}</tbody></table>`;
-  $('#sLog').innerHTML=ev.length?`<table><thead><tr><th>Fecha</th><th>Guardia</th><th>Labor</th><th class="n">Prog. t</th><th class="n">Real t</th><th class="n">No extraído</th><th>Código</th><th>Causa</th><th>Observación</th></tr></thead><tbody>${
+  $('#sLog').innerHTML=ev.length?`<table><thead><tr><th>Fecha</th><th>Guardia</th><th>Labor</th><th class="n">Plan sem. t</th><th class="n">Real t</th><th class="n">No extraído</th><th>Código</th><th>Causa</th><th>Observación</th></tr></thead><tbody>${
     ev.slice().sort((a,b)=>(b.d+b.t).localeCompare(a.d+a.t)||b.lost-a.lost).map(e=>`<tr><td class="num">${dShort(e.d)}</td><td>${e.t==='D'?'Día':'Noche'}</td><td><b>${esc(e.lab)}</b></td><td class="n">${fmt(e.pt)}</td><td class="n">${fmt(e.tr)}</td><td class="n">${fmt(e.lost)}</td><td>${e.c?`<span class="tag">${e.c}</span>`:'<span class="st warn">falta</span>'}</td><td style="white-space:normal;min-width:180px">${e.c?esc((CAUSA[e.c]||['','',''])[2]):''}</td><td style="white-space:normal;min-width:220px">${esc(e.txt)}</td></tr>`).join('')}</tbody></table>`:'<div class="note">Sin registros.</div>';
 }
 
@@ -1670,10 +1674,10 @@ function renderSostIngreso(){ const box=$('#soGrid'); if(!box||box.contains(docu
     await put('sost',sk(UI.d,UI.t),o); msg('#soMsg',`Guardado: ${Object.keys(o.r).length} labores con sostenimiento real.`,'ok'); };
 }
 function renderObsIngreso(){
-  const R=compute(UI.d,UI.t); const L=R.rows.filter(r=>r.isP&&(r.tr<r.pt*0.999||r.pt===0)).map(r=>({r,why:r.vr? `${pct(r.pt?r.tr/r.pt:NaN)} del programa`:'Sin pesadas'}));
-  const extra=Object.keys(((ST.d.obs[sk(UI.d,UI.t)]||{}).r)||{}).filter(l=>!L.some(x=>x.r.lab===l)).map(l=>({r:R.rows.find(x=>x.lab===l)||{lab:l,pt:0,tr:0},why:'registrada'}));
+  const R=compute(UI.d,UI.t); const L=pendingLabs(R,true);
+  const extra=Object.keys(((ST.d.obs[sk(UI.d,UI.t)]||{}).r)||{}).filter(l=>!L.some(x=>x.r.lab===l)).map(l=>({r:R.rows.find(x=>x.lab===l)||{lab:l,pt:0,pst:0,tr:0},why:'registrada'}));
   const all=[...L,...extra];
-  $('#obsGrid').innerHTML=all.length?all.map(x=>obsRowHtml(R,x.r,x.why,false)).join(''):'<div class="note">Todas las labores programadas de esta guardia cumplieron su programa (o aún no hay programa).</div>';
+  $('#obsGrid').innerHTML=all.length?all.map(x=>obsRowHtml(R,x.r,x.why,false)).join(''):'<div class="note">Todas las labores del plan semanal de esta guardia cumplieron su plan (o no hay plan semanal para esta fecha).</div>';
   bindObs($('#obsGrid'),R);
 }
 function loadCfgInputs(){ const C=CFG(); $('#cfTv').value=C.tv; $('#cfHum').value=C.hum; $('#cfN').value=C.n; $('#cfV').value=C.v; $('#cfList').value=C.lista; $('#cfMeta').value=C.meta; $('#cfRZ').value=C.recZn||''; $('#cfRP').value=C.recPb||''; }
