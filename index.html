@@ -188,22 +188,22 @@ body.vivo #chipsRow{display:none}
 .vtop{display:grid;grid-template-columns:200px 1fr;gap:10px;align-items:stretch}
 .vmain{display:grid;gap:10px;min-width:0;grid-template-rows:auto 1fr}
 .vrow{display:grid;grid-template-columns:1fr 1.35fr;gap:10px}
-.vrow{height:max(330px,calc(100vh - 575px))}.vrow>*{min-height:0;height:100%}
+.vrow{height:412px}.vrow>*{min-height:0;height:100%}
 @media(max-width:1050px){.vtop,.vrow{grid-template-columns:1fr}.vrow{height:auto}}
 .kside{display:grid;gap:7px}
 .kside{gap:6px}
-.kside{grid-auto-rows:minmax(82px,1fr);align-content:stretch}
-.kside .kpi{padding:6px 12px 7px;min-height:82px;height:auto;display:flex;flex-direction:column;justify-content:space-between}
-.kside .kpi:has(.meter){min-height:91px}
+.kside{grid-auto-rows:minmax(0,1fr);align-content:stretch;min-height:0}
+.kside .kpi{padding:6px 12px 7px;min-height:0;overflow:hidden;height:auto;display:flex;flex-direction:column;justify-content:space-between}
+.kside .kpi:has(.meter){min-height:0}
 .kside .kpi .l{font-size:11.5px;line-height:1.35}
 .kside .kpi .v{font-size:23px;margin:0;line-height:1.3}
 .kside .kpi .c{font-size:12px;line-height:1.4}
 .kside .kpi .meter{margin-top:auto;height:4px}
 .kside .kpi .meter b{top:-3px;height:10px}.kside .kpi .s{min-height:0}.kside .meter{margin-top:4px;height:5px}
-#v-vivo .card{padding:9px 11px} #v-vivo h3{margin-bottom:6px}
+#v-vivo .card{padding:9px 11px 5px} #v-vivo h3{margin-bottom:6px}
 #v-vivo td{padding:2px 6px;font-size:12px} #v-vivo th{padding:4px 6px;font-size:10px}
-#vTab{height:var(--tabH,370px);overflow:hidden;--fs:14px;--py:5px}
-#vTab td,#vTab tfoot td{padding:var(--py) 8px;font-size:var(--fs);line-height:1.2} #vTab th{padding:4px 8px;font-size:11px} #vTab tr.grp td{font-size:calc(var(--fs)*.8);padding:calc(var(--py)*.6) 8px} #vTab .ruta{width:52px;font-size:calc(var(--fs)*.92);padding:1px 5px;height:calc(var(--fs)*1.55)} #vTab .tag{font-size:calc(var(--fs)*.72)} #vTab .mini{width:46px;height:7px}
+#vTab{height:var(--tabH,308px);overflow:hidden;--fs:14px;--py:5px}
+#vTab td,#vTab tfoot td{padding:var(--py) 8px;font-size:var(--fs);line-height:1.2} #vTab th{padding:4px 8px;font-size:11px} #vTab thead th{padding-top:9px} #vTab tr.grp td{font-size:calc(var(--fs)*.8);padding:calc(var(--py)*.6) 8px} #vTab .ruta{width:52px;font-size:calc(var(--fs)*.92);padding:1px 5px;height:calc(var(--fs)*1.55)} #vTab .tag{font-size:calc(var(--fs)*.72)} #vTab .mini{width:46px;height:7px}
 #vCT{flex:1;min-height:120px;height:0;overflow:hidden;--fs:12px;--py:3px} #vCT thead th{position:sticky;top:0;z-index:2;background:var(--s1)} #vCT tfoot td{position:sticky;bottom:0;z-index:2;background:linear-gradient(color-mix(in srgb,var(--tx) 7%,transparent),color-mix(in srgb,var(--tx) 7%,transparent)),var(--s1)} #vCT td,#vCT tfoot td{padding:var(--py) 6px;font-size:var(--fs);line-height:1.2} #vCT .tag{font-size:calc(var(--fs)*.78)}
 .cmsg{height:30px;overflow:hidden}.cmsg .warnbox{margin:0!important}
 .cexc{height:16px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -233,7 +233,7 @@ body.vivo #chipsRow{display:none}
 #v-vivo tr.grp td{padding:3px 6px;font-size:10.5px}
 #v-vivo .ruta{width:42px;padding:1px 4px;font-size:11.5px}
 #v-vivo .mini{width:34px;margin-right:0}
-#vCierre .sum{grid-template-columns:repeat(5,1fr)} #v-vivo .sum div{min-width:0} #v-vivo .sum b{font-size:13px;overflow:hidden;text-overflow:ellipsis}
+#vCierre .sum{grid-template-columns:repeat(4,1fr)} #v-vivo .sum div{min-width:0} #v-vivo .sum b{font-size:13px;overflow:hidden;text-overflow:ellipsis}
 #v-vivo th{vertical-align:bottom;line-height:1.15}
 #v-vivo .sum{gap:6px;margin-bottom:6px}#vCierre .sum{margin-bottom:4px}#v-vivo .sum div{padding:5px 8px;font-size:10.5px}#v-vivo .sum b{font-size:13.5px}
 #v-vivo .tag{font-size:10px;padding:0 4px}
@@ -263,6 +263,17 @@ table.cen th,table.cen td{text-align:center} :root{--fz:#b07800}
 
 html:not(.cost-on) .costx{display:none!important}
 #vAlInc.on{background:var(--brand,var(--acc));color:#fff;border-color:transparent}
+#vCT table.pre input{width:100%;font:inherit;font-size:var(--fs);padding:1px 6px;height:calc(var(--fs)*1.55);border-radius:4px}#vCT table.pre input.pt{text-align:right;font-family:var(--mono)}#vCT .x{color:var(--mut);cursor:pointer}#vCT .x:hover{color:var(--crit)}
+#vCierre .preWrap{flex:1;min-height:0;display:flex;gap:8px;align-items:stretch}
+#vCierre .preWrap #vCT{flex:1;min-width:0;height:auto;min-height:0}
+#vCierre #vPreSum{width:175px;flex:none;display:grid;grid-template-columns:1fr;grid-auto-rows:1fr;gap:6px;margin:0}
+#vCierre #vPreSum>div{display:flex;flex-direction:column;padding:5px 9px;line-height:1.25;min-height:0}#vPreSum .kl{text-align:left}#vPreSum .kc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}#vPreSum .kc b{font-size:16px}
+#vCT table.pre th,#vCT table.pre td{padding-left:4px;padding-right:4px}
+#vPreAdd{position:static!important;margin-left:6px;font:700 15px/1 var(--mono);padding:0}
+
+#vTab .ruta.ley{width:48px}#vTab tr.rdr .ruta{width:100%;max-width:70px}#vTab tr.rdr td:first-child .ruta{max-width:none}
+.help.pswarn{background:var(--warn);color:#fff;font-weight:700;cursor:help}
+#vPreSum .ptot{margin-top:2px;font-size:11px}#vPreSum .ptot b{display:inline!important;font-size:13px!important}#vPreSum .pexp{display:flex;align-items:flex-start;gap:6px;justify-content:center}#vPreSum .pexp>span:not(.op){display:flex;flex-direction:column;align-items:center}#vPreSum .pexp b{font-size:14px}#vPreSum .pexp i{font-style:normal;font-size:9.5px;color:var(--mut)}#vPreSum .pexp .op{font:600 13px var(--mono);padding-top:1px}
 #costBtn.on{background:var(--acc,#0a9d58);color:#fff;border-color:transparent}
 .alert{padding:7px 11px;border-left:3px solid var(--line);background:var(--s2);border-radius:6px;margin:5px 0;font-size:13px;line-height:1.4}
 .alert.crit{border-left-color:var(--neg)} .alert.warn{border-left-color:var(--warn)}
@@ -301,13 +312,13 @@ details.card>summary{cursor:pointer;list-style:none;display:flex;align-items:cen
   <div class="vtop">
     <div class="kside" id="vKpi"></div>
     <div class="vmain">
-      <div class="card"><h3>Reparto de guardia <span class="help" title="Viajes prog. = Ton prog. ÷ 38 t. Ruta: volquetes cargados que aún no pasan balanza (se digita aquí). Falta = prog − balanza − ruta; editable, bórralo para volver al cálculo. Proyectado = balanza + ruta × t/viaje promedio. Ley actual: N Niton; si no hay, P programa de esta guardia o, si no, el de la otra guardia del mismo día; si no hay ninguno, S plan semanal.">?</span></h3>
-        <div id="vTab"></div><div class="txtc" id="vTabNote" style="margin-top:4px"></div></div>
+      <div class="card"><h3>Reparto de guardia <span class="help" title="Viajes prog. = Ton prog. ÷ 38 t. Ruta: volquetes cargados que aún no pasan balanza (se digita aquí). Falta = prog − balanza − ruta; editable, bórralo para volver al cálculo. Proyectado = balanza + ruta × t/viaje promedio. Ley actual: N Niton; si no hay, P programa de esta guardia o, si no, el de la otra guardia del mismo día; si no hay ninguno, S plan semanal.">?</span><span id="vPSw" class="help pswarn" style="display:none">!</span></h3>
+        <div id="vTab"></div></div>
       <div class="vrow">
         <div class="card" style="display:flex;flex-direction:column"><h3>Toneladas por <span id="bucketLbl">hora</span> <span style="margin-left:auto" class="seg" id="bucketSeg"><button data-v="60">1 h</button><button data-v="30">30 min</button></span></h3>
           <div class="legend" style="margin:0 0 4px"><span><i class="sq" style="background:var(--c1)"></i>TMS balanza</span><span><i style="background:var(--tx)"></i>Acumulado</span></div>
           <div class="chart" style="flex:1;min-height:170px;height:auto"><canvas id="cHour"></canvas></div></div>
-        <div style="display:grid"><div class="card" style="display:flex;flex-direction:column;min-height:0"><h3>Para cerrar el día <span class="help" title="Primero se completa lo que falta del plan semanal del día en cada labor (adherencia), de mayor a menor %Zn; después, para completar el tonelaje de la meta, se reparten viajes entre las labores con «Falta» (empezando por la de mejor %Zn). Disponible = columna Falta. Ciclo de volquetes = tiempo mediano por vuelta (entre pesajes del mismo volquete). En la guardia noche la meta es lo que falta del día.">?</span></h3><div id="vCierre" style="flex:1;min-height:0;display:flex;flex-direction:column"></div></div>
+        <div style="display:grid"><div class="card" style="display:flex;flex-direction:column;min-height:0"><h3><span id="vPreTitle">Proyección</span> <span class="help" title="Turno día: programa la guardia noche del mismo día y ve si con lo proyectado del día se cumple la meta. Turno noche: programa la guardia día del día siguiente. Siempre aparecen las labores con plan semanal en ese turno; con [+] agregas labores fuera del plan (extracción extra). Prog. turno y Observación se guardan solos; en Ingreso ② puedes traerlos al programa.">?</span><span id="vPreLbl" class="tag" style="text-transform:none;letter-spacing:0"></span><button id="vPreAdd" class="xbtn" title="Agregar labores fuera del plan semanal" style="width:20px;height:20px;font-size:14px">+</button></h3><div id="vCierre" style="flex:1;min-height:0;display:flex;flex-direction:column"></div></div>
 </div>
       </div>
     </div>
@@ -371,7 +382,7 @@ details.card>summary{cursor:pointer;list-style:none;display:flex;align-items:cen
     <div class="card"><h3>Cuadrantes</h3><div id="rQuad"></div><div class="note">«En plan» = la labor tiene plan semanal en el periodo. «No paga» = margen &lt; 0 después de costo variable, fijo y no-mina.</div></div>
   </div><div class="spacer"></div>
   <div class="card"><h3>Margen por labor</h3><div class="tw" id="rTab"></div>
-    <div class="note">NSR = 10.28·%Pb + 17.26·%Zn + 13.04·Ag + 27.85·Au (factores del presupuesto, editables). Ley: Niton → programa → plan semanal; Ag y Au del plan semanal. Costo variable = voladura + perforación + sostenimiento + shotcrete + relleno + acarreo; si registras sostenimiento real en Ingreso ⑥ se usa ese. Fijo = fijos mina por día repartidos por tonelada. Zn equilibrio = %Zn mínimo para margen 0 con el Pb, Ag y Au de la labor. Proyección = margen US$/t × ritmo de los últimos 2 días × días que faltan de la semana.</div></div>
+    <div class="note">NSR = 17.26·%Zn + 10.28·%Pb + 13.04·Ag + 27.85·Au (factores del presupuesto, editables). Ley: Niton → programa → plan semanal; Ag y Au del plan semanal. Costo variable = voladura + perforación + sostenimiento + shotcrete + relleno + acarreo; si registras sostenimiento real en Ingreso ⑥ se usa ese. Fijo = fijos mina por día repartidos por tonelada. Zn equilibrio = %Zn mínimo para margen 0 con el Pb, Ag y Au de la labor. Proyección = margen US$/t × ritmo de los últimos 2 días × días que faltan de la semana.</div></div>
   <div class="spacer"></div>
   <details class="card" id="rParams"><summary><h3 style="display:inline-flex;margin:0">Parámetros de costo (US$)</h3></summary><div id="rParamBox" style="margin-top:10px"></div></details>
   <div class="spacer"></div>
@@ -397,7 +408,7 @@ details.card>summary{cursor:pointer;list-style:none;display:flex;align-items:cen
   <div class="spacer"></div>
 
   <div class="card" id="card2"><h3><span class="step">2</span>Programa de guardia — al inicio de cada guardia</h3>
-    <div class="bar"><button id="pgFromPS">Proponer desde el plan semanal</button><button id="pgAdd">+ Labor</button><button id="pgPaste">Pegar desde Excel</button><button class="pri" id="pgSave">Guardar programa</button><span class="hist" data-h="pg"></span><span class="msg" id="pgMsg"></span></div>
+    <div class="bar"><button id="pgFromPS">Proponer desde el plan semanal</button><button id="pgFromPre" title="Trae lo escrito en «Proyección de turno» para esta guardia (Prog. turno y Observación)">Traer de «Proyección de turno»</button><button id="pgAdd">+ Labor</button><button id="pgPaste">Pegar desde Excel</button><button class="pri" id="pgSave">Guardar programa</button><span class="hist" data-h="pg"></span><span class="msg" id="pgMsg"></span></div>
         <div class="bar"><label>Volquetes operativos en la guardia</label><input id="pgVo" class="keep" type="number" min="0" max="30" style="width:70px" title="Se puede cambiar durante la guardia (también desde «Guardia en vivo»)"><label>Meta del día (t secas)</label><input id="pgMeta" class="keep" inputmode="numeric" style="width:90px"><span class="txtc" id="pgMetaSrc"></span></div>
     <div class="sum" id="pgSum"></div>
     <div class="tw" id="pgGrid"></div>
@@ -487,8 +498,8 @@ const lget=(k,d)=>{try{const v=LS&&LS.getItem(k);return v?JSON.parse(v):d;}catch
 const lset=(k,v)=>{try{LS&&LS.setItem(k,JSON.stringify(v));}catch(e){}};
 
 // ============================================================ ALMACÉN
-const COLLS=['plan','prog','niton','ruta','bal','cfg','obs','dia','sost'];
-const ST={mode:'local', db:null, d:lget('ccio4-cache',{plan:{},prog:{},niton:{},ruta:{},bal:{},cfg:{},obs:{},dia:{},sost:{}})};
+const COLLS=['plan','prog','niton','ruta','bal','cfg','obs','dia','sost','pre'];
+const ST={mode:'local', db:null, d:lget('ccio4-cache',{plan:{},prog:{},niton:{},ruta:{},bal:{},cfg:{},obs:{},dia:{},sost:{},pre:{}})};
 for(const c of COLLS) if(!ST.d[c]) ST.d[c]={};
 const chains={};
 function cacheLocal(){ lset('ccio4-cache',ST.d); }
@@ -586,7 +597,7 @@ function typicalProfile(d,t){ // fracción acumulada típica cada 5 min (145 pun
 function compute(d,t){
   const C=CFG(), tv=n0(C.tv)||38;
   const oprog=ST.d.prog[sk(d,t==='D'?'N':'D')];
-  const prog=ST.d.prog[sk(d,t)], nit=(ST.d.niton[sk(d,t)]||{}).r||{}, ruta=(ST.d.ruta[sk(d,t)]||{}).r||{}, fman=(ST.d.ruta[sk(d,t)]||{}).f||{};
+  const prog=ST.d.prog[sk(d,t)], nit=(ST.d.niton[sk(d,t)]||{}).r||{}, ruta=(ST.d.ruta[sk(d,t)]||{}).r||{}, fman=(ST.d.ruta[sk(d,t)]||{}).f||{}, lyM=(ST.d.ruta[sk(d,t)]||{}).ly||{}, xlA=(ST.d.ruta[sk(d,t)]||{}).xl||[];
   const ps=psShift(d,t)||{}, ts=tickets(d,t);
   const s0=shiftStart(d,t), nowM=limaNowMin();
   const A=ST.d.cfg.activa, isAct=A&&A.d===d&&A.t===t;
@@ -594,16 +605,16 @@ function compute(d,t){
   const cut = isCur ? Math.max(0,Math.min(720,nowM-s0)) : (nowM<s0 ? 0 : 720);
   const byLab=new Map(); for(const x of ts){ if(!byLab.has(x.lab)) byLab.set(x.lab,[]); byLab.get(x.lab).push(x); }
   const tTot=ts.reduce((s,x)=>s+x.tms,0), avgT=ts.length?tTot/ts.length:tv;
-  const labs=new Set([...(prog?prog.rows.map(r=>r.lab):[]),...byLab.keys(),...Object.keys(ps).filter(l=>ps[l].t>0),...Object.keys(ruta).filter(l=>n0(ruta[l])>0),...Object.keys(fman)]);
+  const labs=new Set([...(prog?prog.rows.map(r=>r.lab):[]),...byLab.keys(),...Object.keys(ps).filter(l=>ps[l].t>0),...Object.keys(ruta).filter(l=>n0(ruta[l])>0),...Object.keys(fman),...xlA]);
   const rows=[...labs].map(l=>{
     const pr=prog&&prog.rows.find(r=>r.lab===l); const p=ps[l]; const arr=byLab.get(l)||[];
     const pt=pr?n0(pr.t):0, vp=pt/tv, vr=arr.length, tr=arr.reduce((s,x)=>s+x.tms,0), ru=n0(ruta[l]);
-    const ppb=pr?n0(pr.pb):NaN, pzn=pr?n0(pr.zn):NaN;
+    const lyl=!pr&&lyM[l]?lyM[l]:null; const ppb=pr?n0(pr.pb):(lyl&&lyl.pb!==''?n0(lyl.pb):NaN), pzn=pr?n0(pr.zn):(lyl&&lyl.zn!==''?n0(lyl.zn):NaN);
     const opr=oprog&&oprog.rows.find(r=>r.lab===l); // programa de la otra guardia del mismo día
     const ni=nit[l]; const hasN=ni&&(ni.zn!==''&&ni.zn!=null);
     let src='', azn=NaN, apb=NaN;
-    if(hasN){ src='N'; azn=n0(ni.zn); apb=n0(ni.pb); } else if(pr&&pzn>0){ src='P'; azn=pzn; apb=ppb; } else if(opr&&n0(opr.zn)>0){ src='P'; azn=n0(opr.zn); apb=n0(opr.pb); } else if(p&&p.zn>0){ src='S'; azn=p.zn; apb=p.pb; }
-    return {lab:l, geo:pr?geoTxt(pr):'', isP:pt>0||!!(pr&&pr.obs), pt, vp, vr, tr, ru, faltaCalc:Math.max(0,vp-vr-ru), falta:fman[l]!=null?n0(fman[l]):Math.max(0,vp-vr-ru), faltaMan:fman[l]!=null, proy:tr+ru*avgT, ppb, pzn, apb, azn, src, pst:p?p.t:0, pstxt:p?p.txt:'', tipo:(p&&p.tipo)||'',
+    if(hasN){ src='N'; azn=n0(ni.zn); apb=n0(ni.pb); } else if((pr||lyl)&&pzn>0){ src='P'; azn=pzn; apb=isFinite(ppb)?ppb:0; } else if(opr&&n0(opr.zn)>0){ src='P'; azn=n0(opr.zn); apb=n0(opr.pb); } else if(p&&p.zn>0){ src='S'; azn=p.zn; apb=p.pb; }
+    return {lab:l, ly:!!lyl, xl:xlA.includes(l)&&!(pr&&n0(pr.t)>0), geo:pr?geoTxt(pr):'', isP:pt>0||!!(pr&&pr.obs), pt, vp, vr, tr, ru, faltaCalc:Math.max(0,vp-vr-ru), falta:fman[l]!=null?n0(fman[l]):Math.max(0,vp-vr-ru), faltaMan:fman[l]!=null, proy:tr+ru*avgT, ppb, pzn, apb, azn, src, pst:p?p.t:0, pstxt:p?p.txt:'', tipo:(p&&p.tipo)||'',
       last:arr.length?arr[arr.length-1].m-s0:null, obs:pr?pr.obs||'':''};
   });
   rows.sort((a,b)=>(b.isP-a.isP)||(b.pt-a.pt)||(b.tr-a.tr)||a.lab.localeCompare(b.lab));
@@ -791,7 +802,7 @@ function renderRentParams(K){ const box=$('#rParamBox'); if(box.contains(documen
   h+=`<table class="cen"><tbody>${g.map(([k,l,s])=>`<tr><td style="text-align:left" title="${esc(s)}">${l} <span class="help" title="${esc(s)}">?</span></td><td>${inp(k,K[k],90)}</td></tr>`).join('')}</tbody></table>
     <div style="margin-top:8px"><b style="font-size:12px">Acarreo de mineral (Emcor)</b> <span class="help" title="${esc(COSTSRC.acarreo)}">?</span>
     <table class="cen"><thead><tr><th style="text-align:left">Estructura contiene</th><th>US$/t·km</th><th>km</th><th>US$/TMS</th></tr></thead><tbody>${K.acarreo.map((a,i)=>`<tr><td style="text-align:left"><input class="rp keep" data-p="acarreo.${i}.z" value="${esc(a.z)}" placeholder="(resto)" style="width:130px"></td><td>${inp(`acarreo.${i}.pu`,a.pu,70)}</td><td>${inp(`acarreo.${i}.km`,a.km,60)}</td><td>${usd(n0(a.pu)*n0(a.km)/Math.max(0.5,1-n0(CFG().hum)/100),2)}</td></tr>`).join('')}</tbody></table></div>
-    <div style="margin-top:8px"><b style="font-size:12px">Factores NSR (US$/t por unidad)</b> <span class="help" title="${esc(COSTSRC.nsr)}">?</span> Pb ${inp('nsr.pb',K.nsr.pb,60)} Zn ${inp('nsr.zn',K.nsr.zn,60)} Ag ${inp('nsr.ag',K.nsr.ag,60)} Au ${inp('nsr.au',K.nsr.au,60)}</div>
+    <div style="margin-top:8px"><b style="font-size:12px">Factores NSR (US$/t por unidad)</b> <span class="help" title="${esc(COSTSRC.nsr)}">?</span> Zn ${inp('nsr.zn',K.nsr.zn,60)} Pb ${inp('nsr.pb',K.nsr.pb,60)} Ag ${inp('nsr.ag',K.nsr.ag,60)} Au ${inp('nsr.au',K.nsr.au,60)}</div>
   </div></div>
   <div class="bar" style="margin-top:10px"><button class="pri" id="rpSave">Guardar parámetros</button><button id="rpReset">Volver a los valores iniciales</button><span class="msg" id="rpMsg"></span></div>`;
   box.innerHTML=h;
@@ -885,34 +896,37 @@ function renderVivo(){
 
   // ---- tabla reparto
   const XP=UI.xProy, XA=UI.xAdh, XM=UI.cost&&UI.xMar, EV=XM?econAgg([R]):null, EM=EV?Object.fromEntries(EV.rows.map(o=>[o.lab,o])):{}, avT=R.avgT||R.tv, tg=(k,on)=>`<span class="xbtn" data-x="${k}" title="${on?'Ocultar':'Mostrar'} columna">${on?'–':'+'}</span>`;
-  const cols=`<tr><th>Labor</th><th class="n">Viajes<br>prog.</th><th class="n">Ton<br>prog.</th><th class="n">%Pb<br>prog.</th><th class="n">%Zn<br>prog.</th><th class="n">Viajes<br>real</th><th class="n">Ruta</th><th class="n">Falta</th><th class="n" data-xh="xProy">Ton<br>balanza</th>${XP?'<th class="n xcol">Ton<br>proy.</th>':''}<th>Avance</th><th class="n">%Var<br>ton</th><th class="n">%Pb<br>act.</th><th class="n" data-xh="xMar">%Zn<br>act.</th>${XM?'<th class="n xcol">NSR<br>US$/t</th><th class="n xcol">US$<br>/viaje</th>':''}<th class="n">Ton<br>PS</th><th class="n" data-xh="xAdh">%Adh.<br>PS</th>${XA?'<th class="n xcol">%Adh. PS<br>proy.</th>':''}<th>Últ.<br>viaje</th></tr>`;
-  const NC=16+(XP?1:0)+(XA?1:0)+(XM?2:0);
+  const cols=`<tr><th data-xh="xNew">Labor</th><th class="n">Viajes<br>prog.</th><th class="n">Ton<br>prog.</th><th class="n">%Zn<br>prog.</th><th class="n">%Pb<br>prog.</th><th class="n">Viajes<br>real</th><th class="n">Ruta</th><th class="n">Falta</th><th class="n" data-xh="xProy">Ton<br>balanza</th>${XP?'<th class="n xcol">Ton<br>proy.</th>':''}<th class="n">%Cumpl.<br>ton</th><th class="n">%Zn<br>act.</th><th class="n" data-xh="xMar">%Pb<br>act.</th>${XM?'<th class="n xcol">NSR<br>US$/t</th><th class="n xcol">US$<br>/viaje</th>':''}<th class="n">Ton<br>PS</th><th class="n" data-xh="xAdh">%Adh.<br>PS</th>${XA?'<th class="n xcol">%Adh. PS<br>proy.</th>':''}<th>Últ.<br>viaje</th></tr>`;
+  const NC=15+(XP?1:0)+(XA?1:0)+(XM?2:0);
   const line=r=>{ const c=r.pt?r.tr/r.pt:NaN;
-    return `<tr><td title="${esc([r.geo,r.obs].filter(Boolean).join(' — '))}"><b>${esc(r.lab)}</b>${r.obs?` <span class="tag" title="${esc(r.obs)}">obs</span>`:''}</td><td class="n">${r.isP?fmt(r.vp,r.vp%1?1:0):'—'}</td><td class="n">${r.isP?fmt(r.pt):'—'}</td><td class="n">${r.isP?fmt(r.ppb,2):'—'}</td><td class="n">${r.isP?fmt(r.pzn,2):'—'}</td>
+    return `<tr><td title="${esc([r.geo,r.obs].filter(Boolean).join(' — '))}"><b>${esc(r.lab)}</b>${r.obs?` <span class="tag" title="${esc(r.obs)}">obs</span>`:''}${r.xl?` <span class="tag" title="Agregada con [+]">extra</span>${r.vr?'':` <span class="x xdel" data-lab="${esc(r.lab)}" title="Quitar" style="cursor:pointer">✕</span>`}`:''}</td><td class="n">${r.isP?fmt(r.vp,r.vp%1?1:0):(r.xl&&r.faltaMan?fmt(r.vr+r.ru+r.falta):'—')}</td><td class="n">${r.isP?fmt(r.pt):(r.xl&&r.faltaMan?fmt((r.vr+r.ru+r.falta)*R.tv):'—')}</td>${r.isP?`<td class="n">${fmt(r.pzn,2)}</td><td class="n">${fmt(r.ppb,2)}</td>`:`<td class="n"><input class="ruta ley" data-k="zn" data-lab="${esc(r.lab)}" value="${isFinite(r.pzn)?r.pzn:''}" inputmode="decimal" placeholder="—" title="Ley %Zn para esta labor no programada"></td><td class="n"><input class="ruta ley" data-k="pb" data-lab="${esc(r.lab)}" value="${isFinite(r.ppb)?r.ppb:''}" inputmode="decimal" placeholder="—" title="Ley %Pb para esta labor no programada"></td>`}
     <td class="n">${r.vr}</td><td class="n"><input class="ruta" data-lab="${esc(r.lab)}" value="${r.ru||''}" inputmode="numeric" ${R.cut>=720&&!R.isCur?'title="Guardia cerrada"':''}></td><td class="n" style="white-space:nowrap"><input class="ruta" data-f="1" data-lab="${esc(r.lab)}" value="${r.faltaMan?r.falta:''}" placeholder="${fmt(r.faltaCalc,0)}" inputmode="numeric" title="Calculado: ${fmt(r.faltaCalc,1)} viajes (prog − balanza − ruta). Escribe otro valor si sabes que saldrán más o menos; bórralo para volver al cálculo." style="${r.faltaMan?'border-color:var(--acc);font-weight:600':''}"></td>
-    <td class="n">${fmt(r.tr)}</td>${XP?`<td class="n xcol">${fmt(r.proy)}</td>`:''}<td>${r.isP?`<span class="mini"><i style="width:${Math.min(100,c*100)}%"></i></span>`:''}</td>
-    <td class="n ${r.isP?(r.tr>=r.pt?'up':'dn'):''}">${r.isP?pct(r.tr/r.pt-1):'—'}</td>
-    <td class="n">${r.src?fmt(r.apb,2):'—'}</td><td class="n">${r.src?fmt(r.azn,2)+` <span class="tag">${r.src}</span>`:'—'}</td>${XM?(()=>{ const o=EM[r.lab]; if(!o||!(o.tr>0)||!isFinite(o.mT)) return '<td class="n xcol">—</td><td class="n xcol">—</td>'; const v=o.mT*avT; return `<td class="n xcol">${fmt(o.nsr,0)}</td><td class="n xcol" style="font-weight:700;color:${v<0?'var(--neg)':o.st==='Ajustado'?'var(--serious)':'var(--pos)'}" title="Margen ${usd(o.mT,1)}/t × ${fmt(avT,1)} t/viaje · ${o.st}">${usd(v)}</td>`; })():''}
+    <td class="n">${fmt(r.tr)}</td>${XP?`<td class="n xcol">${fmt(r.proy)}</td>`:''}<td class="n ${r.isP&&r.pt>0?(r.tr/r.pt>=0.85?'up':'dn'):''}">${r.isP&&r.pt>0?pct(r.tr/r.pt):'—'}</td>
+    <td class="n">${r.src?fmt(r.azn,2)+` <span class="tag">${r.src}</span>`:'—'}</td><td class="n">${r.src?fmt(r.apb,2):'—'}</td>${XM?(()=>{ const o=EM[r.lab]; if(!o||!(o.tr>0)||!isFinite(o.mT)) return '<td class="n xcol">—</td><td class="n xcol">—</td>'; const v=o.mT*avT; return `<td class="n xcol">${fmt(o.nsr,0)}</td><td class="n xcol" style="font-weight:700;color:${v<0?'var(--neg)':o.st==='Ajustado'?'var(--serious)':'var(--pos)'}" title="Margen ${usd(o.mT,1)}/t × ${fmt(avT,1)} t/viaje · ${o.st}">${usd(v)}</td>`; })():''}
     <td class="n">${r.pst?fmt(r.pst):(r.pstxt?`<span class="txtc">${esc(r.pstxt)}</span>`:'—')}</td><td class="n">${r.pst?pct(Math.min(r.tr,r.pst)/r.pst):'—'}</td>${XA?`<td class="n xcol">${r.pst?pct(Math.min(r.proy,r.pst)/r.pst):'—'}</td>`:''}
     <td class="num">${r.last!=null?hhmm(R.s0+r.last):'—'}</td></tr>`; };
   const subt=(lbl,a)=>{ const pt=a.reduce((s,r)=>s+r.pt,0), tr=a.reduce((s,r)=>s+r.tr,0), ps=a.reduce((s,r)=>s+r.pst,0);
     const wz=a.filter(r=>r.isP&&r.pzn>0), pw=wz.reduce((s,r)=>s+r.pt,0), zp=pw?wz.reduce((s,r)=>s+r.pt*r.pzn,0)/pw:NaN, bp=pw?wz.reduce((s,r)=>s+r.pt*r.ppb,0)/pw:NaN;
     const wa=a.filter(r=>r.tr>0&&r.src), ta=wa.reduce((s,r)=>s+r.tr,0), za=ta?wa.reduce((s,r)=>s+r.tr*r.azn,0)/ta:NaN, ba=ta?wa.reduce((s,r)=>s+r.tr*r.apb,0)/ta:NaN;
-    return `<tr class="sub"><td>${lbl}</td><td class="n">${fmt(pt/R.tv,(pt/R.tv)%1?1:0)}</td><td class="n">${fmt(pt)}</td><td class="n">${fmt(bp,2)}</td><td class="n">${fmt(zp,2)}</td><td class="n">${a.reduce((s,r)=>s+r.vr,0)}</td><td class="n">${a.reduce((s,r)=>s+r.ru,0)}</td><td class="n">${fmt(a.reduce((s,r)=>s+r.falta,0),0)}</td><td class="n">${fmt(tr)}</td>${XP?`<td class="n xcol">${fmt(a.reduce((s,r)=>s+r.proy,0))}</td>`:''}<td></td><td class="n">${pt?pct(tr/pt-1):'—'}</td><td class="n">${fmt(ba,2)}</td><td class="n">${fmt(za,2)}</td>${XM?(()=>{ const os=a.map(r=>EM[r.lab]).filter(o=>o&&o.tr>0&&isFinite(o.mT)); const tt=os.reduce((s,o)=>s+o.tr,0); if(!tt) return '<td class="n xcol">—</td><td class="n xcol">—</td>'; const n=os.reduce((s,o)=>s+o.nsr*o.tr,0)/tt, m=os.reduce((s,o)=>s+o.mT*o.tr,0)/tt; return `<td class="n xcol">${fmt(n,0)}</td><td class="n xcol" style="color:${m<0?'var(--neg)':'inherit'}">${usd(m*avT)}</td>`; })():''}<td class="n">${fmt(ps)}</td><td class="n">${ps?pct(a.filter(r=>r.pst>0).reduce((s,r)=>s+Math.min(r.tr,r.pst),0)/ps):'—'}</td>${XA?`<td class="n xcol">${ps?pct(a.filter(r=>r.pst>0).reduce((s,r)=>s+Math.min(r.proy,r.pst),0)/ps):'—'}</td>`:''}<td></td></tr>`; };
-  const P=R.rows.filter(r=>r.isP), NP=R.rows.filter(r=>!r.isP&&(r.tr>0||r.ru>0)), PSonly=R.rows.filter(r=>!r.isP&&r.tr===0&&r.ru===0&&r.pst>0);
-  const cg=`<colgroup><col style="width:11%">${'<col>'.repeat(8)}${XP?'<col>':''}<col style="width:5.5%">${'<col>'.repeat(5+(XM?2:0))}${XA?'<col>':''}<col style="width:5%"></colgroup>`;
+    return `<tr class="sub"><td>${lbl}</td><td class="n">${fmt(pt/R.tv,(pt/R.tv)%1?1:0)}</td><td class="n">${fmt(pt)}</td><td class="n">${fmt(zp,2)}</td><td class="n">${fmt(bp,2)}</td><td class="n">${a.reduce((s,r)=>s+r.vr,0)}</td><td class="n">${a.reduce((s,r)=>s+r.ru,0)}</td><td class="n">${fmt(a.reduce((s,r)=>s+r.falta,0),0)}</td><td class="n">${fmt(tr)}</td>${XP?`<td class="n xcol">${fmt(a.reduce((s,r)=>s+r.proy,0))}</td>`:''}<td class="n ${pt?(tr/pt>=0.85?'up':'dn'):''}">${pt?pct(tr/pt):'—'}</td><td class="n">${fmt(za,2)}</td><td class="n">${fmt(ba,2)}</td>${XM?(()=>{ const os=a.map(r=>EM[r.lab]).filter(o=>o&&o.tr>0&&isFinite(o.mT)); const tt=os.reduce((s,o)=>s+o.tr,0); if(!tt) return '<td class="n xcol">—</td><td class="n xcol">—</td>'; const n=os.reduce((s,o)=>s+o.nsr*o.tr,0)/tt, m=os.reduce((s,o)=>s+o.mT*o.tr,0)/tt; return `<td class="n xcol">${fmt(n,0)}</td><td class="n xcol" style="color:${m<0?'var(--neg)':'inherit'}">${usd(m*avT)}</td>`; })():''}<td class="n">${fmt(ps)}</td><td class="n">${ps?pct(a.filter(r=>r.pst>0).reduce((s,r)=>s+Math.min(r.tr,r.pst),0)/ps):'—'}</td>${XA?`<td class="n xcol">${ps?pct(a.filter(r=>r.pst>0).reduce((s,r)=>s+Math.min(r.proy,r.pst),0)/ps):'—'}</td>`:''}<td></td></tr>`; };
+  const P=R.rows.filter(r=>r.isP), NP=R.rows.filter(r=>!r.isP&&(r.tr>0||r.ru>0||r.xl)), PSonly=R.rows.filter(r=>!r.isP&&!r.xl&&r.tr===0&&r.ru===0&&r.pst>0);
+  const cg=`<colgroup><col style="width:11%">${'<col>'.repeat(8)}${XP?'<col>':''}${'<col>'.repeat(5+(XM?2:0))}${XA?'<col>':''}<col style="width:5%"></colgroup>`;
   let h=`<table class="rep">${cg}<thead>${cols}</thead><tbody>`;
-  h+=`<tr class="grp"><td colspan="${NC}">Programado (${P.length})</td></tr>`+P.map(line).join('')+(P.length?'':`<tr><td colspan="${NC}" class="note" style="text-align:left">Sin programa de guardia: cárgalo en Ingreso ②.</td></tr>`);
-  if(NP.length) h+=`<tr class="grp"><td colspan="${NC}">No programado (${NP.length})</td></tr>`+NP.map(line).join('');
-  const all=R.rows.filter(r=>r.isP||r.tr>0||r.ru>0||r.pst>0);
+  UI.repDr=UI.repDr||{}; const RK=sk(UI.d,UI.t), RD=UI.repDr[RK]=UI.repDr[RK]||[];
+  const dline=(o,i)=>`<tr class="rdr" data-i="${i}"><td><input class="ruta rd" data-k="lab" list="repLabs" value="${esc(o.lab)}" placeholder="Labor" style="width:100%;text-align:left"></td><td colspan="${NC-1}" class="txtc" style="text-align:left">Escribe la labor y pulsa Enter; luego pon sus viajes en «Falta» y, si quieres, sus leyes. <span class="x rdel" style="cursor:pointer;margin-left:8px" title="Quitar">✕</span></td></tr>`;
+  h+=`<tr class="grp"><td colspan="${NC}">Programado (${P.length})</td></tr>`+P.map(line).join('')+(P.length?'':`<tr><td colspan="${NC}" class="note" style="text-align:left">Sin programa de guardia: cárgalo en Ingreso ② o usa [+].</td></tr>`);
+  if(NP.length||RD.length) h+=`<tr class="grp"><td colspan="${NC}">No programado (${NP.length})</td></tr>`+NP.map(line).join('')+RD.map(dline).join('');
+  const all=R.rows.filter(r=>r.isP||r.tr>0||r.ru>0||r.pst>0||r.xl);
   h+=`</tbody><tfoot>${subt('Total guardia',all).replace('class="sub"','')}</tfoot></table>`;
-  $('#vTab').innerHTML=h;
+  $('#vTab').innerHTML=h+`<datalist id="repLabs">${[...new Set(Object.values(ST.d.plan).flatMap(p=>(p.rows||[]).map(r=>r.lab)).concat(R.rows.map(r=>r.lab)))].sort().map(l=>`<option value="${esc(l)}">`).join('')}</datalist>`;
+  bindRep(R,RK,RD);
   { const card=$('#vTab').parentElement; card.style.position='relative'; let ov=card.querySelector('.xov'); if(!ov){ ov=document.createElement('div'); ov.className='xov'; card.appendChild(ov); }
-    ov.innerHTML=tg('xProy',XP)+(UI.cost?tg('xMar',XM):'')+tg('xAdh',XA);
-    ov.querySelectorAll('.xbtn').forEach(b=>b.onclick=()=>{ const k=b.dataset.x; UI[k]=!UI[k]; lset('ccio5-'+k,UI[k]); renderVivo(); }); }
+    ov.innerHTML='<span class="xbtn" id="vRepAdd" title="Agregar una labor no programada (extracción extra)">+</span>'+tg('xProy',XP)+(UI.cost?tg('xMar',XM):'')+tg('xAdh',XA);
+    $('#vRepAdd').onclick=()=>{ RD.push({lab:''}); renderVivo(); const a=$$('#vTab tr.rdr input[data-k="lab"]'); if(a.length) a[a.length-1].focus(); };
+    ov.querySelectorAll('.xbtn[data-x]').forEach(b=>b.onclick=()=>{ const k=b.dataset.x; UI[k]=!UI[k]; lset('ccio5-'+k,UI[k]); renderVivo(); }); }
   fitTable();
-  $('#vTabNote').innerHTML=PSonly.length?'En el plan semanal de este turno, sin programa ni viajes: '+PSonly.map(r=>`${esc(r.lab)} (${fmt(r.pst)} t)`).join(' · '):'';
-  $$('#vTab input.ruta').forEach(inp=>{ inp.oninput=()=>rutaChanged(inp); inp.onblur=()=>{ if(rutaTimer){ clearTimeout(rutaTimer); saveRuta(); } scheduleRender(); }; });
+  { const w=$('#vPSw'); w.style.display=PSonly.length?'':'none'; w.title=PSonly.length?'En el plan semanal de este turno, sin programa ni viajes:\n'+PSonly.map(r=>`• ${r.lab} (${fmt(r.pst)} t)`).join('\n'):''; }
+  $$('#vTab input.ruta:not(.rd):not(.ley)').forEach(inp=>{ inp.oninput=()=>rutaChanged(inp); inp.onblur=()=>{ if(rutaTimer){ clearTimeout(rutaTimer); saveRuta(); } scheduleRender(); }; });
 
   // ---- charts
   const B=UI.bucket, nb=720/B, s1=css('--c1'), mut=css('--mut'), dark=css('--tx');
@@ -935,26 +949,40 @@ function renderVivo(){
   renderCierre(R); renderTrucks(R); renderLey(R); renderDia(R);
   fitVivo(); fitDia();
 }
+function bindRep(R,RK,RD){
+  const tv=R.tv||38;
+  const saveX=async(lab)=>{ const k=sk(UI.d,UI.t); const cur=Object.assign({r:{},f:{}},ST.d.ruta[k]||{}); cur.xl=[...(cur.xl||[])]; if(!cur.xl.includes(lab)) cur.xl.push(lab); cur.at=Date.now(); await put('ruta',k,cur); };
+  $$('#vTab tr.rdr').forEach(tr=>{ const i=+tr.dataset.i, inp=tr.querySelector('input[data-k="lab"]');
+    const go=()=>{ const lab=normLab(inp.value); RD[i].lab=inp.value; if(!isLab(lab)){ inp.style.borderColor='var(--warn)'; return; } RD.splice(i,1); saveX(lab); };
+    inp.oninput=()=>{ RD[i].lab=inp.value; }; inp.onchange=go; inp.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); inp.blur(); } };
+    tr.querySelector('.rdel').onclick=()=>{ RD.splice(i,1); renderVivo(); }; });
+  $$('#vTab .xdel').forEach(x=>x.onclick=async()=>{ const lab=x.dataset.lab, k=sk(UI.d,UI.t); const cur=Object.assign({r:{},f:{}},ST.d.ruta[k]||{}); cur.xl=(cur.xl||[]).filter(l=>l!==lab); cur.f=Object.assign({},cur.f); delete cur.f[lab]; cur.r=Object.assign({},cur.r); delete cur.r[lab]; if(cur.ly){ cur.ly=Object.assign({},cur.ly); delete cur.ly[lab]; } cur.at=Date.now(); await put('ruta',k,cur); });
+  $$('#vTab input.ley').forEach(inp=>{ inp.onchange=async()=>{ const lab=inp.dataset.lab, k=sk(UI.d,UI.t); const tr=inp.closest('tr'); const zn=tr.querySelector('input.ley[data-k="zn"]').value.trim(), pb=tr.querySelector('input.ley[data-k="pb"]').value.trim();
+      const cur=Object.assign({r:{},f:{}},ST.d.ruta[k]||{}); cur.ly=Object.assign({},cur.ly||{}); if(zn===''&&pb==='') delete cur.ly[lab]; else cur.ly[lab]={zn:zn===''?'':num(zn),pb:pb===''?'':num(pb)}; cur.at=Date.now(); await put('ruta',k,cur); };
+    inp.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); inp.blur(); } }; });
+}
 function fitBox(box,maxFs,minFs,margin){ // alto fijo: se ajusta la letra y el espacio de filas
   const t=box&&box.querySelector('table'); if(!t) return; const H=box.clientHeight-margin;
   const set=(fs,py)=>{ box.style.setProperty('--fs',fs+'px'); box.style.setProperty('--py',py.toFixed(1)+'px'); };
   let ok=null;
-  outer: for(let fs=maxFs; fs>=minFs; fs-=0.5){ for(let py=fs*0.45; py>=1; py-=0.5){ set(fs,py); if(t.offsetHeight<=H){ ok=[fs,py]; break outer; } } }
+  outer: for(let fs=maxFs; fs>=minFs; fs-=0.25){ for(let py=fs*0.45; py>=1; py-=0.5){ set(fs,py); if(t.offsetHeight<=H){ ok=[fs,py]; break outer; } } }
   if(!ok) ok=[minFs,1];
   set(ok[0],ok[1]);
   const rows=t.querySelectorAll('tr').length, extra=H-t.offsetHeight;
-  if(extra>2&&rows){ set(ok[0],Math.min(ok[1]+extra/rows/2,ok[0]*0.75)); if(t.offsetHeight>H) set(ok[0],ok[1]); }
+  if(extra>2&&rows){ set(ok[0],Math.min(ok[1]+extra/rows/2,ok[0]*1.1)); if(t.offsetHeight>H) set(ok[0],ok[1]); }
   box.style.overflowY=t.offsetHeight>H+margin?'auto':'hidden';
 }
 function placeX(sel){ if(!sel){ placeX('#vTab'); placeX('#vDia'); return; } const box=$(sel); if(!box) return; const card=box.parentElement, ov=card.querySelector('.xov'), t=box.querySelector('table'), h3=card.querySelector('h3'); if(!ov||!t) return;
-  ov.querySelectorAll('.xbtn').forEach(b=>{ const ths=t.querySelectorAll(`th[data-xh="${b.dataset.x}"]`); if(!ths.length) return; const th=ths[0], tl=ths[ths.length-1];
+  const na=ov.querySelector('#vRepAdd'); if(na){ const th=t.querySelector('th'), thd=t.querySelector('thead'); const top=h3.offsetTop+h3.offsetHeight, lab=t.offsetTop+thd.offsetHeight-4-13;
+    na.style.left=(t.offsetLeft+th.offsetLeft+6)+'px'; na.style.top=Math.round((top+lab)/2-9)+'px'; }
+  ov.querySelectorAll('.xbtn[data-x]').forEach(b=>{ const ths=t.querySelectorAll(`th[data-xh="${b.dataset.x}"]`); if(!ths.length) return; const th=ths[0], tl=ths[ths.length-1];
     b.style.left=(t.offsetLeft+(th.offsetLeft+tl.offsetLeft+tl.offsetWidth)/2-8)+'px'; b.style.top=(h3.offsetTop+(h3.offsetHeight-16)/2)+'px'; }); }
-function fitCT(box){ // tabla fija para 5 filas: con más aparece scroll, con menos queda espacio
+function fitCT(box){ // letra fija (11 px); entran tantas filas como quepan en el alto, luego scroll
   const t=box&&box.querySelector('table'); if(!t) return; const th=t.querySelector('thead'); const H=box.clientHeight-2;
-  const thH=th?th.offsetHeight:20, rowH=Math.max(16,(H-thH)/6), fs=Math.max(9,Math.min(14.5,rowH*0.5)), py=Math.max(1,(rowH-fs*1.2)/2-0.5);
+  const fs=11, py=2.2, rowH=fs*1.55+py*2+1, thH=th?th.offsetHeight:20, N=Math.max(1,Math.floor((H-thH)/rowH)-1);
   box.style.setProperty('--fs',fs.toFixed(1)+'px'); box.style.setProperty('--py',py.toFixed(1)+'px');
-  box.style.overflowY=t.querySelectorAll('tbody tr').length>5?'auto':'hidden'; }
-function fitTable(){ fitBox($('#vTab'),17,8,10); placeX(); const c=$('#vCT'); if(c) fitCT(c); }
+  box.style.overflowY=t.querySelectorAll('tbody tr').length>N?'auto':'hidden'; }
+function fitTable(){ fitBox($('#vTab'),17,8,3); placeX(); const c=$('#vCT'); if(c) fitCT(c); }
 function fitDia(){ const blk=$('#vDBlock'), box=$('#vDia'), cb=$('#cDayBox'); if(!blk||!box||!cb) return;
   if(window.innerWidth<1050){ blk.style.removeProperty('--dH'); box.style.height=''; cb.style.height='260px'; return; }
   const hh=$('header').getBoundingClientRect().height, H=Math.max(560,window.innerHeight-hh-16);
@@ -963,14 +991,20 @@ function fitDia(){ const blk=$('#vDBlock'), box=$('#vDia'), cb=$('#cDayBox'); if
   fitBox(box,15,8,4); placeX('#vDia');
   const k1=$('#vDKpi .kpi'); if(k1){ const h=k1.clientHeight; $('#vDKpi').style.setProperty('--kf',Math.max(0.82,Math.min(1.1,h/100)).toFixed(2)); }
   if(charts.cDay) try{ charts.cDay.resize(); }catch(e){} }
-function fitVivo(){ const el=$('#vFit'); if(!el) return; el.style.zoom=''; fitTable(); placeX(); } // vista fija: sin zoom
+function fitVivo(){ const el=$('#vFit'); if(!el) return; el.style.zoom=''; // vista fija: sin zoom; alturas solo dependen del tamaño de la ventana
+  const vr=$('#v-vivo .vrow'), tab=$('#vTab'), card=tab&&tab.parentElement;
+  if(vr&&card){ if(window.innerWidth>=1050){ const hh=$('header').getBoundingClientRect().height, vh=$('#v-vivo .vhead').getBoundingClientRect().height;
+      const avail=Math.max(600,window.innerHeight-hh-vh-8-8-10), rowH=Math.max(300,Math.round((avail-10)*0.46));
+      vr.style.height=rowH+'px'; const chrome=card.offsetHeight-tab.offsetHeight; tab.style.height=Math.max(200,avail-rowH-10-chrome)+'px'; $('#vKpi').style.height=(card.offsetHeight+10+rowH)+'px'; }
+    else { vr.style.height='auto'; tab.style.height=''; $('#vKpi').style.height=''; } }
+  fitTable(); placeX(); try{ charts.cHour&&charts.cHour.resize(); }catch(e){} }
 window.addEventListener('resize',()=>{ clearTimeout(window.__fz); window.__fz=setTimeout(()=>{ if(UI.view==='vivo') renderVivo(); },200); });
 let rutaTimer=null, rutaDraft=null;
 function rutaChanged(inp){ const k=sk(UI.d,UI.t); if(!rutaDraft||rutaDraft.k!==k){ const cur=ST.d.ruta[k]||{}; rutaDraft={k,r:Object.assign({},cur.r||{}),f:Object.assign({},cur.f||{})}; }
   if(inp.dataset.f){ const v=String(inp.value).trim(); if(v==='') delete rutaDraft.f[inp.dataset.lab]; else { const x=Math.max(0,Math.round(n0(v))); rutaDraft.f[inp.dataset.lab]=x; } clearTimeout(rutaTimer); rutaTimer=setTimeout(saveRuta,900); return; }
   const v=Math.max(0,Math.round(n0(inp.value))); if(v) rutaDraft.r[inp.dataset.lab]=v; else delete rutaDraft.r[inp.dataset.lab];
   clearTimeout(rutaTimer); rutaTimer=setTimeout(saveRuta,900); }
-function saveRuta(){ rutaTimer=null; if(!rutaDraft) return; const {k,r,f}=rutaDraft; rutaDraft=null; put('ruta',k,{r,f,at:Date.now()}).catch(()=>{}); }
+function saveRuta(){ rutaTimer=null; if(!rutaDraft) return; const {k,r,f}=rutaDraft; rutaDraft=null; put('ruta',k,Object.assign({},ST.d.ruta[k]||{},{r,f,at:Date.now()})).catch(()=>{}); }
 
 function cycleMed(R){ const byV={}; for(const x of R.ts){ (byV[x.veh]=byV[x.veh]||[]).push(x.m); } const cyc=[]; for(const a of Object.values(byV)) for(let i=1;i<a.length;i++){ const g=a[i]-a[i-1]; if(g>5&&g<240) cyc.push(g); }
   if(cyc.length<4){ for(const k of Object.keys(ST.d.bal).filter(k=>k.endsWith('_'+R.t)&&k<sk(R.d,R.t)).sort().slice(-6)){ const by={}; for(const a of Object.values(ST.d.bal[k].t||{})) (by[a[2]]=by[a[2]]||[]).push(a[0]); for(const a of Object.values(by)){ a.sort((x,y)=>x-y); for(let i=1;i<a.length;i++){ const g=a[i]-a[i-1]; if(g>5&&g<240) cyc.push(g);} } } }
@@ -1002,36 +1036,58 @@ function dayPlan(R){
 }
 const LEY_ALTA=5.80; // %Zn desde el que se marca «Ley»
 function whyTags(o){ const t=[]; if(o.why.includes('Adherencia plan sem.')) t.push('Adherencia'); if(o.c.zn>LEY_ALTA) t.push('Ley'); else if(o.why.includes('Completar tonelaje')) t.push('Tonelaje'); return t; }
+function preTarget(R){ return R.t==='D'?{d:R.d,t:'N'}:{d:addD(R.d,1),t:'D'}; }
+function preRows(T){ const ps=psShift(T.d,T.t)||{}, doc=ST.d.pre[sk(T.d,T.t)]||{}, r=doc.r||{}, x=(doc.x||[]).filter(l=>!(ps[l]&&ps[l].t>0));
+  const A=Object.entries(ps).filter(([,p])=>p.t>0).sort((a,b)=>b[1].t-a[1].t).map(([l,p])=>({lab:l,ps:p.t,zn:p.zn,ex:false}));
+  return A.concat(x.map(l=>({lab:l,ps:0,ex:true}))).map(o=>Object.assign(o,{t:r[o.lab]&&r[o.lab].t!=null&&r[o.lab].t!==''?n0(r[o.lab].t):null,obs:(r[o.lab]&&r[o.lab].obs)||''})); }
+async function savePre(T,mut){ const k=sk(T.d,T.t), cur=JSON.parse(JSON.stringify(ST.d.pre[k]||{r:{},x:[]})); cur.r=cur.r||{}; cur.x=cur.x||[]; mut(cur); cur.at=Date.now(); await put('pre',k,cur); }
+function preBoxes(R,T,rows){
+  const sumT=rows.reduce((s,o)=>s+(o.t||0),0), sumPS=rows.reduce((s,o)=>s+o.ps,0), tl=t=>t==='D'?'día':'noche';
+  const box=(l,v,sub,st)=>`<div><span class="kl">${l}</span><span class="kc"><b${st?` style="color:${st}"`:''}>${v}</b><span>${sub}</span></span></div>`;
+  if(R.t==='D'){ const M=metaDia(R.d), pd=planDayTotals(R.d)||{D:0,N:0};
+    const cerr=R.cut>=720&&!R.isCur, aT=R.avgT||R.tv, ruT=R.ruT*aT, faT=cerr?0:R.faltaT*aT, proyD=R.tTot+ruT+faT;
+    const tot=proyD+sumT, ok=M.v>0&&tot>=M.v;
+    return box(`Meta del día ${dShort(R.d)}${M.man?' (manual)':''}`,`${fmt(M.v)} t`,`D ${fmt(pd.D)} + N ${fmt(pd.N)}`)
+      +`<div><span class="kl">Total proy. día</span><span class="kc"><span class="pexp"><span><b>${fmt(R.tTot)} t</b><i>real</i></span><span class="op">+</span><span><b>${fmt(ruT)}</b><i>ruta</i></span><span class="op">+</span><span><b>${fmt(faT)}</b><i>falta</i></span></span><span class="ptot">= <b>${fmt(proyD)} t</b></span></span></div>`
+      +box('Total proy. noche',sumT?`${fmt(sumT)} t`:'—',sumT?`prog. turno · PS noche ${fmt(sumPS)} t`:'falta programar turno noche')
+      +box('¿Se cumple la meta?',!sumT||!M.v?'—':`${fmt(tot)} t · ${ok?'SÍ':'NO'}`,!sumT?'se ve al programar la noche':!M.v?'sin meta del día':ok?`sobran ${fmt(tot-M.v)} t`:`faltan ${fmt(M.v-tot)} t`,sumT&&M.v?(ok?'var(--good)':'var(--crit)'):'');
+  }
+  const M=metaDia(T.d), pd=planDayTotals(T.d)||{D:0,N:0};
+  return box(`Prog. semanal ${dShort(T.d)}`,`${fmt(M.v)} t`,`D ${fmt(pd.D)} + N ${fmt(pd.N)}`)
+    +box(`Total proy. día ${dShort(T.d)}`,sumT?`${fmt(sumT)} t`:'—',sumT?`prog. turno · PS día ${fmt(sumPS)} t`:'falta programar turno día')
+    +box('Total proy. noche','—','falta programar turno noche')
+    +box('¿Se cumple la meta?','—','se ve al programar la noche');
+}
 function renderCierre(R){
-  const el=$('#vCierre'); const P=dayPlan(R);
-  const st=v=>stH(P.M.v?v/P.M.v:NaN,0.99,0.95);
-  let h=`
-  <div class="sum">
-    <div>Meta del día${P.M.man?' (manual)':''}<b>${fmt(P.M.v)} t</b>D ${fmt(P.pdt.D)} + N ${fmt(P.pdt.N)}</div>
-    <div>Real del día<b>${fmt(P.realDia)} t</b>D ${fmt(P.Rd.tTot)} + N ${fmt(P.Rn.tTot)}${P.proyAct>P.realDia+0.5?` · +${fmt(P.proyAct-P.realDia)} ruta`:''}</div>
-    <div>${R.t==='N'?'Falta para la meta':'Falta turno día'}<b>${fmt(P.faltaT)} t</b>${P.needV} viajes · ${fmt(P.avgT,1)} t/v${R.t==='N'?'':` · meta ${fmt(P.metaTurno)}`}</div>
-    <div>Real + sugeridos<b>≈ ${fmt(P.proyAct+P.asign*P.avgT)} t</b>${fmt(P.proyAct)} + ${P.asign} v × ${fmt(P.avgT,1)} t</div>
-    <div>Ciclo de volquetes<b>${isFinite(P.cm)&&P.cm>0?fmt(P.cm)+' min':'—'}</b>mediana · ${P.vo} volq. op.</div>
-  </div>`;
-  const h0=h.length;
-  if(R.isCur&&P.needV>P.cap) h+=`<div class="warnbox" style="margin-bottom:6px;padding:5px 9px">Caben ≈ ${P.cap} viajes y faltan ${P.needV}: prioriza la lista.</div>`;
-  else if(R.isCur&&P.needV>0&&P.dispT<P.needV) h+=`<div class="warnbox" style="margin-bottom:6px;padding:5px 9px">Solo hay ${P.dispT} viajes disponibles en «Falta» para ${P.needV}: súbele «Falta» a las labores que puedan dar más.</div>`;
-  else if(!(metaDia(R.d).v>0)) h+=`<div class="warnbox" style="margin-bottom:6px;padding:5px 9px">Sin meta del día: carga el plan semanal en Ingreso ① o escribe la meta en Ingreso ②.</div>`;
-  else if(P.needV===0) h+=`<div class="warnbox" style="margin-bottom:6px;padding:5px 9px;border-color:var(--good)">Con balanza + ruta ya se cubre la meta del día.</div>`;
-  h=h.slice(0,h0)+'<div class="cmsg">'+h.slice(h0)+'</div>';
-  const rows=[...P.sug.values()].sort((a,b)=>(b.why.includes('Adherencia plan sem.')-a.why.includes('Adherencia plan sem.'))||b.c.zn-a.c.zn);
-  const rest=P.cand.filter(c=>!P.sug.has(c.lab));
-  const bloq=R.rows.filter(r=>r.isP&&r.falta>0.5&&!P.cand.some(c=>c.lab===r.lab));
-  if(rows.length||rest.length){ h+=`<div class="fitbox" id="vCT"><table><thead><tr><th>#</th><th>Labor</th><th class="n">Disp.</th><th class="n">%Zn</th><th class="n">Sugeridos</th><th class="n">Ton sug.</th><th class="n">Finos Zn</th><th>Por qué</th></tr></thead><tbody>${
-    rows.map((o,i)=>`<tr><td class="num">${i+1}</td><td><b>${esc(o.c.lab)}</b></td><td class="n">${o.c.disp}</td><td class="n">${fmt(o.c.zn,2)}</td><td class="n"><b>${o.v}V</b></td><td class="n"><b>${fmt(o.v*P.avgT)} t</b></td><td class="n">${fmt(o.v*P.avgT*o.c.zn/100*RZ(),1)} t</td><td>${whyTags(o).map(w=>`<span class="tag">${w}</span>`).join(' ')}</td></tr>`).join('')}
-    ${rest.map(c=>`<tr class="rest"><td></td><td>${esc(c.lab)}</td><td class="n">${c.disp}</td><td class="n">${fmt(c.zn,2)}</td><td class="n">0</td><td class="n">—</td><td></td><td class="txtc">${R.isCur&&P.cap<=P.asign?'sin capacidad':'no hace falta'}</td></tr>`).join('')}
-    </tbody><tfoot><tr><td></td><td>Total</td><td class="n">${P.dispT}</td><td></td><td class="n">${P.asign}V</td><td class="n">${fmt(P.asign*P.avgT)} t</td><td class="n">${fmt(rows.reduce((s,o)=>s+o.v*P.avgT*o.c.zn/100*RZ(),0),1)} t</td><td></td></tr></tfoot></table></div>`; }
-  else h+='<div class="note">No hay labores con viajes disponibles (columna «Falta»).</div>';
-  h+=`<div class="txtc cexc">${bloq.length?`Excluidas (causa registrada, sin pesadas): ${bloq.map(r=>`<span class="tag" title="${esc(((obsOf(R.d,R.t,r.lab)||{}).txt)||'')}">${esc(r.lab)} · ${esc((obsOf(R.d,R.t,r.lab)||{}).c||'')}</span>`).join(' ')}.`:''}</div>`;
-
-  el.innerHTML=h;
+  const el=$('#vCierre'), T=preTarget(R), K=sk(T.d,T.t), tl=t=>t==='D'?'día':'noche';
+  UI.preDr=UI.preDr||{}; const dr=UI.preDr[K]=UI.preDr[K]||[];
+  const rows=preRows(T).concat(dr.map((o,i)=>({lab:o.lab,ps:0,ex:true,draft:i,t:o.t===''?null:n0(o.t),obs:o.obs})));
+  $('#vPreTitle').textContent=`Proyección turno ${tl(T.t)}`; $('#vPreLbl').textContent=dLbl(T.d).replace(/\/\d{4}$/,'');
+  $('#vPreAdd').onclick=()=>{ dr.push({lab:'',t:'',obs:''}); el.dataset.k=''; renderCierre(R); const a=el.querySelectorAll('input.pl'); if(a.length) a[a.length-1].focus(); const b=$('#vCT'); if(b) b.scrollTop=b.scrollHeight; };
+  const ae=document.activeElement; if(el.contains(ae)&&ae.tagName==='INPUT'&&el.dataset.k===K){ $('#vPreSum').innerHTML=preBoxes(R,T,rows); preFoot(rows); renderAlertas(R); return; }
+  el.dataset.k=K;
+  const labs=[...new Set(Object.values(ST.d.plan).flatMap(p=>(p.rows||[]).map(r=>r.lab)).concat(Object.values(ST.d.bal).slice(-40).flatMap(b=>Object.values(b.t||{}).map(a=>a[1]))))].sort();
+  let h=`<div class="preWrap"><div class="fitbox" id="vCT"><table class="pre"><colgroup><col style="width:22px"><col style="width:27%"><col style="width:15%"><col style="width:15%"><col><col style="width:18px"></colgroup><thead><tr><th>#</th><th>Labor</th><th class="n">Prog. semanal</th><th class="n">Prog. turno</th><th>Observación</th><th></th></tr></thead><tbody>${
+    rows.length?rows.map((o,i)=>`<tr ${o.draft!=null?`data-draft="${o.draft}"`:`data-lab="${esc(o.lab)}"`}${o.ex?' data-ex="1"':''}><td class="num">${i+1}</td><td>${o.ex?`<input class="keep pl" list="preLabs" value="${esc(o.lab)}" placeholder="Labor">`:`<b>${esc(o.lab)}</b>`}</td><td class="n">${o.ps?fmt(o.ps):'—'}</td>
+      <td class="n"><input class="keep pt" inputmode="numeric" value="${o.t!=null?o.t:''}" placeholder="t"></td><td><input class="keep po" value="${esc(o.obs)}" placeholder="—"></td><td>${o.ex?`<span class="x pdel" title="Quitar">✕</span>`:''}</td></tr>`).join('')
+      :`<tr><td colspan="6" class="note" style="text-align:left">Sin plan semanal para el turno ${tl(T.t)} del ${dShort(T.d)}. Usa [+] para agregar labores.</td></tr>`}</tbody>
+    <tfoot><tr><td></td><td>Total</td><td class="n" id="vPreFS"></td><td class="n" id="vPreFT"></td><td></td><td></td></tr></tfoot></table><datalist id="preLabs">${labs.map(l=>`<option value="${esc(l)}">`).join('')}</datalist></div><div class="sum" id="vPreSum">${preBoxes(R,T,rows)}</div></div>`;
+  el.innerHTML=h; preFoot(rows); fitCT($('#vCT'));
+  const vals=tr=>({t:tr.querySelector('input.pt').value.trim(),o:tr.querySelector('input.po').value.trim()});
+  el.querySelectorAll('tr[data-lab],tr[data-draft]').forEach(tr=>{
+    const isD=tr.dataset.draft!=null, di=+tr.dataset.draft, lab0=tr.dataset.lab;
+    const save=()=>{ const {t,o}=vals(tr); if(isD){ dr[di].t=t; dr[di].obs=o; return; }
+      savePre(T,c=>{ if(t===''&&!o) delete c.r[lab0]; else c.r[lab0]={t:t===''?'':n0(t),obs:o}; }); };
+    tr.querySelectorAll('input.pt,input.po').forEach(inp=>{ inp.onchange=save; if(isD) inp.oninput=save; });
+    const pl=tr.querySelector('input.pl'); if(pl){ if(isD) pl.oninput=()=>{ dr[di].lab=pl.value; };
+      pl.onchange=()=>{ const lab=normLab(pl.value); if(!isLab(lab)){ pl.style.borderColor='var(--warn)'; return; } const {t,o}=vals(tr);
+        if(isD){ dr.splice(di,1); el.dataset.k=''; savePre(T,c=>{ if(!c.x.includes(lab)) c.x.push(lab); if(t!==''||o) c.r[lab]={t:t===''?'':n0(t),obs:o}; }); }
+        else if(lab!==lab0){ savePre(T,c=>{ c.x=c.x.map(x=>x===lab0?lab:x); if(c.r[lab0]){ c.r[lab]=c.r[lab0]; delete c.r[lab0]; } }); } }; }
+    tr.querySelectorAll('input').forEach(inp=>inp.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); const cl=['pl','pt','po'].find(c=>inp.classList.contains(c)); const all=[...el.querySelectorAll('input.'+cl)]; const n=all[all.indexOf(inp)+1]; inp.blur(); if(n) n.focus(); } });
+    const d=tr.querySelector('.pdel'); if(d) d.onclick=()=>{ if(isD){ dr.splice(di,1); el.dataset.k=''; renderCierre(R); } else savePre(T,c=>{ c.x=c.x.filter(x=>x!==lab0); delete c.r[lab0]; }); }; });
   renderAlertas(R);
 }
+function preFoot(rows){ const a=$('#vPreFS'), b=$('#vPreFT'); if(a) a.textContent=fmt(rows.reduce((s,o)=>s+o.ps,0)); if(b){ const t=rows.reduce((s,o)=>s+(o.t||0),0); b.textContent=t?fmt(t):'—'; } }
 function renderMineral(R){
   const el=$('#vMin'); const f=planFor(R.d); if(!f){ el.innerHTML='<span class="txtc">Sin plan semanal.</span>'; return; }
   const dias=new Set(f.p.dias); const ext={};
@@ -1133,17 +1189,17 @@ function renderDia(R){
     ['Ton<br>plan sem.',o=>o.ps?fmt(o.ps):dash,fmt(tps)],
     ['Ton<br>prog. guardia',o=>o.isP?fmt(o.pt):dash,fmt(tpt),'','dxP'],
     ...(XP?[['Prog.<br>día',o=>o.ptD?fmt(o.ptD):dash,fmt(S('ptD')),'xcol'],['Prog.<br>noche',o=>o.ptN?fmt(o.ptN):dash,fmt(S('ptN')),'xcol']]:[]),
-    ['%Pb<br>prog.',o=>o.isP?fmt(o.ppb,2):dash,fmt(ppb,2),'','dxL'],
     ['%Zn<br>prog.',o=>o.isP?fmt(o.pzn,2):dash,fmt(pzn,2),'','dxL'],
-    ...(XL?[['%Pb prog.<br>día',o=>ley(o,'pb','D'),fmt(wl('D','pb'),2),'xcol'],['%Zn prog.<br>día',o=>ley(o,'pz','D'),fmt(wl('D','pz'),2),'xcol'],
-            ['%Pb prog.<br>noche',o=>ley(o,'pb','N'),fmt(wl('N','pb'),2),'xcol'],['%Zn prog.<br>noche',o=>ley(o,'pz','N'),fmt(wl('N','pz'),2),'xcol']]:[]),
+    ['%Pb<br>prog.',o=>o.isP?fmt(o.ppb,2):dash,fmt(ppb,2),'','dxL'],
+    ...(XL?[['%Zn prog.<br>día',o=>ley(o,'pz','D'),fmt(wl('D','pz'),2),'xcol'],['%Pb prog.<br>día',o=>ley(o,'pb','D'),fmt(wl('D','pb'),2),'xcol'],
+            ['%Zn prog.<br>noche',o=>ley(o,'pz','N'),fmt(wl('N','pz'),2),'xcol'],['%Pb prog.<br>noche',o=>ley(o,'pb','N'),fmt(wl('N','pb'),2),'xcol']]:[]),
     ['Viajes<br>real',o=>o.vr,S('vr')],
     ['Ton<br>real',o=>`<b>${fmt(o.tr)}</b>`,fmt(ttr),'','dxR'],
     ...(XR?[['Real<br>día',o=>o.trD?fmt(o.trD):dash,fmt(S('trD')),'xcol'],['Real<br>noche',o=>o.trN?fmt(o.trN):dash,fmt(S('trN')),'xcol']]:[]),
     ['Avance',o=>`<span class="mini"${o.pt?'':' style="visibility:hidden"'}><i style="width:${o.pt?Math.min(100,o.tr/o.pt*100):0}%"></i></span>`,'','av'],
     ['%Var<br>ton',o=>o.pt?`<span class="${o.tr>=o.pt?'up':'dn'}">${pct(o.tr/o.pt-1)}</span>`:dash,tpt?pct(ttr/tpt-1):dash],
-    ['%Pb<br>real',o=>o.taw?fmt(o.apb,2):dash,fmt(apb,2)],
     ['%Zn<br>real',o=>o.taw?fmt(o.azn,2)+src(o):dash,fmt(azn,2)],
+    ['%Pb<br>real',o=>o.taw?fmt(o.apb,2):dash,fmt(apb,2)],
     ['%Adh.<br>PS total',o=>o.ps?`<span style="color:${o.adh>=meta?'var(--good)':o.adh>=0.75?'var(--serious)':'var(--crit)'};font-weight:600">${pct(o.adh)}</span>`:dash,pct(adhPS)]];
   const NC=C.length, cls=c=>c[3]&&c[3]!=='av'?` ${c[3]}`:'';
   const line=o=>'<tr>'+C.map((c,i)=>`<td class="${i?'n':''}${cls(c)}">${c[1](o)}</td>`).join('')+'</tr>';
@@ -1484,8 +1540,8 @@ async function exportXls(a,b){
     for(const t of ['D','N']){ const k=sk(d,t);
       if(ST.d.bal[k]||ST.d.prog[k]){ const R=compute(d,t);
         for(const r of R.rows){ const o=obsOf(d,t,r.lab)||{};
-          G.push({fecha:d,turno:TN(t),labor:r.lab,programada:r.isP?'Sí':'No',viajes_prog:r1(r.vp),ton_prog:r1(r.pt),pb_prog:r2(r.ppb),zn_prog:r2(r.pzn),viajes_real:r.vr,ton_real:r1(r.tr),
-            var_ton_pct:r.pt>0?r1((r.tr/r.pt-1)*100):null,pb_act:r2(r.apb),zn_act:r2(r.azn),fuente_ley:FU[r.src]||'',fino_zn_t:isFinite(r.azn)?r3(r.tr*r.azn/100):null,fino_pb_t:isFinite(r.apb)?r3(r.tr*r.apb/100):null,
+          G.push({fecha:d,turno:TN(t),labor:r.lab,programada:r.isP?'Sí':'No',viajes_prog:r1(r.vp),ton_prog:r1(r.pt),zn_prog:r2(r.pzn),pb_prog:r2(r.ppb),viajes_real:r.vr,ton_real:r1(r.tr),
+            var_ton_pct:r.pt>0?r1((r.tr/r.pt-1)*100):null,zn_act:r2(r.azn),pb_act:r2(r.apb),fuente_ley:FU[r.src]||'',fino_zn_t:isFinite(r.azn)?r3(r.tr*r.azn/100):null,fino_pb_t:isFinite(r.apb)?r3(r.tr*r.apb/100):null,
             ton_plan_sem:r1(r.pst),adh_ps_pct:r.pst>0?r1(Math.min(r.tr,r.pst)/r.pst*100):null,ultimo_viaje:r.last!=null?hhmm(R.s0+r.last):'',causa:o.c||'',causa_desc:o.c&&CAUSA[o.c]?CAUSA[o.c][2]:'',observacion:o.txt||''}); }
         dT[t]=R.tTot; dPs+=R.psT; dMin+=R.rows.filter(r=>r.pst>0).reduce((s,r)=>s+Math.min(r.tr,r.pst),0);
         if(K){ for(const e of econShift(R,K)){ if(e.tr<=0) continue; const ct=e.vTot+e.fix+e.nm;
@@ -1493,12 +1549,12 @@ async function exportXls(a,b){
             variable_usd:Math.round(e.vTot),sost_real_usd:e.sostReal!=null?Math.round(e.sostReal):null,fijo_usd:Math.round(e.fix),no_mina_usd:Math.round(e.nm),costo_total_usd:Math.round(ct),
             margen_usd:isFinite(e.nsr)?Math.round(e.valor-ct):null,margen_usd_t:isFinite(e.nsr)?r2((e.valor-ct)/e.tr):null}); } } }
       for(const x of tickets(d,t)) { const raw=(ST.d.bal[k].t||{})[x.tk]||[]; P.push({fecha:d,turno:TN(t),ticket:x.tk,hora:hhmm(x.m),labor:x.lab,labor_original:raw[5]||'',volquete:x.veh||'',tms:r3(x.tms),nivel:x.niv||''}); }
-      for(const r of ((ST.d.prog[k]||{}).rows||[])) PG.push({fecha:d,turno:TN(t),labor:r.lab,ton:r1(n0(r.t)),viajes:r1(n0(r.t)/(n0(CFG().tv)||38)),pb:r2(num(r.pb)),zn:r2(num(r.zn)),obs:r.obs||''});
-      for(const [lab,v] of Object.entries((ST.d.niton[k]||{}).r||{})) NT.push({fecha:d,turno:TN(t),labor:lab,pb:r2(num(v.pb)),zn:r2(num(v.zn))});
+      for(const r of ((ST.d.prog[k]||{}).rows||[])) PG.push({fecha:d,turno:TN(t),labor:r.lab,ton:r1(n0(r.t)),viajes:r1(n0(r.t)/(n0(CFG().tv)||38)),zn:r2(num(r.zn)),pb:r2(num(r.pb)),obs:r.obs||''});
+      for(const [lab,v] of Object.entries((ST.d.niton[k]||{}).r||{})) NT.push({fecha:d,turno:TN(t),labor:lab,zn:r2(num(v.zn)),pb:r2(num(v.pb))});
       for(const [lab,v] of Object.entries((ST.d.obs[k]||{}).r||{})) OB.push({fecha:d,turno:TN(t),labor:lab,causa:v.c||'',area:v.c&&CAUSA[v.c]?CAUSA[v.c][1]:'',causa_desc:v.c&&CAUSA[v.c]?CAUSA[v.c][2]:'',observacion:v.txt||''});
     }
     const f=planFor(d); if(f) for(const r of f.p.rows){ const v=(r.d||[])[f.i]||[0,0]; if(!(n0(v[0])||n0(v[1]))) continue;
-      PS.push({fecha:d,semana:f.id,labor:r.lab,tipo:r.tipo||'',metodo:r.met||'',estructura:r.est||'',ton_dia:r1(n0(v[0])),ton_noche:r1(n0(v[1])),pb:r2(n0(r.pb)),zn:r2(n0(r.zn)),ag_oz:r2(n0(r.ag)),au_g:r2(n0(r.au))}); }
+      PS.push({fecha:d,semana:f.id,labor:r.lab,tipo:r.tipo||'',metodo:r.met||'',estructura:r.est||'',ton_dia:r1(n0(v[0])),ton_noche:r1(n0(v[1])),zn:r2(n0(r.zn)),pb:r2(n0(r.pb)),ag_oz:r2(n0(r.ag)),au_g:r2(n0(r.au))}); }
     const m=metaDia(d); if(dT.D||dT.N||m.v) DI.push({fecha:d,meta_t:r1(m.v),ton_dia:r1(dT.D),ton_noche:r1(dT.N),ton_total:r1(dT.D+dT.N),cumpl_meta_pct:m.v?r1((dT.D+dT.N)/m.v*100):null,adh_plan_sem_pct:dPs?r1(dMin/dPs*100):null});
   }
   const wb=X.utils.book_new(); const add=(name,rows,head)=>{ const ws=rows.length?X.utils.json_to_sheet(rows):X.utils.aoa_to_sheet([head]);
@@ -1558,10 +1614,10 @@ function renderPS(){
   if(!P){ $('#psGrid').innerHTML='<div class="note">Sin plan cargado.</div>'; $('#psHide0').style.display='none'; return; }
   const today=UI.d, tT=r=>(r.d||[]).reduce((s,v)=>s+(v?n0(v[0])+n0(v[1]):0),0), n0s=P.rows.filter(r=>tT(r)<=0).length, ROWS=UI.psHide0?P.rows.filter(r=>tT(r)>0):P.rows;
   let h=`${IG.psDraft?`<div class="bar"><span class="st warn">Borrador: ${P.rows.length} labores, ${P.dias.length} días</span><button class="pri" id="psSave">Guardar plan semanal</button><button id="psCancel">Descartar</button></div>`:''}
-  <table class="psT"><thead><tr><th rowspan="2">Tipo</th><th rowspan="2">Labor</th><th class="n" rowspan="2">Pb%</th><th class="n" rowspan="2">Zn%</th><th class="n" rowspan="2">Ag oz</th>${P.dias.map(d=>`<th colspan="2" class="psD${d===today?' hoy':''}">${dLbl(d)}</th>`).join('')}<th class="n psTot" rowspan="2">Total<br>semana</th></tr>
+  <table class="psT"><thead><tr><th rowspan="2">Tipo</th><th rowspan="2">Labor</th><th class="n" rowspan="2">Zn%</th><th class="n" rowspan="2">Pb%</th><th class="n" rowspan="2">Ag oz</th>${P.dias.map(d=>`<th colspan="2" class="psD${d===today?' hoy':''}">${dLbl(d)}</th>`).join('')}<th class="n psTot" rowspan="2">Total<br>semana</th></tr>
     <tr>${P.dias.map(d=>`<th class="psS d1${d===today?' hoy':''}">Día</th><th class="psS n2${d===today?' hoy':''}">Noche</th>`).join('')}</tr></thead><tbody>`;
   let tot=P.dias.map(()=>[0,0]);
-  for(const r of ROWS){ let T=0; h+=`<tr><td class="txtc">${esc(r.tipo)}</td><td><b>${esc(r.lab)}</b></td><td class="n">${fmt(r.pb,2)}</td><td class="n">${fmt(r.zn,2)}</td><td class="n">${fmt(r.ag,2)}</td>`;
+  for(const r of ROWS){ let T=0; h+=`<tr><td class="txtc">${esc(r.tipo)}</td><td><b>${esc(r.lab)}</b></td><td class="n">${fmt(r.zn,2)}</td><td class="n">${fmt(r.pb,2)}</td><td class="n">${fmt(r.ag,2)}</td>`;
     P.dias.forEach((d,i)=>{ const v=r.d[i]||[0,0], x=(r.x||[])[i]||['','']; T+=v[0]+v[1]; tot[i][0]+=v[0]; tot[i][1]+=v[1];
       for(const j of [0,1]) h+=`<td class="n psC${j?' n2':' d1'}" style="${d===today?'background:color-mix(in srgb,var(--acc) 8%,transparent)':''}">${v[j]?fmt(v[j]):x[j]?`<span class="txtc">${esc(x[j])}</span>`:''}</td>`; });
     h+=`<td class="n"><b>${fmt(T)}</b></td></tr>`; }
@@ -1581,14 +1637,14 @@ function renderPG(){
   const shown=new Set(rows.map(r=>r.lab));
   const extra=[];
   let V=0,T=0,Zn=0,Pb=0;
-  let h=`<table class="eg"><thead><tr><th>Labor</th><th class="n">Plan sem. turno</th><th class="n">Pb% PS</th><th class="n">Zn% PS</th><th>Viajes</th><th>Ton prog.</th><th>%Pb prog.</th><th>%Zn prog.</th><th>Observación</th><th>Veta · geología</th><th class="n">vs plan</th><th></th></tr></thead><tbody>`;
+  let h=`<table class="eg"><thead><tr><th>Labor</th><th class="n">Plan sem. turno</th><th class="n">Zn% PS</th><th class="n">Pb% PS</th><th>Viajes</th><th>Ton prog.</th><th>%Zn prog.</th><th>%Pb prog.</th><th>Observación</th><th>Veta · geología</th><th class="n">vs plan</th><th></th></tr></thead><tbody>`;
   rows.forEach((r,i)=>{ const p=ps[r.lab]; const t=n0(r.t); V+=t/tv; T+=t; Zn+=t*n0(r.zn); Pb+=t*n0(r.pb);
-    h+=`<tr><td><input class="lab" data-i="${i}" data-k="lab" value="${esc(r.lab)}" list="labList"></td><td class="c">${p?(p.t?fmt(p.t):esc(p.txt||'0')):'<span class="txtc">no está</span>'}</td><td class="c">${p?fmt(p.pb,2):''}</td><td class="c">${p?fmt(p.zn,2):''}</td>
+    h+=`<tr><td><input class="lab" data-i="${i}" data-k="lab" value="${esc(r.lab)}" list="labList"></td><td class="c">${p?(p.t?fmt(p.t):esc(p.txt||'0')):'<span class="txtc">no está</span>'}</td><td class="c">${p?fmt(p.zn,2):''}</td><td class="c">${p?fmt(p.pb,2):''}</td>
       <td><input data-i="${i}" data-k="v" value="${t?+(t/tv).toFixed(2):''}" inputmode="decimal"></td><td><input data-i="${i}" data-k="t" value="${r.t??''}" inputmode="decimal"></td>
-      <td><input data-i="${i}" data-k="pb" value="${r.pb??''}" inputmode="decimal"></td><td><input data-i="${i}" data-k="zn" value="${r.zn??''}" inputmode="decimal"></td><td><input data-i="${i}" data-k="obs" value="${esc(r.obs||'')}" style="min-width:160px;font-family:inherit"></td>
+      <td><input data-i="${i}" data-k="zn" value="${r.zn??''}" inputmode="decimal"></td><td><input data-i="${i}" data-k="pb" value="${r.pb??''}" inputmode="decimal"></td><td><input data-i="${i}" data-k="obs" value="${esc(r.obs||'')}" style="min-width:160px;font-family:inherit"></td>
       <td class="geo" title="${esc(geoTxt(r))}">${esc(geoTxt(r))}</td><td class="c">${p&&p.t?pct(t/p.t):'—'}</td><td><span class="x" data-i="${i}" title="Quitar">✕</span></td></tr>`; });
-  for(const l of extra){ const p=ps[l]; h+=`<tr style="opacity:.6"><td>${esc(l)}</td><td class="c">${p.t?fmt(p.t):esc(p.txt||'0')}</td><td class="c">${fmt(p.pb,2)}</td><td class="c">${fmt(p.zn,2)}</td><td colspan="7"><button data-addlab="${esc(l)}" style="padding:2px 8px;font-size:12px">+ programar</button></td><td></td></tr>`; }
-  h+=`</tbody><tfoot><tr><td>Total</td><td class="c">${fmt(Object.values(ps).reduce((s,p)=>s+p.t,0))}</td><td></td><td></td><td class="c">${fmt(V,V%1?1:0)}</td><td class="c">${fmt(T)}</td><td class="c">${fmt(T?Pb/T:NaN,2)}</td><td class="c">${fmt(T?Zn/T:NaN,2)}</td><td></td><td></td><td></td><td></td></tr></tfoot></table>
+  for(const l of extra){ const p=ps[l]; h+=`<tr style="opacity:.6"><td>${esc(l)}</td><td class="c">${p.t?fmt(p.t):esc(p.txt||'0')}</td><td class="c">${fmt(p.zn,2)}</td><td class="c">${fmt(p.pb,2)}</td><td colspan="7"><button data-addlab="${esc(l)}" style="padding:2px 8px;font-size:12px">+ programar</button></td><td></td></tr>`; }
+  h+=`</tbody><tfoot><tr><td>Total</td><td class="c">${fmt(Object.values(ps).reduce((s,p)=>s+p.t,0))}</td><td></td><td></td><td class="c">${fmt(V,V%1?1:0)}</td><td class="c">${fmt(T)}</td><td class="c">${fmt(T?Zn/T:NaN,2)}</td><td class="c">${fmt(T?Pb/T:NaN,2)}</td><td></td><td></td><td></td><td></td></tr></tfoot></table>
   <datalist id="labList">${[...new Set([...Object.keys(ps),...Object.values(ST.d.plan).flatMap(p=>p.rows.map(r=>r.lab))])].sort().map(l=>`<option value="${esc(l)}">`).join('')}</datalist>`;
   $('#pgGrid').innerHTML=h; histBtns();
   let psT=0,adhN=0; for(const [l,p] of Object.entries(ps)){ if(p.t>0){ psT+=p.t; const r=rows.find(x=>x.lab===l); adhN+=Math.min(r?n0(r.t):0,p.t); } }
@@ -1608,9 +1664,9 @@ function renderPG(){
 function loadNT(){ const k=sk(UI.d,UI.t); if(IG.ntKey!==k){ HIST.nt={u:[],r:[]}; } IG.ntKey=k; IG.ntDirty=false; const n=(ST.d.niton[k]||{}).r||{}; IG.nt=Object.entries(n).map(([lab,v])=>({lab,pb:v.pb,zn:v.zn})); }
 function renderNT(){
   const R=compute(UI.d,UI.t); const map=new Map(R.rows.map(r=>[r.lab,r]));
-  let h=`<table class="eg"><thead><tr><th>Labor</th><th class="n">Viajes</th><th class="n">TMS balanza</th><th class="n">%Pb prog.</th><th>%Pb Niton</th><th class="n">%Zn prog.</th><th>%Zn Niton</th><th class="n">Δ Zn</th><th></th></tr></thead><tbody>`;
+  let h=`<table class="eg"><thead><tr><th>Labor</th><th class="n">Viajes</th><th class="n">TMS balanza</th><th class="n">%Zn prog.</th><th>%Zn Niton</th><th class="n">%Pb prog.</th><th>%Pb Niton</th><th class="n">Δ Zn</th><th></th></tr></thead><tbody>`;
   IG.nt.forEach((r,i)=>{ const m=map.get(r.lab)||{}; const dz=num(r.zn)-(m.pzn||NaN);
-    h+=`<tr><td><input class="lab" data-i="${i}" data-k="lab" value="${esc(r.lab)}" list="labList"></td><td class="c">${m.vr??0}</td><td class="c">${fmt(m.tr||0)}</td><td class="c">${fmt(m.isP?m.ppb:NaN,2)}</td><td><input data-i="${i}" data-k="pb" value="${r.pb??''}" inputmode="decimal"></td><td class="c">${fmt(m.isP?m.pzn:NaN,2)}</td><td><input data-i="${i}" data-k="zn" value="${r.zn??''}" inputmode="decimal"></td><td class="c ${isFinite(dz)?(dz>=0?'up':'dn'):''}">${sgn(dz)}</td><td><span class="x" data-i="${i}">✕</span></td></tr>`; });
+    h+=`<tr><td><input class="lab" data-i="${i}" data-k="lab" value="${esc(r.lab)}" list="labList"></td><td class="c">${m.vr??0}</td><td class="c">${fmt(m.tr||0)}</td><td class="c">${fmt(m.isP?m.pzn:NaN,2)}</td><td><input data-i="${i}" data-k="zn" value="${r.zn??''}" inputmode="decimal"></td><td class="c">${fmt(m.isP?m.ppb:NaN,2)}</td><td><input data-i="${i}" data-k="pb" value="${r.pb??''}" inputmode="decimal"></td><td class="c ${isFinite(dz)?(dz>=0?'up':'dn'):''}">${sgn(dz)}</td><td><span class="x" data-i="${i}">✕</span></td></tr>`; });
   h+='</tbody></table>'+(IG.nt.length?'':'<div class="note">Usa «Traer labores con pesadas» para listar las labores que descargaron en esta guardia.</div>');
   $('#ntGrid').innerHTML=h; histBtns();
   $$('#ntGrid input[data-k]').forEach(inp=>inp.oninput=()=>{ const r=IG.nt[+inp.dataset.i]; r[inp.dataset.k]=inp.dataset.k==='lab'?normLab(inp.value):inp.value; IG.ntDirty=true; });
@@ -1749,6 +1805,10 @@ function bind(){
   $('#pgFromPS').onclick=()=>{ const ps=psShift(UI.d,UI.t); if(!ps){ msg('#pgMsg','No hay plan semanal para esta fecha.','err'); return; } pushHist('pg');
     const have=new Set(IG.pg.map(r=>r.lab)); let n=0; for(const [l,p] of Object.entries(ps)) if(p.t>0&&!have.has(l)){ IG.pg.push({lab:l,t:p.t,pb:+p.pb.toFixed(3),zn:+p.zn.toFixed(3),obs:''}); n++; }
     IG.pgDirty=true; msg('#pgMsg',`${n} labores propuestas con el tonelaje del plan para este turno. Ajusta viajes y leyes, luego guarda.`); renderPG(); };
+  $('#pgFromPre').onclick=()=>{ const doc=ST.d.pre[sk(UI.d,UI.t)]; const ps=psShift(UI.d,UI.t)||{}; if(!doc||!Object.keys(doc.r||{}).length){ msg('#pgMsg','No hay nada programado para esta guardia en «Proyección de turno».','err'); return; } pushHist('pg');
+    let n=0; for(const [l,v] of Object.entries(doc.r)){ if(!(n0(v.t)>0)&&!v.obs) continue; const p=ps[l]; const ex=IG.pg.find(r=>r.lab===l); const o={lab:l,t:n0(v.t)>0?n0(v.t):'',pb:p?+p.pb.toFixed(3):'',zn:p?+p.zn.toFixed(3):'',obs:v.obs||''};
+      if(ex) Object.assign(ex,{t:o.t,obs:o.obs||ex.obs}); else IG.pg.push(o); n++; }
+    IG.pgDirty=true; msg('#pgMsg',`${n} labores traídas de «Proyección de turno». Revisa leyes y guarda.`); renderPG(); };
   $('#pgAdd').onclick=()=>{ pushHist('pg'); IG.pg.push({lab:'',t:'',pb:'',zn:'',obs:''}); IG.pgDirty=true; renderPG(); const ins=$$('#pgGrid input.lab'); ins[ins.length-1]&&ins[ins.length-1].focus(); };
   $('#pgPaste').onclick=()=>dlg('Pega el programa tal como llega (Labor · N° viajes · Tn · %Pb · %Zn · Veta · Litología piso · Litología techo · Mineralogía · Ganga · Observación). Puedes incluir los títulos y las líneas «Plan de extracción Total» y «Guardia».','',txt=>{
     const P=parseProg(splitPaste(txt)); if(!P.rows.length){ msg('#pgMsg','No reconocí ninguna labor en lo pegado.','err'); return; }
