@@ -533,20 +533,29 @@ const ST={mode:'local', db:null, d:lget('ccio4-cache',{plan:{},prog:{},niton:{},
 for(const c of COLLS) if(!ST.d[c]) ST.d[c]={};
 const chains={};
 function cacheLocal(){ lset('ccio4-cache',ST.d); }
+const isNet=e=>!!e&&(e.code==='unavailable'||/fetch|network|timeout|load failed|aborted/i.test(String(e.code||e.message||e)));
+let PEND=lget('ccio-pend',{});   // cambios hechos sin conexión, por subir: {"coll/id": data | null(borrar)}
+const okTxt=()=>AUTH&&!AUTH.edit?'Solo lectura · en línea':'Supabase · en línea';
+function pendStatus(){ const n=Object.keys(PEND).length; if(n) setStore('err',`Sin conexión · ${n} cambio${n>1?'s':''} por subir`); return n; }
+async function flushPend(){ if(!ST.db||!Object.keys(PEND).length) return; for(const [key,data] of Object.entries(PEND)){
+    try{ if(data===null) await ST.db.doc(key).delete(); else await ST.db.doc(key).set(data); delete PEND[key]; lset('ccio-pend',PEND); }
+    catch(e){ if(isNet(e)){ pendStatus(); return; } delete PEND[key]; lset('ccio-pend',PEND); setStore('err','Error al guardar: '+(e&&e.code||e)); return; } }
+  setStore('db',okTxt()); }
 async function put(coll,id,data){
   if(AUTH&&!AUTH.edit) return;
   ST.d[coll][id]=data; cacheLocal(); scheduleRender();
   if(!ST.db) return;
   const key=coll+'/'+id;
+  if(PEND[key]!==undefined){ PEND[key]=data; lset('ccio-pend',PEND); pendStatus(); return; }
   chains[key]=(chains[key]||Promise.resolve()).then(async()=>{
-    const net=e=>e&&(e.code==='unavailable'||/fetch|network|timeout|load failed/i.test(String(e.code||e.message||e)));
-    for(let k=0;;k++){ try{ await ST.db.doc(key).set(data); if(/Error al guardar|Sin conexión/.test($('#store').textContent)) setStore('db',AUTH&&!AUTH.edit?'Solo lectura · en línea':'Supabase · en línea'); return; }
-      catch(e){ if(net(e)&&k<4){ setStore('err','Sin conexión: reintentando…'); await new Promise(r=>setTimeout(r,1500*(k+1)+Math.random()*700)); continue; }
-        setStore('err', e&&e.code==='invalid_argument'?'Sin permiso para guardar (solo lectura)':net(e)?'Sin conexión: no se guardó, vuelve a intentar':'Error al guardar: '+(e&&e.code||e)); throw e; } }
+    for(let k=0;;k++){ try{ await ST.db.doc(key).set(data); if(/Error al guardar|Sin conexión/.test($('#store').textContent)&&!Object.keys(PEND).length) setStore('db',okTxt()); return; }
+      catch(e){ if(isNet(e)&&k<1){ await new Promise(r=>setTimeout(r,1200)); continue; }
+        if(isNet(e)){ PEND[key]=data; lset('ccio-pend',PEND); pendStatus(); return; }   // se sube solo cuando vuelva la conexión
+        setStore('err', e&&e.code==='invalid_argument'?'Sin permiso para guardar (solo lectura)':'Error al guardar: '+(e&&e.code||e)); throw e; } }
   });
   return chains[key];
 }
-async function del(coll,id){ if(AUTH&&!AUTH.edit) return; delete ST.d[coll][id]; cacheLocal(); scheduleRender(); if(ST.db) await ST.db.doc(coll+'/'+id).delete(); }
+async function del(coll,id){ if(AUTH&&!AUTH.edit) return; delete ST.d[coll][id]; cacheLocal(); scheduleRender(); if(!ST.db) return; const key=coll+'/'+id; try{ await ST.db.doc(key).delete(); delete PEND[key]; lset('ccio-pend',PEND); }catch(e){ if(isNet(e)){ PEND[key]=null; lset('ccio-pend',PEND); pendStatus(); } else throw e; } }
 function setStore(kind,txt){ const el=$('#store'); el.className='chip '+(kind==='db'?'ok':kind==='err'?'no':'off'); el.textContent=txt; }
 function applyRemote(c){ if(c==='cfg'){ loadCfgInputs(); const a=activa(); if(a&&!UI.manualSel){ UI.d=a.d; UI.t=a.t; } } }
 function loadScript(src){ return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=()=>rej(new Error('No se pudo cargar '+src)); document.head.appendChild(s); }); }
@@ -554,7 +563,7 @@ let AUTH=null; const DOMINIO='trafigura.com', RX_DOM=/^[^@\s]+@trafigura\.com$/i
 function applyRole(){ const ro=!!AUTH&&!AUTH.edit; document.documentElement.classList.toggle('ro',ro);
   if(ro){ UI.cost=false; applyCost(); if(['ingreso','rent'].includes(UI.view)){ location.hash='#vivo'; } }
   const ub=$('#userBox'); if(ub&&AUTH){ ub.hidden=false; ub.innerHTML=`<span title="${esc(AUTH.rol)}">${esc(AUTH.email)} · ${AUTH.admin?'admin':AUTH.edit?'registra':'solo lectura'}</span><button id="bSalir">Salir</button>`;
-    $('#bSalir').onclick=async()=>{ try{ localStorage.removeItem('cc_visor'); }catch(e){} if(AUTH.session&&ST.sb) await ST.sb.auth.signOut(); location.reload(); }; }
+    $('#bSalir').onclick=async()=>{ try{ localStorage.removeItem('cc_visor'); localStorage.removeItem('ccio-auth'); }catch(e){} if(AUTH.session&&ST.sb) await ST.sb.auth.signOut(); location.reload(); }; }
   const cu=$('#cardUsers'); if(cu){ cu.hidden=!(AUTH&&AUTH.admin); if(AUTH&&AUTH.admin) renderUsuarios(); } }
 function errTxt(e){ const t=String(e&&(e.message||e.code)||e||''); return /failed to fetch|networkerror|load failed|network/i.test(t)?'sin conexión con el servidor (Supabase). Revisa la red o la VPN y vuelve a intentar':/invalid login|invalid credentials/i.test(t)?'usuario o contraseña incorrectos':/not confirmed/i.test(t)?'la cuenta no está confirmada en Supabase (Authentication → Users → confirmar)':/rate limit|too many/i.test(t)?'demasiados intentos, espera unos minutos':t; }
 async function sbHealth(){ const cf=ST.sbCf||{}; const el=$('#lNet'); if(!el||!cf.url) return; try{ const ctl=new AbortController(); setTimeout(()=>ctl.abort(),6000); const r=await fetch(cf.url+'/auth/v1/health',{headers:{apikey:cf.key},signal:ctl.signal}); el.innerHTML=r.ok?'<span class="st good">Conexión con el servidor</span>':`<span class="st warn">Servidor respondió ${r.status}</span>`; }catch(e){ el.innerHTML='<span class="st crit">Sin conexión con el servidor</span>'; } }
@@ -594,28 +603,42 @@ async function initSupabase(cf){
   const T=cf.tabla||'ccio_docs', sb=window.supabase.createClient(cf.url,cf.key); ST.sb=sb;
   // ---- acceso (mismo inicio de sesión que la Línea de Tiempo): visores con correo @trafigura.com, editores con contraseña
   ST.sbCf=cf; let session=null, eS=null; try{ const g=await sb.auth.getSession(); session=g.data&&g.data.session; eS=g.error; }catch(e){ eS=e; }
-  let rol=null, email=null;
+  let rol=null, email=null, offline=false; const cached=lget('ccio-auth',null);
   if(session){ email=(session.user.email||'').toLowerCase(); let r=null, eR=null; try{ const q=await sb.rpc('mi_rol'); r=q.data; eR=q.error; }catch(e){ eR=e; }
-    if(eR){ showLogin('error',email,'No se pudo leer tu rol: '+errTxt(eR)); return; } if(!r){ showLogin('pendiente',email); return; } rol=r; }
-  else if(eS&&!localStorage.getItem('cc_visor')){ showLogin('entrar',null,'Tu sesión anterior no se pudo recuperar: '+errTxt(eS)); return; }
-  else { let v=null; try{ v=localStorage.getItem('cc_visor'); }catch(e){} if(v&&RX_DOM.test(v)){ email=v; rol='visor'; } else { showLogin('entrar'); return; } }
-  AUTH={email,rol,session:!!session,edit:rol==='admin'||rol==='digitador',admin:rol==='admin'}; applyRole();
-  const all=[]; for(let from=0;;from+=1000){ const {data,error}=await sb.from(T).select('coll,id,data').range(from,from+999);
-    if(error){ setStore('err','Supabase: '+(error.message||error.code)); return; } all.push(...data); if(data.length<1000) break; }
-  const hasLocal=COLLS.some(c=>Object.keys(ST.d[c]||{}).length);
-  if(!all.length&&hasLocal&&AUTH.edit){ // primera vez: sube lo que ya había en este navegador
-    const up=[]; for(const c of COLLS) for(const [id,data] of Object.entries(ST.d[c]||{})) up.push({coll:c,id,data,updated_at:new Date().toISOString()});
-    for(let i=0;i<up.length;i+=200){ const {error}=await sb.from(T).upsert(up.slice(i,i+200)); if(error){ setStore('err','Supabase: '+(error.message||error.code)); return; } }
-  } else { const o={}; for(const c of COLLS) o[c]={}; for(const r of all) if(o[r.coll]) o[r.coll][r.id]=r.data; for(const c of COLLS) ST.d[c]=o[c]; cacheLocal(); applyRemote('cfg'); }
+    if(eR){ if(isNet(eR)&&cached&&cached.email===email){ rol=cached.rol; offline=true; } else { showLogin('error',email,'No se pudo leer tu rol: '+errTxt(eR)); return; } }
+    else if(!r){ showLogin('pendiente',email); return; } else rol=r; }
+  else if(eS&&isNet(eS)&&cached&&cached.session){ email=cached.email; rol=cached.rol; offline=true; }   // sin conexión: se mantiene la sesión guardada
+  else { let v=null; try{ v=localStorage.getItem('cc_visor'); }catch(e){} if(v&&RX_DOM.test(v)){ email=v; rol='visor'; } else { showLogin('entrar',null,eS?'Tu sesión anterior no se pudo recuperar: '+errTxt(eS):''); return; } }
+  AUTH={email,rol,session:!!session||(offline&&!!cached&&cached.session),edit:rol==='admin'||rol==='digitador',admin:rol==='admin'};
+  if(AUTH.session) lset('ccio-auth',{email,rol,session:true,at:Date.now()});
+  applyRole();
   if(AUTH.edit) ST.db={ doc:key=>{ const i=key.indexOf('/'), coll=key.slice(0,i), id=key.slice(i+1); return {
-      set:async data=>{ const {error}=await sb.from(T).upsert({coll,id,data,updated_at:new Date().toISOString()}); if(error) throw {code:error.code||error.message}; },
-      delete:async()=>{ const {error}=await sb.from(T).delete().eq('coll',coll).eq('id',id); if(error) throw {code:error.code||error.message}; } }; } };
-  ST.mode='supabase'; setStore('db',AUTH.edit?'Supabase · en línea':'Solo lectura · en línea'); scheduleRender(true);
+      set:async data=>{ let r; try{ r=await sb.from(T).upsert({coll,id,data,updated_at:new Date().toISOString()}); }catch(e){ throw {code:'unavailable',message:String(e)}; } if(r.error) throw {code:r.error.code||r.error.message,message:r.error.message}; },
+      delete:async()=>{ let r; try{ r=await sb.from(T).delete().eq('coll',coll).eq('id',id); }catch(e){ throw {code:'unavailable',message:String(e)}; } if(r.error) throw {code:r.error.code||r.error.message,message:r.error.message}; } }; } };
+  ST.mode='supabase';
+  // carga completa (se reintenta sola si no hay conexión; mientras tanto se trabaja con la copia del navegador)
+  let first=true;
+  const loadAll=async()=>{ const all=[]; try{ for(let from=0;;from+=1000){ const {data,error}=await sb.from(T).select('coll,id,data').range(from,from+999); if(error) throw error; all.push(...data); if(data.length<1000) break; } }
+      catch(e){ if(isNet(e)){ if(!pendStatus()) setStore('err','Sin conexión: datos pueden estar desactualizados'); return false; } setStore('err','Supabase: '+(e.message||e.code)); return false; }
+    const hasLocal=COLLS.some(c=>Object.keys(ST.d[c]||{}).length);
+    if(first&&!all.length&&hasLocal&&AUTH.edit){ // primera vez: sube lo que ya había en este navegador
+      const up=[]; for(const c of COLLS) for(const [id,data] of Object.entries(ST.d[c]||{})) up.push({coll:c,id,data,updated_at:new Date().toISOString()});
+      for(let i=0;i<up.length;i+=200){ const {error}=await sb.from(T).upsert(up.slice(i,i+200)); if(error){ setStore('err','Supabase: '+(error.message||error.code)); return false; } } }
+    else { const o={}; for(const c of COLLS) o[c]={}; for(const r of all) if(o[r.coll]) o[r.coll][r.id]=r.data;
+      for(const [k,v] of Object.entries(PEND)){ const i=k.indexOf('/'), c=k.slice(0,i); if(!o[c]) continue; if(v===null) delete o[c][k.slice(i+1)]; else o[c][k.slice(i+1)]=v; }   // lo hecho sin conexión manda
+      for(const c of COLLS) ST.d[c]=o[c]; cacheLocal(); applyRemote('cfg'); }
+    first=false; await flushPend(); if(!Object.keys(PEND).length) setStore('db',okTxt()); scheduleRender(true); return true; };
+  scheduleRender(true);
+  if(!(await loadAll())){ const t=setInterval(async()=>{ if(await loadAll()) clearInterval(t); },30000); }
+  setInterval(()=>{ if(Object.keys(PEND).length) flushPend(); },20000);
+  window.addEventListener('online',()=>{ loadAll(); });
+  let subs=0;
   sb.channel('ccio-'+T).on('postgres_changes',{event:'*',schema:'public',table:T},pl=>{
-    const n=pl.new||{}, o=pl.old||{}; const c=n.coll||o.coll, id=n.id||o.id; if(!c||!ST.d[c]) return;
+    const n=pl.new||{}, o=pl.old||{}; const c=n.coll||o.coll, id=n.id||o.id; if(!c||!ST.d[c]||PEND[c+'/'+id]!==undefined) return;
     if(pl.eventType==='DELETE') delete ST.d[c][id]; else ST.d[c][id]=n.data;
     cacheLocal(); applyRemote(c); scheduleRender(true);
-  }).subscribe(st=>{ if(st==='SUBSCRIBED') setStore('db',AUTH.edit?'Supabase · en línea':'Solo lectura · en línea'); else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT') setStore('err','Supabase sin tiempo real: recarga la página'); });
+  }).subscribe(st=>{ if(st==='SUBSCRIBED'){ if(subs++>0) loadAll(); else if(!Object.keys(PEND).length&&!/Sin conexión|Supabase:/.test($('#store').textContent)) setStore('db',okTxt()); }
+    else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED'){ if(!pendStatus()) setStore('err','Sin conexión: datos pueden estar desactualizados'); } });
 }
 async function initStore(){
   setStore('off','Modo local (este navegador)');
