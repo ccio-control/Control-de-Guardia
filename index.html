@@ -297,7 +297,7 @@ html.ro #v-vivo input:disabled,html.ro #v-vivo select:disabled{opacity:1;color:v
 #login{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center}
 #login .lcard{background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:26px 28px;width:min(400px,92vw);box-shadow:0 8px 30px rgba(0,0,0,.08);display:flex;flex-direction:column;gap:10px}
 #login h2{margin:0;font-size:19px}#login p{margin:0 0 4px;color:var(--tx2);font-size:13px}#login label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut)}#login input{font-size:14px;padding:8px 10px}
-#login .pri{padding:9px;font-size:14px}#login .lmsg{min-height:16px;font-size:12.5px;color:var(--crit)}#login .llinks{display:flex;justify-content:space-between;font-size:12.5px}#login .llinks a{color:var(--acc);cursor:pointer}
+#login .pri{padding:9px;font-size:14px}#login .lnet{font-size:11.5px;min-height:14px}#login .lmsg{min-height:16px;font-size:12.5px;color:var(--crit)}#login .llinks{display:flex;justify-content:space-between;font-size:12.5px}#login .llinks a{color:var(--acc);cursor:pointer}
 #costBtn.on{background:var(--acc,#0a9d58);color:#fff;border-color:transparent}
 .alert{padding:7px 11px;border-left:3px solid var(--line);background:var(--s2);border-radius:6px;margin:5px 0;font-size:13px;line-height:1.4}
 .alert.crit{border-left-color:var(--neg)} .alert.warn{border-left-color:var(--warn)}
@@ -556,22 +556,27 @@ function applyRole(){ const ro=!!AUTH&&!AUTH.edit; document.documentElement.clas
   const ub=$('#userBox'); if(ub&&AUTH){ ub.hidden=false; ub.innerHTML=`<span title="${esc(AUTH.rol)}">${esc(AUTH.email)} · ${AUTH.admin?'admin':AUTH.edit?'registra':'solo lectura'}</span><button id="bSalir">Salir</button>`;
     $('#bSalir').onclick=async()=>{ try{ localStorage.removeItem('cc_visor'); }catch(e){} if(AUTH.session&&ST.sb) await ST.sb.auth.signOut(); location.reload(); }; }
   const cu=$('#cardUsers'); if(cu){ cu.hidden=!(AUTH&&AUTH.admin); if(AUTH&&AUTH.admin) renderUsuarios(); } }
-function showLogin(modo,email){ let box=$('#login'); if(!box){ box=document.createElement('div'); box.id='login'; document.body.appendChild(box); }
+function errTxt(e){ const t=String(e&&(e.message||e.code)||e||''); return /failed to fetch|networkerror|load failed|network/i.test(t)?'sin conexión con el servidor (Supabase). Revisa la red o la VPN y vuelve a intentar':/invalid login|invalid credentials/i.test(t)?'usuario o contraseña incorrectos':/not confirmed/i.test(t)?'la cuenta no está confirmada en Supabase (Authentication → Users → confirmar)':/rate limit|too many/i.test(t)?'demasiados intentos, espera unos minutos':t; }
+async function sbHealth(){ const cf=ST.sbCf||{}; const el=$('#lNet'); if(!el||!cf.url) return; try{ const ctl=new AbortController(); setTimeout(()=>ctl.abort(),6000); const r=await fetch(cf.url+'/auth/v1/health',{headers:{apikey:cf.key},signal:ctl.signal}); el.innerHTML=r.ok?'<span class="st good">Conexión con el servidor</span>':`<span class="st warn">Servidor respondió ${r.status}</span>`; }catch(e){ el.innerHTML='<span class="st crit">Sin conexión con el servidor</span>'; } }
+function showLogin(modo,email,err){ let box=$('#login'); if(!box){ box=document.createElement('div'); box.id='login'; document.body.appendChild(box); }
   setStore('off','Sin sesión');
-  const pie='<div class="lmsg" id="lMsg"></div>';
+  const pie=`<div class="lmsg" id="lMsg">${esc(err||'')}</div><div class="lnet" id="lNet"><span class="st na">Comprobando conexión…</span></div>`;
   let h;
-  if(modo==='pendiente') h=`<h2>Sin acceso</h2><p>La cuenta <b>${esc(email||'')}</b> no tiene rol asignado. Pide al administrador que te autorice.</p><button class="pri" id="lOut">Salir</button>`;
+  if(modo==='error') h=`<h2>No se pudo entrar</h2><p>${esc(err||'')}</p><button class="pri" id="lRe">Reintentar</button><div class="lnet" id="lNet"></div><div class="llinks"><a id="lOut2">Cerrar sesión</a><span></span></div>`;
+  else if(modo==='pendiente') h=`<h2>Sin acceso</h2><p>La cuenta <b>${esc(email||'')}</b> no tiene rol asignado. Pide al administrador que te autorice.</p><button class="pri" id="lOut">Salir</button>`;
   else if(modo==='editor') h=`<h2>Ingreso del editor</h2><p>Para el centro de control (registra datos).</p><label>Usuario (correo)<input id="lEmail" type="email" autocomplete="username"></label><label>Contraseña<input id="lPass" type="password" autocomplete="current-password"></label><button class="pri" id="lGo">Ingresar</button>${pie}<div class="llinks"><a id="lBack">Volver</a></div>`;
   else h=`<h2>CCIO · Control de Guardia</h2><p>Escribe tu correo <b>@${DOMINIO}</b> para ver la guardia.</p><label>Correo<input id="lEmail" type="email" autocomplete="email" placeholder="nombre.apellido@${DOMINIO}"></label><button class="pri" id="lGo">Ingresar</button>${pie}<div class="llinks"><span></span><a id="lEd">Ingreso del editor</a></div>`;
   box.innerHTML=`<div class="lcard">${h}</div>`; box.hidden=false;
   const m=(t)=>{ const e=$('#lMsg'); if(e) e.textContent=t; };
   if($('#lOut')) $('#lOut').onclick=async()=>{ await ST.sb.auth.signOut(); location.reload(); };
+  if($('#lOut2')) $('#lOut2').onclick=async()=>{ try{ await ST.sb.auth.signOut(); }catch(e){} location.reload(); };
+  if($('#lRe')) $('#lRe').onclick=()=>location.reload(); sbHealth();
   if($('#lEd')) $('#lEd').onclick=()=>showLogin('editor'); if($('#lBack')) $('#lBack').onclick=()=>showLogin('entrar');
   const go=$('#lGo'); if(!go) return; box.querySelectorAll('input').forEach(i=>i.onkeydown=e=>{ if(e.key==='Enter') go.click(); }); const f=box.querySelector('input'); if(f) f.focus();
   go.onclick=async()=>{ const em=($('#lEmail').value||'').trim().toLowerCase(); go.disabled=true;
     try{ if(modo==='editor'){ m('Un momento…'); const {error}=await ST.sb.auth.signInWithPassword({email:em,password:$('#lPass').value||''}); if(error) throw error; location.reload(); }
       else { if(!RX_DOM.test(em)) throw new Error(`Usa tu correo @${DOMINIO}.`); try{ localStorage.setItem('cc_visor',em); }catch(e){} location.reload(); } }
-    catch(e){ const t=e&&e.message||String(e); m(/invalid login|invalid credentials/i.test(t)?'Usuario o contraseña incorrectos.':/rate limit|too many/i.test(t)?'Demasiados intentos. Espera unos minutos.':t); }
+    catch(e){ const t=errTxt(e); m(t.charAt(0).toUpperCase()+t.slice(1).replace(/\.$/,'')+'.'); sbHealth(); }
     go.disabled=false; }; }
 async function renderUsuarios(){ if(!ST.sb||!AUTH||!AUTH.admin) return; const box=$('#uTable'); if(box.contains(document.activeElement)) return;
   const {data,error}=await ST.sb.from('permitidos').select('email,rol').order('email'); if(error){ box.innerHTML=`<div class="note">${esc(error.message)}</div>`; return; }
@@ -588,9 +593,11 @@ async function initSupabase(cf){
   catch(e){ setStore('err','Supabase no cargó: mostrando copia local'); return; }
   const T=cf.tabla||'ccio_docs', sb=window.supabase.createClient(cf.url,cf.key); ST.sb=sb;
   // ---- acceso (mismo inicio de sesión que la Línea de Tiempo): visores con correo @trafigura.com, editores con contraseña
-  const {data:{session}}=await sb.auth.getSession(); let rol=null, email=null;
-  sb.auth.onAuthStateChange((ev)=>{ if(ev==='SIGNED_IN'&&!session) location.reload(); });
-  if(session){ email=(session.user.email||'').toLowerCase(); const {data:r,error:eR}=await sb.rpc('mi_rol'); if(eR||!r){ showLogin('pendiente',email); return; } rol=r; }
+  ST.sbCf=cf; let session=null, eS=null; try{ const g=await sb.auth.getSession(); session=g.data&&g.data.session; eS=g.error; }catch(e){ eS=e; }
+  let rol=null, email=null;
+  if(session){ email=(session.user.email||'').toLowerCase(); let r=null, eR=null; try{ const q=await sb.rpc('mi_rol'); r=q.data; eR=q.error; }catch(e){ eR=e; }
+    if(eR){ showLogin('error',email,'No se pudo leer tu rol: '+errTxt(eR)); return; } if(!r){ showLogin('pendiente',email); return; } rol=r; }
+  else if(eS&&!localStorage.getItem('cc_visor')){ showLogin('entrar',null,'Tu sesión anterior no se pudo recuperar: '+errTxt(eS)); return; }
   else { let v=null; try{ v=localStorage.getItem('cc_visor'); }catch(e){} if(v&&RX_DOM.test(v)){ email=v; rol='visor'; } else { showLogin('entrar'); return; } }
   AUTH={email,rol,session:!!session,edit:rol==='admin'||rol==='digitador',admin:rol==='admin'}; applyRole();
   const all=[]; for(let from=0;;from+=1000){ const {data,error}=await sb.from(T).select('coll,id,data').range(from,from+999);
