@@ -352,7 +352,7 @@ details.card>summary{cursor:pointer;list-style:none;display:flex;align-items:cen
   <div class="vbot" id="vBot">
     <div class="vleft">
     <div class="card" id="vPreCard" style="display:flex;flex-direction:column;min-height:0"><h3><span id="vPreTitle">Proyección</span> <span class="help" title="Turno día: programa la guardia noche del mismo día y ve si con lo proyectado del día se cumple la meta. Turno noche: programa la guardia día del día siguiente. Siempre aparecen las labores con plan semanal en ese turno; con [+] agregas labores fuera del plan (extracción extra). Prog. turno y Observación se guardan solos; en Ingreso ② puedes traerlos al programa.">?</span><span id="vPreLbl" class="tag" style="text-transform:none;letter-spacing:0"></span><button id="vPreAdd" class="xbtn" title="Agregar labores fuera del plan semanal" style="width:20px;height:20px;font-size:14px">+</button></h3><div id="vCierre" style="flex:1;min-height:0;display:flex;flex-direction:column"></div></div>
-    <div class="card" id="vAlCard" style="display:flex;flex-direction:column;min-height:0"><h3>Adherencia plan semanal ayer <span class="help" title="Labores del plan semanal del día anterior (día + noche, ya cerrado) que no cumplieron su tonelaje. Es el resumen real del día: registra la causa y la observación.">?</span><span id="vAlDay" class="tag" style="text-transform:none;letter-spacing:0;font-weight:500"></span><span id="vAlCnt" class="txtc" style="text-transform:none;letter-spacing:0;font-weight:400"></span><button id="vAlInc" title="Mostrar también las labores que llegaron al 90 % o más pero no completaron su plan semanal" style="margin-left:auto;text-transform:none;letter-spacing:0;font-size:12px;padding:3px 10px;font-weight:500"></button></h3><div id="vAlert" style="flex:1;min-height:0;overflow:auto"></div></div>
+    <div class="card" id="vAlCard" style="display:flex;flex-direction:column;min-height:0"><h3>Adherencia plan semanal ayer <span class="help" title="Labores del plan semanal del día anterior (día + noche, ya cerrado) que no cumplieron su tonelaje. Las que quedaron por debajo del 70 % piden causa y observación; las de 70 % o más se ven con «Ton incompleto» y no piden causa.">?</span><span id="vAlDay" class="tag" style="text-transform:none;letter-spacing:0;font-weight:500"></span><span id="vAlCnt" class="txtc" style="text-transform:none;letter-spacing:0;font-weight:400"></span><button id="vAlInc" title="Mostrar también las labores que llegaron al 70 % o más pero no completaron su plan semanal (no piden causa)" style="margin-left:auto;text-transform:none;letter-spacing:0;font-size:12px;padding:3px 10px;font-weight:500"></button></h3><div id="vAlert" style="flex:1;min-height:0;overflow:auto"></div></div>
     </div>
     <div class="card" style="display:flex;flex-direction:column;min-height:0"><h3>Cumplimiento del plan semanal <span class="help" title="Todas las labores del plan semanal con lo planificado para este día (día y noche). En «Cumplimiento» escribe lo que pasó en la guardia: OK, RH, PARALIZADO, DESMONTE, LÍMITE… Se guarda por guardia.">?</span><span id="vCumLbl" class="tag" style="text-transform:none;letter-spacing:0"></span></h3><div id="vCum" class="tw" style="flex:1;min-height:0;max-height:none"></div></div>
   </div>
@@ -1248,7 +1248,7 @@ function yestLabs(d){ // labores del plan semanal del día d (día + noche) que 
   const mA=new Map(A.rows.map(r=>[r.lab,r])), mB=new Map(B.rows.map(r=>[r.lab,r])), out=[]; let pT=0, num=0;
   for(const [lab,p] of Object.entries(P)){ const dp=p.tD+p.tN; if(!(dp>0)) continue; const a=mA.get(lab)||{tr:0,vr:0}, b=mB.get(lab)||{tr:0,vr:0}, tr=n0(a.tr)+n0(b.tr);
     pT+=dp; num+=Math.min(tr,dp); if(tr>=dp*0.999) continue;
-    const pc=tr/dp, inc=pc>=0.9, sh=[p.tD>0?`D ${fmt(n0(a.tr))}/${fmt(p.tD)}`:'',p.tN>0?`N ${fmt(n0(b.tr))}/${fmt(p.tN)}`:''].filter(Boolean).join(' · ');
+    const pc=tr/dp, inc=pc>=0.7, sh=[p.tD>0?`D ${fmt(n0(a.tr))}/${fmt(p.tD)}`:'',p.tN>0?`N ${fmt(n0(b.tr))}/${fmt(p.tN)}`:''].filter(Boolean).join(' · ');
     const why=tr>0?`${pct(pc)} · faltan ${fmt(dp-tr)} t · ${sh} t`:`Sin pesadas · ${sh.replace(/ \d[\d,.]*\//g,' ')} t`;
     const t=obsOf(d,'D',lab)?'D':obsOf(d,'N',lab)?'N':((p.tD-n0(a.tr))>=(p.tN-n0(b.tr))?'D':'N');
     out.push({r:{lab,pst:dp,tr},why,inc,t,gap:dp-tr}); }
@@ -1261,10 +1261,10 @@ function renderAlertas(R){
   { const c=$('#vAlCnt'); if(c) c.textContent=''; }
   if(el.contains(document.activeElement)&&/INPUT|SELECT/.test(document.activeElement.tagName)) return;
   if(!Y){ el.innerHTML=`<div class="note">Sin plan semanal para el ${dShort(d)}.</div>`; return; }
-  if(!L.length){ el.innerHTML=`<div class="note"><span class="st good">Todas las labores del plan semanal del ${dShort(d)} cumplieron.</span>${nI?` ${nI} llegaron al 90 % o más sin completar: botón «Ton incompleto».`:''}</div>`; return; }
-  const reg=L.filter(x=>{const o=obsOf(d,x.t,x.r.lab);return o&&(o.c||o.txt);}).length;
-  { const c=$('#vAlCnt'); if(c) c.textContent=`${L.length} labores · ${reg} con causa registrada`; }
-  el.innerHTML=L.map((x,i)=>`<div data-yi="${i}">${obsRowHtml({d,t:x.t},x.r,x.why,true)}</div>`).join('');
+  if(!L.length){ el.innerHTML=`<div class="note"><span class="st good">Todas las labores del plan semanal del ${dShort(d)} cumplieron.</span>${nI?` ${nI} llegaron al 70 % o más sin completar: botón «Ton incompleto».`:''}</div>`; return; }
+  const reg=L.filter(x=>!x.inc).filter(x=>{const o=obsOf(d,x.t,x.r.lab);return o&&(o.c||o.txt);}).length;
+  { const c=$('#vAlCnt'); const nR=L.filter(x=>!x.inc).length; if(c) c.textContent=nR?`${nR} labores < 70 % · ${reg} con causa registrada`:'ninguna bajo 70 %'; }
+  el.innerHTML=L.map((x,i)=>x.inc?`<div style="display:grid;grid-template-columns:200px 1fr;gap:6px 10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--grid)"><div><b>${esc(x.r.lab)}</b><div class="txtc">${x.why}</div></div><div class="txtc" style="color:var(--mut)">≥ 70 % · no requiere causa</div></div>`:`<div data-yi="${i}">${obsRowHtml({d,t:x.t},x.r,x.why,true)}</div>`).join('');
   el.querySelectorAll('[data-yi]').forEach(w=>{ const x=L[+w.dataset.yi]; bindObs(w,{d,t:x.t}); });
 }
 function truckRows(R){
