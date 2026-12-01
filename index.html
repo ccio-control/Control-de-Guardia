@@ -11,8 +11,8 @@
    Pega aquí la URL y la clave "anon public" de tu proyecto (Supabase → Project Settings → API).
    Si las dejas vacías, el CCIO guarda solo en este navegador. */
 window.CCIO_SUPABASE = {
-  url: 'https://xxoojvgjisycvyjrscyy.supabase.co',
-  key: 'sb_publishable_KHGJNfT17DqkebBZtkkWLQ_KM-SdBPB',
+  url: 'https://vqnsvsolsnlyzchbrnme.supabase.co',
+  key: 'sb_publishable_mzJmxjZ0zd0cDY2Qpn3dXg_k3dbKPtu',
   tabla: 'ccio_docs'
 };
 </script>
@@ -621,10 +621,16 @@ async function initSupabase(cf){
   const loadAll=async()=>{ const all=[]; try{ for(let from=0;;from+=1000){ const {data,error}=await sb.from(T).select('coll,id,data').range(from,from+999); if(error) throw error; all.push(...data); if(data.length<1000) break; } }
       catch(e){ if(isNet(e)){ if(!pendStatus()) setStore('err','Sin conexión: datos pueden estar desactualizados'); return false; } setStore('err','Supabase: '+(e.message||e.code)); return false; }
     const hasLocal=COLLS.some(c=>Object.keys(ST.d[c]||{}).length);
-    if(first&&!all.length&&hasLocal&&AUTH.edit){ // primera vez: sube lo que ya había en este navegador
-      const up=[]; for(const c of COLLS) for(const [id,data] of Object.entries(ST.d[c]||{})) up.push({coll:c,id,data,updated_at:new Date().toISOString()});
-      for(let i=0;i<up.length;i+=200){ const {error}=await sb.from(T).upsert(up.slice(i,i+200)); if(error){ setStore('err','Supabase: '+(error.message||error.code)); return false; } } }
-    else { const o={}; for(const c of COLLS) o[c]={}; for(const r of all) if(o[r.coll]) o[r.coll][r.id]=r.data;
+    const migK='ccio-mig-'+cf.url, mig=first&&hasLocal&&AUTH.edit&&!lget(migK,false);
+    if(mig){ // primera vez en este proyecto: sube lo que hay en este navegador (lo local manda)
+      // los datos ya vienen copiados del proyecto anterior: el navegador solo agrega lo que falte (no pisa nada)
+      const ya=true||all.some(r=>r.coll==='cfg'&&r.id==='mig'), en=new Set(all.map(r=>r.coll+'/'+r.id)), now=new Date().toISOString(), up=[];
+      for(const c of COLLS) for(const [id,data] of Object.entries(ST.d[c]||{})) if(!(c==='cfg'&&id==='mig')&&(!ya||!en.has(c+'/'+id))) up.push({coll:c,id,data,updated_at:now});
+      if(!ya) up.push({coll:'cfg',id:'mig',data:{por:AUTH.email,at:Date.now()},updated_at:now});
+      for(let i=0;i<up.length;i+=200){ const {error}=await sb.from(T).upsert(up.slice(i,i+200)); if(error){ setStore('err','Supabase: '+(error.message||error.code)); return false; } }
+      lset(migK,true); var migUp=up; }
+    { const o={}; for(const c of COLLS) o[c]={}; for(const r of all) if(o[r.coll]) o[r.coll][r.id]=r.data;
+      if(mig) for(const r of migUp) if(o[r.coll]) o[r.coll][r.id]=r.data;
       for(const [k,v] of Object.entries(PEND)){ const i=k.indexOf('/'), c=k.slice(0,i); if(!o[c]) continue; if(v===null) delete o[c][k.slice(i+1)]; else o[c][k.slice(i+1)]=v; }   // lo hecho sin conexión manda
       for(const c of COLLS) ST.d[c]=o[c]; cacheLocal(); applyRemote('cfg'); }
     first=false; await flushPend(); if(!Object.keys(PEND).length) setStore('db',okTxt()); scheduleRender(true); return true; };
