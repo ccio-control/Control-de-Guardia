@@ -279,7 +279,7 @@ html:not(.cost-on) .costx{display:none!important}
 #v-vivo .vleft{display:grid;grid-template-rows:58fr 42fr;gap:10px;min-height:0}
 #vAlCard{font-size:12px}#vAlCard .obsrow{padding:4px 0!important;gap:4px 8px!important}#vAlCard .obsrow b{font-size:13px}#vAlCard .obsrow .txtc{font-size:10.5px}#vAlCard select,#vAlCard input,#vAlCard button{font-size:12px;padding:3px 7px}#vAlCard .st{font-size:11px}
 @media(max-width:1050px){#v-vivo .vbot{grid-template-columns:1fr;height:auto}#v-vivo .vleft{grid-template-rows:auto auto}}
-#vPreCard #vPreSum{width:205px;gap:10px;margin:2px 4px 4px 0!important}#vPreCard .preWrap{gap:16px}#vPreCard #vPreSum>div{padding:9px 12px 10px}#vPreCard #vPreSum .kl{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);font-weight:600}#vPreCard #vPreSum .kc{gap:3px}#vPreCard #vPreSum .kc b{font-size:20px;font-weight:600;line-height:1.15;letter-spacing:-.01em}#vPreCard #vPreSum .kc>span{font-size:11px;color:var(--mut)}
+#vPreCard #vPreSum{width:205px;gap:7px;margin:2px 4px 4px 0!important}#vPreCard .preWrap{gap:16px}#vPreCard #vPreSum>div{padding:6px 12px 7px}#vPreCard #vPreSum .kl{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);font-weight:600}#vPreCard #vPreSum .kc{gap:3px}#vPreCard #vPreSum .kc b{font-size:20px;font-weight:600;line-height:1.15;letter-spacing:-.01em}#vPreCard #vPreSum .kc>span{font-size:11px;color:var(--mut)}
 #vPreCard #vPreSum .pexp{gap:5px}#vPreCard #vPreSum .pexp b{font-size:14px;font-weight:600}#vPreCard #vPreSum .pexp i{font-size:10px;margin-top:1px}#vPreCard #vPreSum .pexp .op{font-size:13px;color:var(--mut);padding-top:1px}#vPreCard #vPreSum .ptot{font-size:11px;margin-top:4px;color:var(--mut)}#vPreCard #vPreSum .ptot b{font-size:20px!important;font-weight:600;color:var(--tx);margin-left:3px}
 #vPreCard #vPreSum .pfal{width:18px;height:18px;font-size:12px;border-width:1px;top:7px;right:8px}
 #vPreSum .pfal{position:absolute;top:7px;right:8px;width:22px;height:22px;font-size:15px;border-width:2px}#vPreSum .pfal.on{background:var(--brand,var(--acc));color:#fff;border-color:transparent}
@@ -352,7 +352,7 @@ details.card>summary{cursor:pointer;list-style:none;display:flex;align-items:cen
   <div class="vbot" id="vBot">
     <div class="vleft">
     <div class="card" id="vPreCard" style="display:flex;flex-direction:column;min-height:0"><h3><span id="vPreTitle">Proyección</span> <span class="help" title="Turno día: programa la guardia noche del mismo día y ve si con lo proyectado del día se cumple la meta. Turno noche: programa la guardia día del día siguiente. Siempre aparecen las labores con plan semanal en ese turno; con [+] agregas labores fuera del plan (extracción extra). Prog. turno y Observación se guardan solos; en Ingreso ② puedes traerlos al programa.">?</span><span id="vPreLbl" class="tag" style="text-transform:none;letter-spacing:0"></span><button id="vPreAdd" class="xbtn" title="Agregar labores fuera del plan semanal" style="width:20px;height:20px;font-size:14px">+</button></h3><div id="vCierre" style="flex:1;min-height:0;display:flex;flex-direction:column"></div></div>
-    <div class="card" id="vAlCard" style="display:flex;flex-direction:column;min-height:0"><h3>Adherencia plan semanal <span class="help" title="Labores con plan semanal en esta guardia que no están saliendo (sin pesadas, sin ruta o sin descargar hace más de 2 h). Registra la causa y la observación.">?</span><span id="vAlCnt" class="txtc" style="text-transform:none;letter-spacing:0;font-weight:400"></span><button id="vAlInc" title="Mostrar también las labores que sí salieron pero no completan su plan semanal" style="margin-left:auto;text-transform:none;letter-spacing:0;font-size:12px;padding:3px 10px;font-weight:500"></button></h3><div id="vAlert" style="flex:1;min-height:0;overflow:auto"></div></div>
+    <div class="card" id="vAlCard" style="display:flex;flex-direction:column;min-height:0"><h3>Adherencia plan semanal ayer <span class="help" title="Labores del plan semanal del día anterior (día + noche, ya cerrado) que no cumplieron su tonelaje. Es el resumen real del día: registra la causa y la observación.">?</span><span id="vAlDay" class="tag" style="text-transform:none;letter-spacing:0;font-weight:500"></span><span id="vAlCnt" class="txtc" style="text-transform:none;letter-spacing:0;font-weight:400"></span><button id="vAlInc" title="Mostrar también las labores que llegaron al 90 % o más pero no completaron su plan semanal" style="margin-left:auto;text-transform:none;letter-spacing:0;font-size:12px;padding:3px 10px;font-weight:500"></button></h3><div id="vAlert" style="flex:1;min-height:0;overflow:auto"></div></div>
     </div>
     <div class="card" style="display:flex;flex-direction:column;min-height:0"><h3>Cumplimiento del plan semanal <span class="help" title="Todas las labores del plan semanal con lo planificado para este día (día y noche). En «Cumplimiento» escribe lo que pasó en la guardia: OK, RH, PARALIZADO, DESMONTE, LÍMITE… Se guarda por guardia.">?</span><span id="vCumLbl" class="tag" style="text-transform:none;letter-spacing:0"></span></h3><div id="vCum" class="tw" style="flex:1;min-height:0;max-height:none"></div></div>
   </div>
@@ -1149,22 +1149,30 @@ function preRows(T){ const ps=psShift(T.d,T.t)||{}, doc=ST.d.pre[sk(T.d,T.t)]||{
   const A=Object.entries(ps).filter(([,p])=>p.t>0).sort((a,b)=>b[1].t-a[1].t).map(([l,p])=>({lab:l,ps:p.t,zn:p.zn,ex:false}));
   return A.concat(x.map(l=>({lab:l,ps:0,ex:true}))).map(o=>Object.assign(o,{t:r[o.lab]&&r[o.lab].t!=null&&r[o.lab].t!==''?n0(r[o.lab].t):null,obs:(r[o.lab]&&r[o.lab].obs)||''})); }
 async function savePre(T,mut){ const k=sk(T.d,T.t), cur=JSON.parse(JSON.stringify(ST.d.pre[k]||{r:{},x:[]})); cur.r=cur.r||{}; cur.x=cur.x||[]; mut(cur); cur.at=Date.now(); await put('pre',k,cur); }
+function adhProy(R,T,rows){ // plan semanal vs. lo programado (se asume que sale todo lo programado)
+  const P=psShift(T.d,'D')||{}, q={}, add=(l,v)=>{ q[l]=(q[l]||0)+n0(v); };
+  rows.forEach(o=>add(o.lab,o.t||0)); let both=false;
+  if(R.t==='D'){ for(const r of R.rows) add(r.lab,r.pt); both=true; }   // turno día (programado) + turno noche (prog. turno de la proyección)
+  let pT=0, num=0; for(const [l,p] of Object.entries(P)){ const dp=both?p.tD+p.tN:p.tD; if(!(dp>0)) continue; pT+=dp; num+=Math.min(q[l]||0,dp); }
+  return {v:pT?num/pT:NaN,pT,both}; }
 function preBoxes(R,T,rows){
   const sumT=rows.reduce((s,o)=>s+(o.t||0),0), sumPS=rows.reduce((s,o)=>s+o.ps,0), tl=t=>t==='D'?'día':'noche';
   const box=(l,v,sub,st)=>`<div><span class="kl">${l}</span><span class="kc"><b${st?` style="color:${st}"`:''}>${v}</b><span>${sub}</span></span></div>`;
+  const AP=adhProy(R,T,rows), mAd=(n0(CFG().meta)||90)/100, has=AP.both?R.rows.some(r=>r.pt>0)||sumT>0:sumT>0;
+  const adhBox=box('Adherencia proyectada',has&&isFinite(AP.v)?pct(AP.v):'—',!isFinite(AP.v)?'sin plan semanal':!has?'falta programar':AP.both?`prog. día + noche vs PS ${fmt(AP.pT)} t`:`prog. día vs PS día ${fmt(AP.pT)} t`,has&&isFinite(AP.v)?(AP.v>=mAd?'var(--good)':'var(--crit)'):'');
   if(R.t==='D'){ const M=metaDia(R.d), pd=planDayTotals(R.d)||{D:0,N:0};
     const cerr=R.cut>=720&&!R.isCur, aT=R.avgT||R.tv, ruT=R.ruT*aT, faT0=cerr?0:R.faltaT*aT, faT=UI.pFal?faT0:0, proyD=R.tTot+ruT+faT;
     const tot=proyD+sumT, ok=M.v>0&&tot>=M.v;
     return box(`Meta del día ${dShort(R.d)}${M.man?' (manual)':''}`,`${fmt(M.v)} t`,`D ${fmt(pd.D)} + N ${fmt(pd.N)}`)
       +`<div style="position:relative"><span class="kl">Total proy. día</span><span class="xbtn pfal${UI.pFal?' on':''}" title="${UI.pFal?'Quitar':'Sumar'} los viajes que faltan (${fmt(faT0)} t)">${UI.pFal?'–':'+'}</span><span class="kc"><span class="pexp"><span><b>${fmt(R.tTot)} t</b><i>real</i></span><span class="op">+</span><span><b>${fmt(ruT)}</b><i>ruta</i></span>${UI.pFal?`<span class="op">+</span><span><b>${fmt(faT)}</b><i>falta</i></span>`:''}</span><span class="ptot">= <b>${fmt(proyD)} t</b></span></span></div>`
       +box('Total proy. noche',sumT?`${fmt(sumT)} t`:'—',sumT?`prog. turno · PS noche ${fmt(sumPS)} t`:'falta programar turno noche')
-      +box('¿Se cumple la meta?',!sumT||!M.v?'—':`${fmt(tot)} t · ${ok?'SÍ':'NO'}`,!sumT?'se ve al programar la noche':!M.v?'sin meta del día':ok?`sobran ${fmt(tot-M.v)} t`:`faltan ${fmt(M.v-tot)} t`,sumT&&M.v?(ok?'var(--good)':'var(--crit)'):'');
+      +box('¿Se cumple la meta?',!sumT||!M.v?'—':`${fmt(tot)} t · ${ok?'SÍ':'NO'}`,!sumT?'se ve al programar la noche':!M.v?'sin meta del día':ok?`sobran ${fmt(tot-M.v)} t`:`faltan ${fmt(M.v-tot)} t`,sumT&&M.v?(ok?'var(--good)':'var(--crit)'):'')+adhBox;
   }
   const M=metaDia(T.d), pd=planDayTotals(T.d)||{D:0,N:0};
   return box(`Prog. semanal ${dShort(T.d)}`,`${fmt(M.v)} t`,`D ${fmt(pd.D)} + N ${fmt(pd.N)}`)
     +box(`Total proy. día ${dShort(T.d)}`,sumT?`${fmt(sumT)} t`:'—',sumT?`prog. turno · PS día ${fmt(sumPS)} t`:'falta programar turno día')
     +box('Total proy. noche','—','falta programar turno noche')
-    +box('¿Se cumple la meta?','—','se ve al programar la noche');
+    +box('¿Se cumple la meta?','—','se ve al programar la noche')+adhBox;
 }
 function renderCierre(R){
   const el=$('#vCierre'), T=preTarget(R), K=sk(T.d,T.t), tl=t=>t==='D'?'día':'noche';
@@ -1235,16 +1243,29 @@ function bindObs(root,R){
   root.querySelectorAll('.obsrow').forEach(row=>{ const lab=row.dataset.lab;
     row.querySelector('.osave').onclick=async()=>{ const c=row.querySelector('.oc').value, txt=row.querySelector('.ot').value.trim(); await setObs(R.d,R.t,lab,{c,txt}); document.activeElement&&document.activeElement.blur(); scheduleRender(); }; });
 }
+function yestLabs(d){ // labores del plan semanal del día d (día + noche) que no cumplieron
+  const P=psShift(d,'D'); if(!P) return null; const A=compute(d,'D'), B=compute(d,'N');
+  const mA=new Map(A.rows.map(r=>[r.lab,r])), mB=new Map(B.rows.map(r=>[r.lab,r])), out=[]; let pT=0, num=0;
+  for(const [lab,p] of Object.entries(P)){ const dp=p.tD+p.tN; if(!(dp>0)) continue; const a=mA.get(lab)||{tr:0,vr:0}, b=mB.get(lab)||{tr:0,vr:0}, tr=n0(a.tr)+n0(b.tr);
+    pT+=dp; num+=Math.min(tr,dp); if(tr>=dp*0.999) continue;
+    const pc=tr/dp, inc=pc>=0.9, sh=[p.tD>0?`D ${fmt(n0(a.tr))}/${fmt(p.tD)}`:'',p.tN>0?`N ${fmt(n0(b.tr))}/${fmt(p.tN)}`:''].filter(Boolean).join(' · ');
+    const why=tr>0?`${pct(pc)} · faltan ${fmt(dp-tr)} t · ${sh} t`:`Sin pesadas · ${sh.replace(/ \d[\d,.]*\//g,' ')} t`;
+    const t=obsOf(d,'D',lab)?'D':obsOf(d,'N',lab)?'N':((p.tD-n0(a.tr))>=(p.tN-n0(b.tr))?'D':'N');
+    out.push({r:{lab,pst:dp,tr},why,inc,t,gap:dp-tr}); }
+  out.sort((x,y)=>y.gap-x.gap); return {L:out,adh:pT?num/pT:NaN}; }
 function renderAlertas(R){
-  const LA=pendingLabs(R), nI=LA.filter(x=>x.inc).length, L=LA.filter(x=>UI.alInc||!x.inc), el=$('#vAlert');
+  const d=addD(R.d,-1), Y=yestLabs(d), el=$('#vAlert'), meta=(n0(CFG().meta)||90)/100;
+  { const t=$('#vAlDay'); if(t) t.textContent=dLbl(d).replace(/\/\d{4}$/,'')+(Y&&isFinite(Y.adh)?' · '+pct(Y.adh):''); if(t&&Y&&isFinite(Y.adh)) t.style.color=Y.adh>=meta?'var(--good)':'var(--crit)'; }
+  const LA=Y?Y.L:[], nI=LA.filter(x=>x.inc).length, L=LA.filter(x=>UI.alInc||!x.inc);
   const bt=$('#vAlInc'); if(bt){ bt.textContent=`Ton incompleto (${nI})`; bt.classList.toggle('on',!!UI.alInc); bt.style.display=nI?'':'none'; bt.onclick=()=>{ UI.alInc=!UI.alInc; lset('ccio5-alInc',UI.alInc); renderAlertas(R); }; }
   { const c=$('#vAlCnt'); if(c) c.textContent=''; }
-  if(!R.psT){ el.innerHTML='<div class="note">Sin plan semanal para esta guardia.</div>'; return; }
-  if(!L.length){ el.innerHTML=`<div class="note"><span class="st good">Todas las labores del plan semanal de esta guardia están saliendo.</span>${nI?` ${nI} con tonelaje incompleto: botón «Ton incompleto».`:''}</div>`; return; }
-  const reg=L.filter(x=>{const o=obsOf(R.d,R.t,x.r.lab);return o&&(o.c||o.txt);}).length;
+  if(el.contains(document.activeElement)&&/INPUT|SELECT/.test(document.activeElement.tagName)) return;
+  if(!Y){ el.innerHTML=`<div class="note">Sin plan semanal para el ${dShort(d)}.</div>`; return; }
+  if(!L.length){ el.innerHTML=`<div class="note"><span class="st good">Todas las labores del plan semanal del ${dShort(d)} cumplieron.</span>${nI?` ${nI} llegaron al 90 % o más sin completar: botón «Ton incompleto».`:''}</div>`; return; }
+  const reg=L.filter(x=>{const o=obsOf(d,x.t,x.r.lab);return o&&(o.c||o.txt);}).length;
   { const c=$('#vAlCnt'); if(c) c.textContent=`${L.length} labores · ${reg} con causa registrada`; }
-  el.innerHTML=L.map(x=>obsRowHtml(R,x.r,x.why,true)).join('');
-  bindObs(el,R);
+  el.innerHTML=L.map((x,i)=>`<div data-yi="${i}">${obsRowHtml({d,t:x.t},x.r,x.why,true)}</div>`).join('');
+  el.querySelectorAll('[data-yi]').forEach(w=>{ const x=L[+w.dataset.yi]; bindObs(w,{d,t:x.t}); });
 }
 function truckRows(R){
   const C=R.C; const byV=new Map(); for(const x of R.ts){ if(!byV.has(x.veh)) byV.set(x.veh,[]); byV.get(x.veh).push(x); }
