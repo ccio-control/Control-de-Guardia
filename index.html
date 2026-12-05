@@ -1405,22 +1405,34 @@ async function exportComXls(d){
     const o=obsOf(d,'D',l)||{}, o2=obsOf(d,'N',l)||{}, ob=(o.c||o.txt)?o:o2, L=ob.c?LISTA_ADH[ob.c]||[]:[];
     const com=ob.c||ob.txt?(ob.c?`${ob.c}: `:'')+String(ob.txt||'').trim():'';
     out.push([`SEM ${wk}`,MES,serial,l,tipoMin(l),real,prog,prog?real/prog:'',prog?Math.min(1,real/prog):'',zr,zp,zp&&zr?zr/zp:(zp?0:''),pbr,pp,pp&&pbr?pbr/pp:(pp?0:''),L[0]||'',ob.c||'',L[1]||'',L[2]||'',com,'']); }
-  const ws=X.utils.aoa_to_sheet(out);
-  ws['!cols']=[{wch:8},{wch:10},{wch:11},{wch:14},{wch:12},{wch:9},{wch:9},{wch:12},{wch:12},{wch:8},{wch:8},{wch:12},{wch:8},{wch:8},{wch:12},{wch:17},{wch:7},{wch:24},{wch:40},{wch:44},{wch:8}];
-  ws['!autofilter']={ref:X.utils.encode_range({s:{r:0,c:0},e:{r:out.length-1,c:H.length-1}})};
-  for(let r=1;r<out.length;r++){ const fm={2:'dd/mm/yyyy',5:'#,##0.0',6:'#,##0',7:'0%',8:'0%',9:'0.00',10:'0.00',11:'0%',12:'0.00',13:'0.00',14:'0%'};
-    for(const [c,f] of Object.entries(fm)){ const ref=X.utils.encode_cell({r,c:+c}); if(ws[ref]&&ws[ref].t==='n') ws[ref].z=f; }
-    { const ref=X.utils.encode_cell({r,c:2}); if(ws[ref]) ws[ref].t='n'; } }
-  if(styled){ const bd={style:'thin',color:{rgb:'B7BEC4'}}, B4={top:bd,bottom:bd,left:bd,right:bd}, mAd=(n0(CFG().meta)||70)/100;
-    for(let r=0;r<out.length;r++) for(let c=0;c<H.length;c++){ const ref=X.utils.encode_cell({r,c}); if(!ws[ref]) ws[ref]={t:'s',v:''};
-      if(r===0){ ws[ref].s={font:{bold:true,sz:10,color:{rgb:c>=15&&c<=19?'000000':'FFFFFF'}},fill:{fgColor:{rgb:c>=15&&c<=19?'FFD966':'1F4E78'}},alignment:{horizontal:'center',vertical:'center',wrapText:true},border:B4}; continue; }
-      const o={font:{sz:10},border:B4,alignment:{vertical:'center',horizontal:c>=15?'left':c>=2?'center':'left',wrapText:c===18||c===19}};
-      if(ws[ref].z) o.numFmt=ws[ref].z; if(c===3) o.font.bold=true;
-      if(c===8&&typeof out[r][8]==='number') o.font={sz:10,bold:true,color:{rgb:out[r][8]>=mAd?'00B050':'FF0000'}};
-      if(c>=15&&c<=19&&out[r][16]) o.fill={fgColor:{rgb:'FFF2CC'}};
-      ws[ref].s=o; }
+  const ws=X.utils.aoa_to_sheet(out), EN=X.utils.encode_cell;
+  // P, R y S son fórmulas (igual que en el Control de Adherencia); solo Q (Código) y T (COMENTARIO) se digitan
+  for(let r=1;r<out.length;r++){ const q=`$Q${r+1}`;
+    ws[EN({r,c:15})]={t:'s',v:out[r][15]||' ',f:`IFERROR(+VLOOKUP(${q},Lista!$E:$H,4,FALSE)," ")`};
+    ws[EN({r,c:17})]={t:'s',v:out[r][17]||' ',f:`IFERROR(+VLOOKUP(${q},Lista!$E:$H,2,FALSE)," ")`};
+    ws[EN({r,c:18})]={t:'s',v:out[r][18]||' ',f:`IFERROR(+VLOOKUP(${q},Lista!$E:$H,3,FALSE)," ")`}; }
+  ws['!cols']=[{wch:8},{wch:10},{wch:8},{wch:14},{wch:12,hidden:true},{wch:9,hidden:true},{wch:9,hidden:true},{wch:11},{wch:11},{wch:9},{wch:9},{wch:11},{wch:8,hidden:true},{wch:8,hidden:true},{wch:11,hidden:true},{wch:17},{wch:8},{wch:20},{wch:26},{wch:70},{wch:8}];
+  ws['!autofilter']={ref:X.utils.encode_range({s:{r:0,c:0},e:{r:out.length-1,c:19}})};
+  const fm={2:'d-mmm',5:'#,##0.0',6:'#,##0',7:'0%',8:'0%',9:'0.00',10:'0.00',11:'0%',12:'0.00',13:'0.00',14:'0%'};
+  for(let r=1;r<out.length;r++){ { const ref=EN({r,c:2}); if(ws[ref]) ws[ref].t='n'; }
+    for(const [c,f] of Object.entries(fm)){ const ref=EN({r,c:+c}); if(ws[ref]&&ws[ref].t==='n') ws[ref].z=f; } }
+  if(styled){ const bd={style:'thin',color:{rgb:'BFBFBF'}}, B4={top:bd,bottom:bd,left:bd,right:bd}, F=rgb=>({fgColor:{rgb}});
+    for(let r=0;r<out.length;r++){ const hasC=r>0&&(!!out[r][16]||(typeof out[r][8]==='number'&&out[r][8]<0.7)); // amarillo: adherencia < 70 % (lleva observación)
+      for(let c=0;c<H.length;c++){ const ref=EN({r,c}); if(!ws[ref]) ws[ref]={t:'s',v:''};
+        if(r===0){ ws[ref].s={font:{name:'Calibri',bold:true,sz:10,color:{rgb:'FFFFFF'}},fill:F('00A651'),alignment:{horizontal:'center',vertical:'center',wrapText:true},border:B4}; continue; }
+        const o={font:{name:'Calibri',sz:10},border:B4,alignment:{vertical:'center',horizontal:(c>=2&&c<=14)||c===16?'center':'left'}};
+        if(ws[ref].z) o.numFmt=ws[ref].z;
+        if((c===7||c===8||c===11)&&typeof out[r][c]==='number') o.font.color={rgb:out[r][c]>=1?'00B050':'FF0000'};
+        if(hasC) o.fill=F('FFFF00');
+        else if(c===15) o.fill=F('D9D9D9');
+        else if(c===17||c===18) o.fill=F('BFBFBF');
+        ws[ref].s=o; } }
     ws['!rows']=[{hpt:30}]; }
-  const wb=X.utils.book_new(); X.utils.book_append_sheet(wb,ws,'Comentarios');
+  // hoja Lista (misma ubicación que en el Control de Adherencia: Código en E, Actividad F, Causa G, Responsable líder H)
+  const LA=[[],['','Área','','Área responsable','Código','Actividad','Causa específica','Responsable líder']];
+  for(const [k,v] of Object.entries(LISTA_ADH)) LA.push(['','','',v[0],k,v[1],v[2],v[0]]);
+  const wl=X.utils.aoa_to_sheet(LA); wl['!cols']=[{wch:2},{wch:2},{wch:2},{wch:17},{wch:8},{wch:30},{wch:60},{wch:17}];
+  const wb=X.utils.book_new(); X.utils.book_append_sheet(wb,ws,'Comentarios'); X.utils.book_append_sheet(wb,wl,'Lista');
   X.writeFile(wb,`Comentarios_adherencia_${d}.xlsx`,{compression:true});
 }
 function renderLey(R){
