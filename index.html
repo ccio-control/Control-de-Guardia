@@ -1334,44 +1334,45 @@ async function exportPlanXls(d){
   const P=f.p, D=P.dias, cum=ST.d.cum||{}, CM=(dd,t,lab)=>(((cum[sk(dd,t)]||{}).r)||{})[lab]||'';
   const DOWL=['DOMINGO','LUNES','MARTES','MIÉRCOLES','JUEVES','VIERNES','SÁBADO'], wd=ds=>{const[y,m,dd]=ds.split('-').map(Number);return DOWL[new Date(Date.UTC(y,m-1,dd)).getUTCDay()];};
   const dmy=ds=>{const[y,m,dd]=ds.split('-');return `${dd}/${m}/${y}`;};
-  const base=['CÉLULA','ZONA','MINADO','ESTRUCTURA','LABOR','SECCIÓN','%ZN','%PB','TOTAL (t)'], NB=base.length, W=NB+D.length*4;
+  const base=['CÉLULA','ZONA','MINADO','ESTRUCTURA','LABOR','SECCIÓN','%ZN','%PB','TOTAL (t)'], NB=base.length, K=3, W=NB+D.length*K;
+  const CMT=(dd,lab)=>{ const a=CM(dd,'D',lab), b=CM(dd,'N',lab); return a&&b&&a!==b?`${a} / ${b}`:(a||b); }, FC=[];
   const A=[], M=[], kind=[]; const push=(row,k)=>{ while(row.length<W) row.push(''); A.push(row); kind.push(k); };
   const now=new Date();
   push([`PLAN SEMANAL · ${dmy(D[0])} al ${dmy(D[D.length-1])}`],'title'); M.push({s:{r:0,c:0},e:{r:0,c:W-1}});
   push([`Con comentarios de cumplimiento registrados en CCIO · Control de Guardia · descargado ${now.toLocaleString('es-PE')}`],'sub'); M.push({s:{r:1,c:0},e:{r:1,c:W-1}});
   push([],'blank');
   const h1=base.slice(), h2=base.map(()=>'');
-  D.forEach((dd,k)=>{ const c=NB+k*4; h1[c]=`${wd(dd)} ${dmy(dd)}`; h2[c]='DÍA'; h2[c+1]='NOCHE'; h2[c+2]='COMENTARIO DÍA'; h2[c+3]='COMENTARIO NOCHE'; M.push({s:{r:3,c},e:{r:3,c:c+3}}); });
+  D.forEach((dd,k)=>{ const c=NB+k*K; h1[c]=`${wd(dd)} ${dmy(dd)}`; h2[c]='DÍA'; h2[c+1]='NOCHE'; h2[c+2]='COMENTARIOS'; M.push({s:{r:3,c},e:{r:3,c:c+K-1}}); });
   push(h1,'h1'); push(h2,'h2'); for(let c=0;c<NB;c++) M.push({s:{r:3,c},e:{r:4,c}});
   const tot=new Array(D.length*2).fill(0), totG=new Array(D.length*2).fill(0);
   const sec=(name,rows)=>{ if(!rows.length) return; push([name],'sec'); M.push({s:{r:A.length-1,c:0},e:{r:A.length-1,c:W-1}}); const st=new Array(D.length*2).fill(0);
     for(const r of rows){ let t=0; const row=[r.cel||'',r.zon||'',r.min||r.met||'',r.est||'',r.lab,r.sec||'',r.zn?+(+r.zn).toFixed(2):'',r.pb?+(+r.pb).toFixed(2):'',0];
       D.forEach((dd,k)=>{ const v=(r.d||[])[k]||[0,0], x=(r.x||[])[k]||['','']; for(const j of [0,1]){ const n=n0(v[j]); row.push(n>0?n:(x[j]||'')); if(n>0){ t+=n; st[k*2+j]+=n; } }
-        row.push(CM(dd,'D',r.lab), CM(dd,'N',r.lab)); });
-      row[NB-1]=t||''; push(row,'lab'); }
-    const tr=['','','','',`Total ${name.toLowerCase()}`,'','','',st.reduce((a,b)=>a+b,0)]; D.forEach((_,k)=>{ tr.push(st[k*2],st[k*2+1],'',''); totG[k*2]+=st[k*2]; totG[k*2+1]+=st[k*2+1]; }); push(tr,'tot'); push([],'blank'); };
+        row.push(CMT(dd,r.lab)); });
+      row[NB-1]=t||''; FC[A.length]=r.fc||null; push(row,'lab'); }
+    const tr=['','','','',`Total ${name.toLowerCase()}`,'','','',st.reduce((a,b)=>a+b,0)]; D.forEach((_,k)=>{ tr.push(st[k*2],st[k*2+1],''); totG[k*2]+=st[k*2]; totG[k*2+1]+=st[k*2+1]; }); push(tr,'tot'); push([],'blank'); };
   const rs=P.rows||[]; sec('EXPLOTACIÓN',rs.filter(r=>r.tipo!=='Avance')); sec('AVANCES',rs.filter(r=>r.tipo==='Avance'));
-  { const tr=['','','','','TOTAL GENERAL','','','',totG.reduce((a,b)=>a+b,0)]; D.forEach((_,k)=>tr.push(totG[k*2],totG[k*2+1],'','')); push(tr,'gtot');
-    const td=['','','','','Total por día (D + N)','','','','']; D.forEach((_,k)=>{ td.push(totG[k*2]+totG[k*2+1],'','',''); M.push({s:{r:A.length,c:NB+k*4},e:{r:A.length,c:NB+k*4+1}}); }); push(td,'dtot'); }
+  { const tr=['','','','','TOTAL GENERAL','','','',totG.reduce((a,b)=>a+b,0)]; D.forEach((_,k)=>tr.push(totG[k*2],totG[k*2+1],'')); push(tr,'gtot');
+    const td=['','','','','Total por día (D + N)','','','','']; D.forEach((_,k)=>{ td.push(totG[k*2]+totG[k*2+1],'',''); M.push({s:{r:A.length,c:NB+k*K},e:{r:A.length,c:NB+k*K+1}}); }); push(td,'dtot'); }
   const ws=X.utils.aoa_to_sheet(A); ws['!merges']=M;
-  ws['!cols']=[{wch:9},{wch:6},{wch:11},{wch:20},{wch:15},{wch:11},{wch:6},{wch:6},{wch:9}].concat(...D.map(()=>[{wch:8},{wch:8},{wch:24},{wch:24}]));
+  ws['!cols']=[{wch:9},{wch:6},{wch:11},{wch:20},{wch:15},{wch:11},{wch:6},{wch:6},{wch:9}].concat(...D.map(()=>[{wch:8},{wch:8},{wch:30}]));
   ws['!rows']=A.map((_,i)=>i===0?{hpt:22}:i===3?{hpt:18}:i===4?{hpt:28}:null);
   if(styled){
     const bd={style:'thin',color:{rgb:'B7BEC4'}}, B={top:bd,bottom:bd,left:bd,right:bd}, BK={style:'medium',color:{rgb:'1F2326'}};
     const st=(r,c,o)=>{ const ref=X.utils.encode_cell({r,c}); if(!ws[ref]) ws[ref]={t:'s',v:''}; ws[ref].s=o; };
-    const dayFill=j=>j===0?'E6F4EC':j===1?'ECEFF3':'FFFFFF';
+    const dayFill=j=>'FFFFFF', CODE=v=>{ const t=String(v||'').toUpperCase().replace(/\s+/g,' ').trim(); return /^PERF ?1\b/.test(t)?'92D050':/^PERF ?2\b/.test(t)?'8EB4E3':/^PERF ?3\b/.test(t)?'93CDDD':/^RELL/.test(t)?'BFBFBF':/^(VENT|SERV)/.test(t)?'E6B9B8':''; };
     A.forEach((row,r)=>{ const k=kind[r];
-      for(let c=0;c<W;c++){ const inDay=c>=NB, j=inDay?(c-NB)%4:-1, first=inDay&&j===0;
+      for(let c=0;c<W;c++){ const inDay=c>=NB, j=inDay?(c-NB)%K:-1, first=inDay&&j===0;
         const bl=first?Object.assign({},B,{left:BK}):B;
         if(k==='title'){ if(c===0) st(r,c,{font:{bold:true,sz:14,color:{rgb:'1F2326'}}}); continue; }
         if(k==='sub'){ if(c===0) st(r,c,{font:{italic:true,sz:9,color:{rgb:'6B7280'}}}); continue; }
         if(k==='blank') continue;
-        if(k==='h1'||k==='h2'){ const isDay=inDay&&k==='h1'; st(r,c,{font:{bold:true,sz:k==='h1'?10:9,color:{rgb:'FFFFFF'}},fill:{fgColor:{rgb:isDay?'0B7A4B':inDay?(j<2?'2F8F63':'4B5563'):'1F2326'}},alignment:{horizontal:'center',vertical:'center',wrapText:true},border:bl}); continue; }
-        if(k==='sec'){ st(r,c,{font:{bold:true,sz:11,color:{rgb:'C0392B'}},fill:{fgColor:{rgb:'F3F4F6'}},border:B}); continue; }
+        if(k==='h1'||k==='h2'){ const isDay=inDay&&k==='h1'; st(r,c,{font:{bold:true,sz:k==='h1'?10:9,color:{rgb:'000000'}},fill:{fgColor:{rgb:isDay?'00B050':inDay?(j<2?'C6EFCE':'E2EFDA'):'00B050'}},alignment:{horizontal:'center',vertical:'center',wrapText:true},border:bl}); continue; }
+        if(k==='sec'){ st(r,c,{font:{bold:true,sz:11,color:{rgb:'FF0000'}},border:B}); continue; }
         const isTot=k==='tot'||k==='gtot'||k==='dtot', num=c>=6&&c<NB||inDay&&j<2;
         const o={font:{sz:10,bold:isTot||c===4||c===NB-1},border:bl,alignment:{vertical:'center',horizontal:num?'center':'left',wrapText:inDay&&j>=2}};
-        if(c===NB-1) o.fill={fgColor:{rgb:'FFF2CC'}}; else if(inDay) o.fill={fgColor:{rgb:dayFill(j)}};
-        if(isTot){ o.fill={fgColor:{rgb:k==='gtot'?'FFE699':k==='dtot'?'D9EAD3':'FFF2CC'}}; o.border=Object.assign({},bl,{top:BK}); }
+        if(c===NB-1) o.fill={fgColor:{rgb:'FFFF99'}}; else if(inDay){ const pf=k==='lab'&&j<2?((FC[r]?((FC[r][Math.floor((c-NB)/K)]||[])[j]||''):'')||(typeof row[c]==='string'?CODE(row[c]):'')):''; o.fill={fgColor:{rgb:pf||dayFill(j)}}; if(pf) o.font=Object.assign({},o.font,{bold:true}); }
+        if(isTot){ o.fill={fgColor:{rgb:k==='gtot'?'FFFF00':k==='dtot'?'C6EFCE':'FFFF99'}}; o.border=Object.assign({},bl,{top:BK}); }
         if(c===6||c===7){ o.numFmt='0.00'; } else if(num) o.numFmt='#,##0';
         if(inDay&&j>=2&&row[c]) o.font={sz:10,color:{rgb:'1F2326'}};
         st(r,c,o); } });
@@ -1625,7 +1626,7 @@ function trimWeek(P,name,manual){
   return Object.assign({},P,{dias:D.slice(i,i+n),rows});
 }
 const weekLbl=P=>`Plan semana ${dShort(P.dias[0])} – ${dShort(P.dias.slice(-1)[0])}`;
-function parsePlan(M,start){
+function parsePlan(M,start,F){
   const yr=new Date().getFullYear(); let hdr=null, rows=[], dias=null, tipo='';
   for(let i=0;i<M.length;i++){
     const r=M[i]; const up=r.map(c=>String(c??'').trim().toUpperCase());
@@ -1644,12 +1645,13 @@ function parsePlan(M,start){
     }
     if(!hdr) continue;
     const lab=normLab(r[hdr.li]); if(!isLab(lab)) continue;
-    const d=[],x=[]; for(const dd of (dias||[])){ const col=(hdr.dc.find(z=>z.ds===dd)||{}).c; if(col==null){ d.push([0,0]); x.push(['','']); continue; }
+    const d=[],x=[],fc=[]; let anyF=false; for(const dd of (dias||[])){ const col=(hdr.dc.find(z=>z.ds===dd)||{}).c; if(col==null){ d.push([0,0]); x.push(['','']); fc.push(['','']); continue; }
+      { const fr=(F&&F[i])||[], f0=fr[col]||'', f1=fr[col+1]||''; fc.push([f0,f1]); if(f0||f1) anyF=true; }
       const a=r[col], b=r[col+1]; const na=num(a), nb=num(b);
       d.push([isNaN(na)?0:na,isNaN(nb)?0:nb]); x.push([isNaN(na)&&a?String(a).trim():'',isNaN(nb)&&b?String(b).trim():'']); }
     const g=k=>hdr[k]>=0?n0(r[hdr[k]]):0;
     const gs=k=>hdr[k]>=0?String(r[hdr[k]]??'').trim():'';
-    const ex=rows.find(z=>z.lab===lab); const o={lab,tipo,met:gs('met'),est:gs('est'),min:gs('min'),cel:gs('cel'),zon:gs('zon'),sec:gs('sec'),pb:g('pb'),zn:g('zn'),ag:g('ag'),cu:g('cu'),au:g('au'),d,x};
+    const ex=rows.find(z=>z.lab===lab); const o={fc:anyF?fc:undefined,lab,tipo,met:gs('met'),est:gs('est'),min:gs('min'),cel:gs('cel'),zon:gs('zon'),sec:gs('sec'),pb:g('pb'),zn:g('zn'),ag:g('ag'),cu:g('cu'),au:g('au'),d,x};
     if(ex) Object.assign(ex,o); else rows.push(o);
   }
   if(!dias||!rows.length) return null;
@@ -1790,7 +1792,16 @@ async function exportXls(a,b){
   X.writeFile(wb,`CCIO_${a}_al_${b}.xlsx`,{compression:true});
 }
 function loadSheetJS(){ return new Promise((res,rej)=>{ if(window.XLSX) return res(window.XLSX); const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload=()=>res(window.XLSX); s.onerror=()=>rej(new Error('No se pudo cargar el lector de Excel')); document.head.appendChild(s); }); }
-async function readBook(file){ const X=await loadSheetJS(); const buf=await file.arrayBuffer(); return X.read(buf,{type:'array',cellDates:false}); }
+async function readBook(file){ const X=await loadSheetJS(); const buf=await file.arrayBuffer(); return X.read(buf,{type:'array',cellDates:false,cellStyles:true}); }
+function cellFill(st,wb){ // color de relleno (RRGGBB) de una celda, '' si no tiene
+  if(!st||!st.fgColor||(st.patternType&&st.patternType==='none')) return ''; const fg=st.fgColor; let h='';
+  if(fg.rgb) h=String(fg.rgb).slice(-6).toUpperCase();
+  else if(fg.theme!=null){ const cs=(((wb||{}).Themes||{}).themeElements||{}).clrScheme||[]; const def=['FFFFFF','000000','E7E6E6','44546A','4472C4','ED7D31','A5A5A5','FFC000','5B9BD5','70AD47'];
+    h=((cs[fg.theme]||{}).rgb||def[fg.theme]||'').toUpperCase(); const t=+fg.tint||0;
+    if(h&&t){ h=[0,2,4].map(i=>{ let c=parseInt(h.substr(i,2),16); c=t<0?c*(1+t):c+(255-c)*t; return Math.round(Math.max(0,Math.min(255,c))).toString(16).padStart(2,'0'); }).join('').toUpperCase(); } }
+  return /^[0-9A-F]{6}$/.test(h)&&h!=='FFFFFF'?h:''; }
+function sheetFills(wb,name){ const X=window.XLSX, ws=wb.Sheets[name]; if(!ws||!ws['!ref']) return null; const R=X.utils.decode_range(ws['!ref']), out=[];
+  for(let r=R.s.r;r<=R.e.r;r++){ const row=[]; for(let c=R.s.c;c<=R.e.c;c++){ const cl=ws[X.utils.encode_cell({r,c})]; row.push(cl?cellFill(cl.s,wb):''); } out.push(row); } return out; }
 const sheetRows=(wb,name)=>{ const X=window.XLSX; const ws=wb.Sheets[name]; return ws?X.utils.sheet_to_json(ws,{header:1,raw:true,defval:''}):null; };
 const findSheet=(wb,re)=>wb.SheetNames.find(n=>re.test(n));
 
@@ -1970,7 +1981,7 @@ async function importExcel(file){
   msg('#impMsg','Leyendo '+file.name+'…'); $('#impPrev').innerHTML='';
   let wb; try{ wb=await readBook(file); }catch(e){ msg('#impMsg','No se pudo leer el archivo: '+e.message,'err'); return; }
   const res={plan:null,prog:{},niton:{},ruta:{},bal:null,fecha:null};
-  const sp=findSheet(wb,/PLAN_SEMANAL/i); if(sp) res.plan=parsePlan(sheetRows(wb,sp));
+  const sp=findSheet(wb,/PLAN_SEMANAL/i); if(sp) res.plan=parsePlan(sheetRows(wb,sp),null,sheetFills(wb,sp));
   const sc=findSheet(wb,/^CONTROL_DIARIO$/i);
   if(sc){ const M=sheetRows(wb,sc); const nh=s=>String(s??'').toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[\s\n.%°]+/g,'');
     let fecha=null; for(const r of M.slice(0,3)){ for(const c of r){ const d=parseDateCell(c,new Date().getFullYear()); if(d&&typeof c==='number'){ fecha=d; break; } } if(fecha) break; }
@@ -2022,7 +2033,7 @@ function bind(){
   $('#psPasteBtn').onclick=()=>dlg('Pega el bloque del plan semanal (incluye la fila de títulos con TAJO / AVANCES, Pb(%), Zn(%) y las fechas):','',txt=>{
     const P=trimWeek(parsePlan(splitPaste(txt),$('#psStart').value||null),txt.slice(0,400),$('#psStart').value||null); if(!P){ msg('#psMsg','No encontré la fila de títulos (TAJO / AVANCES, Pb(%), Zn(%)…) o no pude leer las fechas. Copia desde la fila de títulos; si las fechas no se leen, indica el 1er día del plan y vuelve a pegar.','err'); return; }
     IG.psDraft=P; msg('#psMsg',`Leído: ${P.rows.length} labores, ${P.dias.length} días (${dShort(P.dias[0])} al ${dShort(P.dias.slice(-1)[0])}). Revisa y guarda.`); renderIngreso(); });
-  $('#psFile').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ const wb=await readBook(f); let n=null,P=null; for(const sn of wb.SheetNames){ const q=parsePlan(sheetRows(wb,sn)); if(q&&(!P||q.rows.length>P.rows.length)){ P=q; n=sn; } }
+  $('#psFile').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ const wb=await readBook(f); let n=null,P=null; for(const sn of wb.SheetNames){ const q=parsePlan(sheetRows(wb,sn),null,sheetFills(wb,sn)); if(q&&(!P||q.rows.length>P.rows.length)){ P=q; n=sn; } }
       if(!P){ msg('#psMsg','No encontré un plan semanal en ninguna hoja del archivo.','err'); return; } P=trimWeek(P,n,$('#psStart').value||null); IG.psDraft=P; msg('#psMsg',`Hoja «${n}» · ${weekLbl(P)}: ${P.rows.length} labores. Revisa y guarda.`); renderIngreso(); }catch(err){ msg('#psMsg',err.message,'err'); } e.target.value=''; };
   $('#psSel').onchange=e=>{ if(e.target.value){ IG.psDraft=null; IG.psSel=e.target.value; renderIngreso(); } };
   $('#psDel').onclick=()=>{ if(!IG.psSel||IG.psDraft) return; dlg('Escribe BORRAR para eliminar el plan del '+dShort(IG.psSel)+':','',async t=>{ if(t.trim().toUpperCase()==='BORRAR'){ await del('plan',IG.psSel); IG.psSel=null; renderIngreso(); } }); };
