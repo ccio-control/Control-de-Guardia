@@ -364,7 +364,7 @@ details.card>summary{cursor:pointer;list-style:none;display:flex;align-items:cen
     <div class="card" id="vPreCard" style="display:flex;flex-direction:column;min-height:0"><h3><span id="vPreTitle">Proyección</span> <span class="help" title="Turno día: programa la guardia noche del mismo día y ve si con lo proyectado del día se cumple la meta. Turno noche: programa la guardia día del día siguiente. Siempre aparecen las labores con plan semanal en ese turno; con [+] agregas labores fuera del plan (extracción extra). Prog. turno y Observación se guardan solos; en Ingreso ② puedes traerlos al programa.">?</span><span id="vPreLbl" class="tag" style="text-transform:none;letter-spacing:0"></span><button id="vPreAdd" class="xbtn" title="Agregar labores fuera del plan semanal" style="width:20px;height:20px;font-size:14px">+</button></h3><div id="vCierre" style="flex:1;min-height:0;display:flex;flex-direction:column"></div></div>
     <div class="card" id="vAlCard" style="display:flex;flex-direction:column;min-height:0"><h3>Adherencia plan semanal ayer <span class="help" title="Labores del plan semanal del día anterior (día + noche, ya cerrado) que no cumplieron su tonelaje. Las que quedaron por debajo del 70 % piden causa y observación; las de 70 % o más se ven con «Ton incompleto» y no piden causa.">?</span><span id="vAlDay" class="tag" style="text-transform:none;letter-spacing:0;font-weight:500"></span><span id="vAlCnt" class="txtc" style="text-transform:none;letter-spacing:0;font-weight:400"></span><button id="vAlInc" title="Mostrar también las labores que llegaron al 70 % o más pero no completaron su plan semanal (no piden causa)" style="margin-left:auto;text-transform:none;letter-spacing:0;font-size:12px;padding:3px 10px;font-weight:500"></button></h3><div id="vAlert" style="flex:1;min-height:0;overflow:auto"></div></div>
     </div>
-    <div class="card" style="display:flex;flex-direction:column;min-height:0"><h3>Cumplimiento del plan semanal <span class="help" title="Todas las labores del plan semanal con lo planificado para este día (día y noche). En «Cumplimiento» escribe lo que pasó en la guardia: OK, RH, PARALIZADO, DESMONTE, LÍMITE… Se guarda por guardia.">?</span><span id="vCumLbl" class="tag" style="text-transform:none;letter-spacing:0"></span></h3><div id="vCum" class="tw" style="flex:1;min-height:0;max-height:none"></div></div>
+    <div class="card" style="display:flex;flex-direction:column;min-height:0"><h3>Cumplimiento del plan semanal <span class="help" title="Todas las labores del plan semanal con lo planificado para este día (día y noche). En «Cumplimiento» escribe lo que pasó en la guardia: OK, RH, PARALIZADO, DESMONTE, LÍMITE… Se guarda por guardia.">?</span><span id="vCumLbl" class="tag" style="text-transform:none;letter-spacing:0"></span><button id="vCumXls" title="Descarga el plan semanal de esta semana en su formato, con los comentarios de cumplimiento escritos aquí (día y noche de cada día)" style="margin-left:auto;text-transform:none;letter-spacing:0;font-size:12px;padding:3px 10px;font-weight:500">Descargar Excel</button></h3><div id="vCum" class="tw" style="flex:1;min-height:0;max-height:none"></div></div>
   </div>
   <div class="spacer"></div>
 
@@ -1309,11 +1309,12 @@ function renderTrucks(R){
 function renderCum(){ const box=$('#vCum'); if(!box) return; if(box.contains(document.activeElement)&&document.activeElement.tagName==='INPUT') return;
   const d=UI.d, t=UI.t, f=planFor(d), k=sk(d,t), cur=((ST.d.cum||{})[k]||{}).r||{};
   $('#vCumLbl').textContent=`${dLbl(d).replace(/\/\d{4}$/,'')} · guardia ${t==='D'?'día':'noche'}`;
+  { const xb=$('#vCumXls'); if(xb){ xb.style.display=f?'':'none'; xb.onclick=async()=>{ xb.disabled=true; const o=xb.textContent; xb.textContent='Generando…'; try{ await exportPlanXls(d); } finally{ xb.disabled=false; xb.textContent=o; } }; } }
   if(!f){ box.innerHTML='<div class="note">Sin plan semanal para esta fecha.</div>'; return; }
   const sc=box.scrollTop; let tD=0,tN=0;
   const cell=(v,x,j)=>`<td class="n psC${j?' n2':' d1'}${(j?'N':'D')===t?' now':''}">${v?fmt(v):x?`<span class="txtc">${esc(x)}</span>`:''}</td>`;
   const rows=f.p.rows.map(r=>{ const v=(r.d||[])[f.i]||[0,0], x=(r.x||[])[f.i]||['','']; tD+=n0(v[0]); tN+=n0(v[1]);
-    return `<tr data-lab="${esc(r.lab)}"><td><b>${esc(r.lab)}</b></td><td class="n">${fmt(r.zn,2)}</td><td class="n">${fmt(r.pb,2)}</td>${cell(n0(v[0]),x[0],0)}${cell(n0(v[1]),x[1],1)}<td><input class="keep cum" value="${esc(cur[r.lab]||'')}" placeholder="—" maxlength="40"></td></tr>`; }).join('');
+    return `<tr data-lab="${esc(r.lab)}"><td><b>${esc(r.lab)}</b></td><td class="n">${fmt(r.zn,2)}</td><td class="n">${fmt(r.pb,2)}</td>${cell(n0(v[0]),x[0],0)}${cell(n0(v[1]),x[1],1)}<td><input class="keep cum" value="${esc(cur[r.lab]||'')}" placeholder="—" maxlength="80"></td></tr>`; }).join('');
   box.innerHTML=`<table class="psT"><thead><tr><th rowspan="2">Labor</th><th class="n" rowspan="2">%Zn</th><th class="n" rowspan="2">%Pb</th><th colspan="2" class="psD hoy">${dLbl(d).toUpperCase()}</th><th rowspan="2">Cumplimiento · ${t==='D'?'día':'noche'}</th></tr>
     <tr><th class="psS d1${t==='D'?' hoy':''}">Día</th><th class="psS n2${t==='N'?' hoy':''}">Noche</th></tr></thead><tbody>${rows}</tbody>
     <tfoot><tr><td>Total</td><td></td><td></td><td class="n psC d1">${fmt(tD)}</td><td class="n psC n2">${fmt(tN)}</td><td></td></tr></tfoot></table>`;
@@ -1322,6 +1323,61 @@ function renderCum(){ const box=$('#vCum'); if(!box) return; if(box.contains(doc
   const ins=[...box.querySelectorAll('input.cum')];
   ins.forEach((inp,i)=>{ inp.onchange=async()=>{ const lab=inp.closest('tr').dataset.lab, v=inp.value.trim().toUpperCase(); inp.value=v; const c=JSON.parse(JSON.stringify((ST.d.cum||{})[k]||{r:{}})); c.r=c.r||{}; if(v) c.r[lab]=v; else delete c.r[lab]; c.at=Date.now(); await put('cum',k,c); };
     inp.onkeydown=e=>{ if(e.key==='Enter'||e.key==='ArrowDown'){ e.preventDefault(); const n=ins[i+1]; if(n) n.focus(); else inp.blur(); } else if(e.key==='ArrowUp'){ e.preventDefault(); const n=ins[i-1]; if(n) n.focus(); } }; });
+}
+function loadStyledX(){ return new Promise(res=>{ if(window.__XS) return res(window.__XS); const old=window.XLSX; const sc=document.createElement('script');
+  sc.src='https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js';
+  sc.onload=()=>{ window.__XS=window.XLSX; if(old) window.XLSX=old; res(window.__XS); };
+  sc.onerror=()=>{ if(old) window.XLSX=old; res(null); }; document.head.appendChild(sc); }); }
+async function exportPlanXls(d){
+  const f=planFor(d); if(!f){ alert('No hay plan semanal para esta fecha.'); return; }
+  let X=await loadStyledX(); const styled=!!X; if(!X){ try{ X=await loadSheetJS(); }catch(e){ alert('No se pudo cargar el generador de Excel (revisa la conexión).'); return; } }
+  const P=f.p, D=P.dias, cum=ST.d.cum||{}, CM=(dd,t,lab)=>(((cum[sk(dd,t)]||{}).r)||{})[lab]||'';
+  const DOWL=['DOMINGO','LUNES','MARTES','MIÉRCOLES','JUEVES','VIERNES','SÁBADO'], wd=ds=>{const[y,m,dd]=ds.split('-').map(Number);return DOWL[new Date(Date.UTC(y,m-1,dd)).getUTCDay()];};
+  const dmy=ds=>{const[y,m,dd]=ds.split('-');return `${dd}/${m}/${y}`;};
+  const base=['CÉLULA','ZONA','MINADO','ESTRUCTURA','LABOR','SECCIÓN','%ZN','%PB','TOTAL (t)'], NB=base.length, W=NB+D.length*4;
+  const A=[], M=[], kind=[]; const push=(row,k)=>{ while(row.length<W) row.push(''); A.push(row); kind.push(k); };
+  const now=new Date();
+  push([`PLAN SEMANAL · ${dmy(D[0])} al ${dmy(D[D.length-1])}`],'title'); M.push({s:{r:0,c:0},e:{r:0,c:W-1}});
+  push([`Con comentarios de cumplimiento registrados en CCIO · Control de Guardia · descargado ${now.toLocaleString('es-PE')}`],'sub'); M.push({s:{r:1,c:0},e:{r:1,c:W-1}});
+  push([],'blank');
+  const h1=base.slice(), h2=base.map(()=>'');
+  D.forEach((dd,k)=>{ const c=NB+k*4; h1[c]=`${wd(dd)} ${dmy(dd)}`; h2[c]='DÍA'; h2[c+1]='NOCHE'; h2[c+2]='COMENTARIO DÍA'; h2[c+3]='COMENTARIO NOCHE'; M.push({s:{r:3,c},e:{r:3,c:c+3}}); });
+  push(h1,'h1'); push(h2,'h2'); for(let c=0;c<NB;c++) M.push({s:{r:3,c},e:{r:4,c}});
+  const tot=new Array(D.length*2).fill(0), totG=new Array(D.length*2).fill(0);
+  const sec=(name,rows)=>{ if(!rows.length) return; push([name],'sec'); M.push({s:{r:A.length-1,c:0},e:{r:A.length-1,c:W-1}}); const st=new Array(D.length*2).fill(0);
+    for(const r of rows){ let t=0; const row=[r.cel||'',r.zon||'',r.min||r.met||'',r.est||'',r.lab,r.sec||'',r.zn?+(+r.zn).toFixed(2):'',r.pb?+(+r.pb).toFixed(2):'',0];
+      D.forEach((dd,k)=>{ const v=(r.d||[])[k]||[0,0], x=(r.x||[])[k]||['','']; for(const j of [0,1]){ const n=n0(v[j]); row.push(n>0?n:(x[j]||'')); if(n>0){ t+=n; st[k*2+j]+=n; } }
+        row.push(CM(dd,'D',r.lab), CM(dd,'N',r.lab)); });
+      row[NB-1]=t||''; push(row,'lab'); }
+    const tr=['','','','',`Total ${name.toLowerCase()}`,'','','',st.reduce((a,b)=>a+b,0)]; D.forEach((_,k)=>{ tr.push(st[k*2],st[k*2+1],'',''); totG[k*2]+=st[k*2]; totG[k*2+1]+=st[k*2+1]; }); push(tr,'tot'); push([],'blank'); };
+  const rs=P.rows||[]; sec('EXPLOTACIÓN',rs.filter(r=>r.tipo!=='Avance')); sec('AVANCES',rs.filter(r=>r.tipo==='Avance'));
+  { const tr=['','','','','TOTAL GENERAL','','','',totG.reduce((a,b)=>a+b,0)]; D.forEach((_,k)=>tr.push(totG[k*2],totG[k*2+1],'','')); push(tr,'gtot');
+    const td=['','','','','Total por día (D + N)','','','','']; D.forEach((_,k)=>{ td.push(totG[k*2]+totG[k*2+1],'','',''); M.push({s:{r:A.length,c:NB+k*4},e:{r:A.length,c:NB+k*4+1}}); }); push(td,'dtot'); }
+  const ws=X.utils.aoa_to_sheet(A); ws['!merges']=M;
+  ws['!cols']=[{wch:9},{wch:6},{wch:11},{wch:20},{wch:15},{wch:11},{wch:6},{wch:6},{wch:9}].concat(...D.map(()=>[{wch:8},{wch:8},{wch:24},{wch:24}]));
+  ws['!rows']=A.map((_,i)=>i===0?{hpt:22}:i===3?{hpt:18}:i===4?{hpt:28}:null);
+  if(styled){
+    const bd={style:'thin',color:{rgb:'B7BEC4'}}, B={top:bd,bottom:bd,left:bd,right:bd}, BK={style:'medium',color:{rgb:'1F2326'}};
+    const st=(r,c,o)=>{ const ref=X.utils.encode_cell({r,c}); if(!ws[ref]) ws[ref]={t:'s',v:''}; ws[ref].s=o; };
+    const dayFill=j=>j===0?'E6F4EC':j===1?'ECEFF3':'FFFFFF';
+    A.forEach((row,r)=>{ const k=kind[r];
+      for(let c=0;c<W;c++){ const inDay=c>=NB, j=inDay?(c-NB)%4:-1, first=inDay&&j===0;
+        const bl=first?Object.assign({},B,{left:BK}):B;
+        if(k==='title'){ if(c===0) st(r,c,{font:{bold:true,sz:14,color:{rgb:'1F2326'}}}); continue; }
+        if(k==='sub'){ if(c===0) st(r,c,{font:{italic:true,sz:9,color:{rgb:'6B7280'}}}); continue; }
+        if(k==='blank') continue;
+        if(k==='h1'||k==='h2'){ const isDay=inDay&&k==='h1'; st(r,c,{font:{bold:true,sz:k==='h1'?10:9,color:{rgb:'FFFFFF'}},fill:{fgColor:{rgb:isDay?'0B7A4B':inDay?(j<2?'2F8F63':'4B5563'):'1F2326'}},alignment:{horizontal:'center',vertical:'center',wrapText:true},border:bl}); continue; }
+        if(k==='sec'){ st(r,c,{font:{bold:true,sz:11,color:{rgb:'C0392B'}},fill:{fgColor:{rgb:'F3F4F6'}},border:B}); continue; }
+        const isTot=k==='tot'||k==='gtot'||k==='dtot', num=c>=6&&c<NB||inDay&&j<2;
+        const o={font:{sz:10,bold:isTot||c===4||c===NB-1},border:bl,alignment:{vertical:'center',horizontal:num?'center':'left',wrapText:inDay&&j>=2}};
+        if(c===NB-1) o.fill={fgColor:{rgb:'FFF2CC'}}; else if(inDay) o.fill={fgColor:{rgb:dayFill(j)}};
+        if(isTot){ o.fill={fgColor:{rgb:k==='gtot'?'FFE699':k==='dtot'?'D9EAD3':'FFF2CC'}}; o.border=Object.assign({},bl,{top:BK}); }
+        if(c===6||c===7){ o.numFmt='0.00'; } else if(num) o.numFmt='#,##0';
+        if(inDay&&j>=2&&row[c]) o.font={sz:10,color:{rgb:'1F2326'}};
+        st(r,c,o); } });
+  }
+  const wb=X.utils.book_new(); X.utils.book_append_sheet(wb,ws,'Plan semanal');
+  X.writeFile(wb,`Plan_semanal_${D[0]}_al_${D[D.length-1]}_cumplimiento.xlsx`,{compression:true});
 }
 function renderLey(R){
   const row=(n,s,p,a,ni,d)=>`<tr><td>${n}</td><td class="n">${fmt(s,d)}</td><td class="n">${fmt(p,d)}</td><td class="n">${fmt(a,d)}</td><td class="n">${fmt(ni,d)}</td><td class="n ${isFinite(ni)?(ni>=p?'up':'dn'):(a>=p?'up':'dn')}">${sgn((isFinite(ni)?ni:a)-p,d)}</td><td>${stH(p?(isFinite(ni)?ni:a)/p:NaN,0.98,0.92)}</td></tr>`;
@@ -1581,7 +1637,7 @@ function parsePlan(M,start){
         const t1=up.indexOf('TOTAL',li+1); const t2=t1>=0?up.indexOf('TOTAL',t1+1):-1; const end=t2>t1?t2:r.length;
         if(t1>=0) for(let c=t1+1,k=0;c<end;c+=2,k++) dc.push({c,ds:addD(start,k)}); }
       hdr={li,pb:up.indexOf(up.find(c=>/^PB/.test(c))),zn:up.findIndex(c=>/^ZN/.test(c)),ag:up.findIndex(c=>/^AG/.test(c)),cu:up.findIndex(c=>/^CU/.test(c)),au:up.findIndex(c=>/^AU/.test(c)),dc,
-        met:up.findIndex(c=>/METODO/.test(c)),min:up.findIndex(c=>c==='MINADO'),est:up.findIndex(c=>c==='ESTRUCTURA')};
+        met:up.findIndex(c=>/METODO/.test(c)),min:up.findIndex(c=>c==='MINADO'),est:up.findIndex(c=>c==='ESTRUCTURA'),cel:up.findIndex(c=>/^C[EÉ]LULA/.test(c)),zon:up.findIndex(c=>c==='ZONA'),sec:up.findIndex(c=>/^SECCI/.test(c))};
       tipo = up[li]==='AVANCES'?'Avance':'Explotación';
       if(dc.length&&(!dias||dc.length>dias.length)) dias=dc.map(x=>x.ds);
       continue;
@@ -1592,7 +1648,8 @@ function parsePlan(M,start){
       const a=r[col], b=r[col+1]; const na=num(a), nb=num(b);
       d.push([isNaN(na)?0:na,isNaN(nb)?0:nb]); x.push([isNaN(na)&&a?String(a).trim():'',isNaN(nb)&&b?String(b).trim():'']); }
     const g=k=>hdr[k]>=0?n0(r[hdr[k]]):0;
-    const ex=rows.find(z=>z.lab===lab); const o={lab,tipo,met:hdr.met>=0?String(r[hdr.met]??'').trim():'',est:hdr.est>=0?String(r[hdr.est]??'').trim():'',pb:g('pb'),zn:g('zn'),ag:g('ag'),cu:g('cu'),au:g('au'),d,x};
+    const gs=k=>hdr[k]>=0?String(r[hdr[k]]??'').trim():'';
+    const ex=rows.find(z=>z.lab===lab); const o={lab,tipo,met:gs('met'),est:gs('est'),min:gs('min'),cel:gs('cel'),zon:gs('zon'),sec:gs('sec'),pb:g('pb'),zn:g('zn'),ag:g('ag'),cu:g('cu'),au:g('au'),d,x};
     if(ex) Object.assign(ex,o); else rows.push(o);
   }
   if(!dias||!rows.length) return null;
