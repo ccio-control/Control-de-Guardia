@@ -362,7 +362,7 @@ details.card>summary{cursor:pointer;list-style:none;display:flex;align-items:cen
   <div class="vbot" id="vBot">
     <div class="vleft">
     <div class="card" id="vPreCard" style="display:flex;flex-direction:column;min-height:0"><h3><span id="vPreTitle">Proyección</span> <span class="help" title="Turno día: programa la guardia noche del mismo día y ve si con lo proyectado del día se cumple la meta. Turno noche: programa la guardia día del día siguiente. Siempre aparecen las labores con plan semanal en ese turno; con [+] agregas labores fuera del plan (extracción extra). Prog. turno y Observación se guardan solos; en Ingreso ② puedes traerlos al programa.">?</span><span id="vPreLbl" class="tag" style="text-transform:none;letter-spacing:0"></span><button id="vPreAdd" class="xbtn" title="Agregar labores fuera del plan semanal" style="width:20px;height:20px;font-size:14px">+</button></h3><div id="vCierre" style="flex:1;min-height:0;display:flex;flex-direction:column"></div></div>
-    <div class="card" id="vAlCard" style="display:flex;flex-direction:column;min-height:0"><h3>Adherencia plan semanal ayer <span class="help" title="Labores del plan semanal del día anterior (día + noche, ya cerrado) que no cumplieron su tonelaje. Las que quedaron por debajo del 70 % piden causa y observación; las de 70 % o más se ven con «Ton incompleto» y no piden causa.">?</span><span id="vAlDay" class="tag" style="text-transform:none;letter-spacing:0;font-weight:500"></span><span id="vAlCnt" class="txtc" style="text-transform:none;letter-spacing:0;font-weight:400"></span><button id="vAlInc" title="Mostrar también las labores que llegaron al 70 % o más pero no completaron su plan semanal (no piden causa)" style="margin-left:auto;text-transform:none;letter-spacing:0;font-size:12px;padding:3px 10px;font-weight:500"></button></h3><div id="vAlert" style="flex:1;min-height:0;overflow:auto"></div></div>
+    <div class="card" id="vAlCard" style="display:flex;flex-direction:column;min-height:0"><h3>Adherencia plan semanal ayer <span class="help" title="Labores del plan semanal del día anterior (día + noche, ya cerrado) que no cumplieron su tonelaje. Las que quedaron por debajo del 70 % piden causa y observación; las de 70 % o más se ven con «Ton incompleto» y no piden causa.">?</span><span id="vAlDay" class="tag" style="text-transform:none;letter-spacing:0;font-weight:500"></span><span id="vAlCnt" class="txtc" style="text-transform:none;letter-spacing:0;font-weight:400"></span><button id="vAlXls" title="Descarga un Excel con la misma plantilla de la hoja «Comentarios» del Control de Adherencia (día anterior), para copiar y pegar" style="margin-left:auto;text-transform:none;letter-spacing:0;font-size:12px;padding:3px 10px;font-weight:500">Excel comentarios</button><button id="vAlInc" title="Mostrar también las labores que llegaron al 70 % o más pero no completaron su plan semanal (no piden causa)" style="text-transform:none;letter-spacing:0;font-size:12px;padding:3px 10px;font-weight:500"></button></h3><div id="vAlert" style="flex:1;min-height:0;overflow:auto"></div></div>
     </div>
     <div class="card" style="display:flex;flex-direction:column;min-height:0"><h3>Cumplimiento del plan semanal <span class="help" title="Todas las labores del plan semanal con lo planificado para este día (día y noche). En «Cumplimiento» escribe lo que pasó en la guardia: OK, RH, PARALIZADO, DESMONTE, LÍMITE… Se guarda por guardia.">?</span><span id="vCumLbl" class="tag" style="text-transform:none;letter-spacing:0"></span><button id="vCumXls" title="Descarga el plan semanal de esta semana en su formato, con los comentarios de cumplimiento escritos aquí (día y noche de cada día)" style="margin-left:auto;text-transform:none;letter-spacing:0;font-size:12px;padding:3px 10px;font-weight:500">Descargar Excel</button></h3><div id="vCum" class="tw" style="flex:1;min-height:0;max-height:none"></div></div>
   </div>
@@ -1269,6 +1269,7 @@ function renderAlertas(R){
   const LA=Y?Y.L:[], nI=LA.filter(x=>x.inc).length, L=LA.filter(x=>UI.alInc||!x.inc);
   const bt=$('#vAlInc'); if(bt){ bt.textContent=`Ton incompleto (${nI})`; bt.classList.toggle('on',!!UI.alInc); bt.style.display=nI?'':'none'; bt.onclick=()=>{ UI.alInc=!UI.alInc; lset('ccio5-alInc',UI.alInc); renderAlertas(R); }; }
   { const c=$('#vAlCnt'); if(c) c.textContent=''; }
+  { const xb=$('#vAlXls'); if(xb){ xb.style.display=Y?'':'none'; xb.onclick=async()=>{ xb.disabled=true; const o=xb.textContent; xb.textContent='Generando…'; try{ await exportComXls(d); } finally{ xb.disabled=false; xb.textContent=o; } }; } }
   if(el.contains(document.activeElement)&&/INPUT|SELECT/.test(document.activeElement.tagName)) return;
   if(!Y){ el.innerHTML=`<div class="note">Sin plan semanal para el ${dShort(d)}.</div>`; return; }
   if(!L.length){ el.innerHTML=`<div class="note"><span class="st good">Todas las labores del plan semanal del ${dShort(d)} cumplieron.</span>${nI?` ${nI} llegaron al 70 % o más sin completar: botón «Ton incompleto».`:''}</div>`; return; }
@@ -1379,6 +1380,48 @@ async function exportPlanXls(d){
   }
   const wb=X.utils.book_new(); X.utils.book_append_sheet(wb,ws,'Plan semanal');
   X.writeFile(wb,`Plan_semanal_${D[0]}_al_${D[D.length-1]}_cumplimiento.xlsx`,{compression:true});
+}
+// Excel con la plantilla de la hoja «Comentarios» del Control de Adherencia (para copiar y pegar)
+const LISTA_ADH={G01:['Geología','Modelo geológico','No se encontró la mineralización modelada.'],G02:['Geología','Modelo geológico','Se encontró mineralización no modelada.'],G03:['Geología','Control de leyes','Ley real superior a la planificada.'],G04:['Geología','Modelo geológico','Reducción de la ley debido al modelamiento geológico.'],G05:['Geología','Documentación','Problemas con las instrucciones geológicas.'],G06:['Geología','Modelo geológico','Modelo geológico no disponible o desactualizado.'],
+ P01:['Ingeniería','Secuencia de minado','Labor no secuenciada correctamente.'],P02:['Ingeniería','Documentación','Documento de planificación no está listo.'],P03:['Ingeniería','Ingeniería de perforación y voladura','Retraso debido a problemas de ingeniería de perforación y voladura.'],P04:['Ingeniería','ventilación','Retraso debido a problemas de ventilación.'],P05:['Ingeniería','Dilución','Dilución debido al diseño o a las prácticas de ingeniería.'],P06:['Ingeniería','Programación','Labor adelantada para sustituir una labor cancelada.'],
+ S01:['Topografía','Topografía','Memorando de topografía no disponible'],S02:['Topografía','Topografía','Problemas con el replanteo topográfico en campo.'],
+ M01:['Operaciones Mina','Voladura','Voladura retrasada, voladura deficiente o problemas relacionados con puentes de roca o mineral'],M02:['Operaciones Mina','Sistema eléctrico','Retraso por problemas con el suministro eléctrico.'],M03:['Operaciones Mina','Servicios','Problemas con el suministro de aire y/o agua'],M04:['Operaciones Mina','Parada de operaciones de mina','Un retraso paralizó toda la mina.'],M05:['Operaciones Mina','Perforación','Perforación retrasada por condiciones geomecánicas desfavorables'],M06:['Operaciones Mina','Dilución','Dilución causada por las operaciones mineras'],M07:['Operaciones Mina','Disponibilidad de personal','Actividad retrasada o no ejecutada por falta de personal'],M08:['Operaciones Mina','Cancelación','Labor cancelada por el gerente de la mina.'],M09:['Operaciones Mina','Sitio no preparado','Retraso debido a una actividad previa o a que el lugar no está preparado'],
+ MT01:['Mantenimiento','Tiempo de inactividad','Tiempo de inactividad de la maquinaria'],MT02:['Mantenimiento','Mantenimiento no programado','Mantenimiento no programado'],INV:['Por investigar','Por investigar','Causa no identificada; requiere investigación']};
+async function exportComXls(d){
+  const P=psShift(d,'D'); if(!P){ alert('No hay plan semanal para el '+dShort(d)+'.'); return; }
+  let X=await loadStyledX(); const styled=!!X; if(!X){ try{ X=await loadSheetJS(); }catch(e){ alert('No se pudo cargar el generador de Excel (revisa la conexión).'); return; } }
+  const A=compute(d,'D'), B=compute(d,'N'), mA=new Map(A.rows.map(r=>[r.lab,r])), mB=new Map(B.rows.map(r=>[r.lab,r]));
+  const labs=[...Object.keys(P).filter(l=>P[l].tD+P[l].tN>0)]; for(const r of [...A.rows,...B.rows]) if(n0(r.tr)>0&&!labs.includes(r.lab)) labs.push(r.lab);
+  const [yy,mm,dd]=d.split('-').map(Number), dt=new Date(Date.UTC(yy,mm-1,dd)), serial=Math.round(dt.getTime()/864e5)+25569;
+  const wk=(()=>{ const t=new Date(dt); const dn=(t.getUTCDay()+6)%7; t.setUTCDate(t.getUTCDate()-dn+3); const f=new Date(Date.UTC(t.getUTCFullYear(),0,4)); return 1+Math.round(((t-f)/864e5-3+((f.getUTCDay()+6)%7))/7); })();
+  const MES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'][mm-1];
+  const plan=(planFor(d)||{}).p, pr=l=>((plan&&plan.rows)||[]).find(r=>r.lab===l)||{};
+  const tipoMin=l=>{ const r=pr(l), m=String(r.min||r.met||'').toUpperCase(); if(r.tipo==='Avance'||/PREPAR|AVANCE/.test(m)||/^(SN|CX|RP|BP|CH|GA|VE)_/.test(l)) return 'AVANCE'; if(/BREAST|BR\b/.test(m)||/_BR(_|$)/.test(l)) return 'BREASTING'; return 'TAJO'; };
+  const H=['Semana','Mes Crono','Fecha','Labor','Tipo de Minado','ROM real','ROM prog','Cumplimiento % ROM','Adherencia % ROM','%Zn real','%Zn prog','Cumplimiento %Zn','%Pb real','%Pb prog','Cumplimiento %Pb','Área Responsable','Código','Actividad','Causa específica','COMENTARIO','Auxiliar'];
+  const out=[H];
+  for(const l of labs){ const a=mA.get(l)||{}, b=mB.get(l)||{}, p=P[l]||{tD:0,tN:0,zn:0,pb:0}, ta=n0(a.tr), tb=n0(b.tr), real=ta+tb, prog=n0(p.tD)+n0(p.tN);
+    const wl=(fa,fb)=>{ let s=0,w=0; if(ta>0&&isFinite(a[fa])&&a[fa]>0){ s+=a[fa]*ta; w+=ta; } if(tb>0&&isFinite(b[fb])&&b[fb]>0){ s+=b[fb]*tb; w+=tb; } return w?s/w:0; };
+    const zr=wl('azn','azn'), pbr=wl('apb','apb'), zp=n0(p.zn), pp=n0(p.pb);
+    const o=obsOf(d,'D',l)||{}, o2=obsOf(d,'N',l)||{}, ob=(o.c||o.txt)?o:o2, L=ob.c?LISTA_ADH[ob.c]||[]:[];
+    const com=ob.c||ob.txt?(ob.c?`${ob.c}: `:'')+String(ob.txt||'').trim():'';
+    out.push([`SEM ${wk}`,MES,serial,l,tipoMin(l),real,prog,prog?real/prog:'',prog?Math.min(1,real/prog):'',zr,zp,zp&&zr?zr/zp:(zp?0:''),pbr,pp,pp&&pbr?pbr/pp:(pp?0:''),L[0]||'',ob.c||'',L[1]||'',L[2]||'',com,'']); }
+  const ws=X.utils.aoa_to_sheet(out);
+  ws['!cols']=[{wch:8},{wch:10},{wch:11},{wch:14},{wch:12},{wch:9},{wch:9},{wch:12},{wch:12},{wch:8},{wch:8},{wch:12},{wch:8},{wch:8},{wch:12},{wch:17},{wch:7},{wch:24},{wch:40},{wch:44},{wch:8}];
+  ws['!autofilter']={ref:X.utils.encode_range({s:{r:0,c:0},e:{r:out.length-1,c:H.length-1}})};
+  for(let r=1;r<out.length;r++){ const fm={2:'dd/mm/yyyy',5:'#,##0.0',6:'#,##0',7:'0%',8:'0%',9:'0.00',10:'0.00',11:'0%',12:'0.00',13:'0.00',14:'0%'};
+    for(const [c,f] of Object.entries(fm)){ const ref=X.utils.encode_cell({r,c:+c}); if(ws[ref]&&ws[ref].t==='n') ws[ref].z=f; }
+    { const ref=X.utils.encode_cell({r,c:2}); if(ws[ref]) ws[ref].t='n'; } }
+  if(styled){ const bd={style:'thin',color:{rgb:'B7BEC4'}}, B4={top:bd,bottom:bd,left:bd,right:bd}, mAd=(n0(CFG().meta)||70)/100;
+    for(let r=0;r<out.length;r++) for(let c=0;c<H.length;c++){ const ref=X.utils.encode_cell({r,c}); if(!ws[ref]) ws[ref]={t:'s',v:''};
+      if(r===0){ ws[ref].s={font:{bold:true,sz:10,color:{rgb:c>=15&&c<=19?'000000':'FFFFFF'}},fill:{fgColor:{rgb:c>=15&&c<=19?'FFD966':'1F4E78'}},alignment:{horizontal:'center',vertical:'center',wrapText:true},border:B4}; continue; }
+      const o={font:{sz:10},border:B4,alignment:{vertical:'center',horizontal:c>=15?'left':c>=2?'center':'left',wrapText:c===18||c===19}};
+      if(ws[ref].z) o.numFmt=ws[ref].z; if(c===3) o.font.bold=true;
+      if(c===8&&typeof out[r][8]==='number') o.font={sz:10,bold:true,color:{rgb:out[r][8]>=mAd?'00B050':'FF0000'}};
+      if(c>=15&&c<=19&&out[r][16]) o.fill={fgColor:{rgb:'FFF2CC'}};
+      ws[ref].s=o; }
+    ws['!rows']=[{hpt:30}]; }
+  const wb=X.utils.book_new(); X.utils.book_append_sheet(wb,ws,'Comentarios');
+  X.writeFile(wb,`Comentarios_adherencia_${d}.xlsx`,{compression:true});
 }
 function renderLey(R){
   const row=(n,s,p,a,ni,d)=>`<tr><td>${n}</td><td class="n">${fmt(s,d)}</td><td class="n">${fmt(p,d)}</td><td class="n">${fmt(a,d)}</td><td class="n">${fmt(ni,d)}</td><td class="n ${isFinite(ni)?(ni>=p?'up':'dn'):(a>=p?'up':'dn')}">${sgn((isFinite(ni)?ni:a)-p,d)}</td><td>${stH(p?(isFinite(ni)?ni:a)/p:NaN,0.98,0.92)}</td></tr>`;
