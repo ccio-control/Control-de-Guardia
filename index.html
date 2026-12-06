@@ -1773,6 +1773,31 @@ function trimWeek(P,name,manual){
   return Object.assign({},P,{dias:D.slice(i,i+n),rows});
 }
 const weekLbl=P=>`Plan semana ${dShort(P.dias[0])} – ${dShort(P.dias.slice(-1)[0])}`;
+// Plantilla «Programa Semanal» v12 (Planeamiento, nov-2026): solo tonelaje. Producción = filas con unidad «t» (LIMP, BR-S);
+// desarrollo = filas «Mineral» con cortes × t/corte. Varias filas de una labor se suman; leyes ponderadas por tonelaje.
+function parsePS2(M){
+  if(!M) return null; const yr=new Date().getFullYear(), N=s=>String(s??'').trim().toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+  const acc=new Map(); let dias=null, mode=null, H=null;
+  const hdrAt=(r,up)=>{ const f=re=>up.findIndex(c=>re.test(c)); const dc=[]; for(let c=0;c<r.length;c++){ const v=r[c]; if(!(typeof v==='number'||v instanceof Date)) continue; const ds=parseDateCell(v,yr); if(ds&&!dc.some(z=>z.ds===ds)) dc.push({c,ds}); }
+    return {dc,zon:f(/^ZONA$/),est:f(/^ESTRUCTURA$/),met:f(/^(METODO|FASE)$/),sec:f(/^SECCI/),pb:f(/^PB/),zn:f(/^ZN/),ag:f(/^AG/),un:f(/^UNIDAD$/),act:f(/^ACTIVIDAD$/),cel:f(/^CELULA$/),me:f(/^MINERAL \/ ESTERIL$/),tc:f(/^T \/ CORTE$/)}; };
+  for(let i=0;i<M.length;i++){ const r=M[i], up=r.map(N), a0=up[0]||'';
+    if(/^TOTALES DE (PRODUCCION|DESARROLLO)/.test(a0)){ mode=null; continue; }
+    const li=up.findIndex(c=>c==='TAJO'||c==='LABOR');
+    if(li>=0&&(up.includes('UNIDAD')||up.includes('MINERAL / ESTERIL'))){ H=hdrAt(r,up); H.li=li; mode=up.includes('UNIDAD')?'P':'D'; if(H.dc.length&&(!dias||H.dc.length>dias.length)) dias=H.dc.map(z=>z.ds); continue; }
+    if(!mode||!H) continue; const lab=normLab(r[H.li]); if(!isLab(lab)) continue;
+    let k=1; if(mode==='P'){ if(String(r[H.un]??'').trim().toLowerCase()!=='t') continue; } else { if(N(r[H.me])!=='MINERAL') continue; k=n0(r[H.tc]); if(!(k>0)) continue; }
+    const d=H.dc.map(z=>[n0(r[z.c])*k,n0(r[z.c+1])*k]), T=d.reduce((s,v)=>s+v[0]+v[1],0); if(!(T>0)) continue;
+    const gs=j=>j>=0?String(r[j]??'').trim():'', g=j=>j>=0?n0(r[j]):0;
+    let o=acc.get(lab); if(!o){ o={lab,tipo:mode==='P'?'Explotación':'Avance',met:gs(H.met),est:gs(H.est),min:gs(H.met),cel:gs(H.cel),zon:gs(H.zon),sec:gs(H.sec),_t:0,_pb:0,_zn:0,_ag:0,dm:new Map(),x:[]}; acc.set(lab,o); }
+    H.dc.forEach((z,j)=>{ const v=o.dm.get(z.ds)||[0,0]; v[0]+=d[j][0]; v[1]+=d[j][1]; o.dm.set(z.ds,v); });
+    if(g(H.pb)||g(H.zn)){ o._t+=T; o._pb+=g(H.pb)*T; o._zn+=g(H.zn)*T; o._ag+=g(H.ag)*T; } }
+  if(!dias||!acc.size) return null;
+  const rows=[...acc.values()].map(o=>({lab:o.lab,tipo:o.tipo,met:o.met,est:o.est,min:o.min,cel:o.cel,zon:o.zon,sec:o.sec,pb:o._t?+(o._pb/o._t).toFixed(3):0,zn:o._t?+(o._zn/o._t).toFixed(3):0,ag:o._t?+(o._ag/o._t).toFixed(3):0,cu:0,au:0,
+    d:dias.map(ds=>{ const v=o.dm.get(ds)||[0,0]; return [Math.round(v[0]*10)/10,Math.round(v[1]*10)/10]; }),x:dias.map(()=>['',''])}));
+  // solo semanas con tonelaje
+  const keep=[]; for(let w=0;w<dias.length;w+=7){ const has=rows.some(r=>r.d.slice(w,w+7).some(v=>v[0]+v[1]>0)); if(has) for(let j=w;j<Math.min(w+7,dias.length);j++) keep.push(j); }
+  if(!keep.length) return null;
+  return {fmt:'ps2',dias:keep.map(j=>dias[j]),rows:rows.map(r=>Object.assign(r,{d:keep.map(j=>r.d[j]),x:keep.map(()=>['',''])}))}; }
 function parsePlan(M,start,F){
   const yr=new Date().getFullYear(); let hdr=null, rows=[], dias=null, tipo='';
   for(let i=0;i<M.length;i++){
@@ -2180,7 +2205,8 @@ function bind(){
   $('#psPasteBtn').onclick=()=>dlg('Pega el bloque del plan semanal (incluye la fila de títulos con TAJO / AVANCES, Pb(%), Zn(%) y las fechas):','',txt=>{
     const P=trimWeek(parsePlan(splitPaste(txt),$('#psStart').value||null),txt.slice(0,400),$('#psStart').value||null); if(!P){ msg('#psMsg','No encontré la fila de títulos (TAJO / AVANCES, Pb(%), Zn(%)…) o no pude leer las fechas. Copia desde la fila de títulos; si las fechas no se leen, indica el 1er día del plan y vuelve a pegar.','err'); return; }
     IG.psDraft=P; msg('#psMsg',`Leído: ${P.rows.length} labores, ${P.dias.length} días (${dShort(P.dias[0])} al ${dShort(P.dias.slice(-1)[0])}). Revisa y guarda.`); renderIngreso(); });
-  $('#psFile').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ const wb=await readBook(f); let n=null,P=null; for(const sn of wb.SheetNames){ const q=parsePlan(sheetRows(wb,sn),null,sheetFills(wb,sn)); if(q&&(!P||q.rows.length>P.rows.length)){ P=q; n=sn; } }
+  $('#psFile').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ const wb=await readBook(f); let n=null,P=null; { const s2=wb.SheetNames.find(x=>/programa\s*semanal/i.test(x)); if(s2){ const q=parsePS2(sheetRows(wb,s2)); if(q){ P=q; n=s2; } } }
+      if(!P) for(const sn of wb.SheetNames){ const q=parsePlan(sheetRows(wb,sn),null,sheetFills(wb,sn)); if(q&&(!P||q.rows.length>P.rows.length)){ P=q; n=sn; } }
       if(!P){ msg('#psMsg','No encontré un plan semanal en ninguna hoja del archivo.','err'); return; } P=trimWeek(P,n,$('#psStart').value||null); IG.psDraft=P; msg('#psMsg',`Hoja «${n}» · ${weekLbl(P)}: ${P.rows.length} labores. Revisa y guarda.`); renderIngreso(); }catch(err){ msg('#psMsg',err.message,'err'); } e.target.value=''; };
   $('#psSel').onchange=e=>{ if(e.target.value){ IG.psDraft=null; IG.psSel=e.target.value; renderIngreso(); } };
   $('#psDel').onclick=()=>{ if(!IG.psSel||IG.psDraft) return; dlg('Escribe BORRAR para eliminar el plan del '+dShort(IG.psSel)+':','',async t=>{ if(t.trim().toUpperCase()==='BORRAR'){ await del('plan',IG.psSel); IG.psSel=null; renderIngreso(); } }); };
