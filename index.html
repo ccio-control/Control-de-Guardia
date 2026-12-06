@@ -103,7 +103,7 @@ h3 .step{display:inline-grid;place-items:center;width:22px;height:22px;border-ra
 .meter b{position:absolute;top:-3px;width:3px;margin-left:-1.5px;height:12px;background:var(--tx);border-radius:1px}
 .st{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;white-space:nowrap}
 .st::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
-.st.good{color:var(--good)} .st.warn{color:var(--warn)} .st.serious{color:var(--serious)} .st.crit{color:var(--crit)} .st.na{color:var(--mut)}
+.st.good{color:var(--good)} .st.warn{color:var(--warn)} .st.serious{color:var(--serious)} .st.crit{color:var(--crit)} .st.na{color:var(--mut)} .st.info{color:#2f7fd6}
 .st.good::after{content:"✓";font-size:10px}.st.sp::after{content:"▲";font-size:9px}.st.crit::after{content:"✕";font-size:10px}.st.warn::after,.st.serious::after{content:"!";font-size:10px}
 .up{color:var(--good)} .dn{color:var(--crit)}
 table{width:100%;border-collapse:collapse;font-size:12.5px}
@@ -287,7 +287,7 @@ html:not(.cost-on) .costx{display:none!important}
 #vCum table.psT td,#vCum table.psT th{font-size:12.5px;padding:4px 8px}#vCum table.psT th.psS{font-size:10.5px}
 #vCum input.cum{width:100%;min-width:120px;padding:2px 6px;font:inherit;font-size:12.5px;text-transform:uppercase}
 #vCum td.psC.now{background:color-mix(in srgb,var(--acc) 9%,transparent);font-weight:600}
-#vTruck .sum{margin-bottom:6px}#vTruck .tw{flex:1;min-height:0;max-height:none}#vTruck .warnbox{margin-top:6px!important;padding:4px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vTruck .sum{margin-bottom:6px;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,3.4fr)!important}#vTruck .sum .adv{font:500 11.5px var(--mono);color:var(--tx);white-space:normal;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:1px}#vTruck .sum .adv i{font-style:normal;color:var(--warn)}#vTruck .tw{flex:1;min-height:0;max-height:none}#vTruck .warnbox{margin-top:6px!important;padding:4px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #vTruck td.lb{max-width:220px;overflow:hidden;text-overflow:ellipsis}
 #vSbBtn.on{background:var(--brand,var(--acc));color:#fff;border-color:transparent}
 #vTruck .tAl{flex:none}
@@ -349,10 +349,10 @@ details.card>summary{cursor:pointer;list-style:none;display:flex;align-items:cen
       <div class="card"><h3>Reparto de guardia <span class="help" title="Viajes prog. = Ton prog. ÷ 38 t. Ruta: volquetes cargados que aún no pasan balanza (se digita aquí). Falta = prog − balanza − ruta; editable, bórralo para volver al cálculo. Proyectado = balanza + ruta × t/viaje promedio. Ley actual: N Niton; si no hay, P programa de esta guardia o, si no, el de la otra guardia del mismo día; si no hay ninguno, S plan semanal.">?</span><span id="vPSw" class="help pswarn" style="display:none">!</span></h3>
         <div id="vTab"></div></div>
       <div class="vrow">
-        <div class="card" style="display:flex;flex-direction:column"><h3>Toneladas por <span id="bucketLbl">hora</span> <span style="margin-left:auto" class="seg" id="bucketSeg"><button data-v="60">1 h</button><button data-v="30">30 min</button></span></h3>
+        <div class="card" style="display:flex;flex-direction:column"><h3>Toneladas por <span id="bucketLbl">hora</span> <button id="vSnapXls" title="Excel con las fotos horarias (hh:10) de tonelaje, viajes y adherencia proyectada, y su desviación frente al cierre de la guardia y del día" style="margin-left:auto;text-transform:none;letter-spacing:0;font-size:12px;padding:3px 10px;font-weight:500">Excel horario</button> <span class="seg" id="bucketSeg"><button data-v="60">1 h</button><button data-v="30">30 min</button></span></h3>
           <div class="legend" style="margin:0 0 4px"><span><i class="sq" style="background:var(--c1)"></i>TMS balanza</span><span><i style="background:var(--tx)"></i>Acumulado</span></div>
           <div class="chart" style="flex:1;min-height:170px;height:auto"><canvas id="cHour"></canvas></div></div>
-        <div class="card" style="display:flex;flex-direction:column;min-height:0"><h3>Volquetes <button id="vSbBtn" style="margin-left:auto;order:9;text-transform:none;letter-spacing:0;font-size:12px;padding:3px 10px;font-weight:500"></button><span class="help" title="Flota programada: los códigos de Configuración; si está vacío, los volquetes operativos registrados, tomando los más frecuentes en las últimas guardias de este turno.">?</span></h3><div id="vTruck" style="flex:1;min-height:0;display:flex;flex-direction:column"></div></div>
+        <div class="card" style="display:flex;flex-direction:column;min-height:0"><h3>Volquetes <button id="vFalBtn" title="Sumar los viajes que faltan del programa a lo que queda por pesar (útil a media guardia; quítalo al cerrar la guardia)" style="margin-left:auto;order:8;text-transform:none;letter-spacing:0;font-size:12px;padding:3px 10px;font-weight:500"></button><button id="vSbBtn" style="margin-left:6px;order:9;text-transform:none;letter-spacing:0;font-size:12px;padding:3px 10px;font-weight:500"></button><span class="help" title="Flota programada: los códigos de Configuración; si está vacío, los volquetes operativos registrados, tomando los más frecuentes en las últimas guardias de este turno.">?</span></h3><div id="vTruck" style="flex:1;min-height:0;display:flex;flex-direction:column"></div></div>
 
       </div>
     </div>
@@ -538,8 +538,8 @@ const lget=(k,d)=>{try{const v=LS&&LS.getItem(k);return v?JSON.parse(v):d;}catch
 const lset=(k,v)=>{try{LS&&LS.setItem(k,JSON.stringify(v));}catch(e){}};
 
 // ============================================================ ALMACÉN
-const COLLS=['plan','prog','niton','ruta','bal','cfg','obs','dia','sost','pre','cum'];
-const ST={mode:'local', db:null, d:lget('ccio4-cache',{plan:{},prog:{},niton:{},ruta:{},bal:{},cfg:{},obs:{},dia:{},sost:{},pre:{},cum:{}})};
+const COLLS=['plan','prog','niton','ruta','bal','cfg','obs','dia','sost','pre','cum','snap'];
+const ST={mode:'local', db:null, d:lget('ccio4-cache',{plan:{},prog:{},niton:{},ruta:{},bal:{},cfg:{},obs:{},dia:{},sost:{},pre:{},cum:{},snap:{}})};
 for(const c of COLLS) if(!ST.d[c]) ST.d[c]={};
 const chains={};
 function cacheLocal(){ lset('ccio4-cache',ST.d); }
@@ -936,7 +936,7 @@ function renderRentBase(){ const b=$('#rBaseBox'); if(b.dataset.done) return; b.
     <div class="note">Foto fija de los Excel de materiales y tarifas del 25/11. Los valores de voladura y sostenimiento reales de esta tabla son los que se usan por defecto en «Parámetros de costo».</div>`; }
 
 // ============================================================ ESTADO UI
-const UI={d:null,t:'D',view:'vivo',bucket:60,xProy:lget('ccio5-xProy',false),xAdh:lget('ccio5-xAdh',false),dHid:false,dxP:lget('ccio5-dxP',false),dxL:lget('ccio5-dxL',false),psHide0:lget('ccio5-psHide0',false),rp:lget('ccio5-rp','g'),xMar:lget('ccio5-xMar',false),cost:lget('ccio5-cost',false),dxR:lget('ccio5-dxR',false),alInc:lget('ccio5-alInc',false),pFal:lget('ccio5-pFal',false),showSb:lget('ccio5-showSb',false)};
+const UI={d:null,t:'D',view:'vivo',bucket:60,xProy:lget('ccio5-xProy',false),xAdh:lget('ccio5-xAdh',false),dHid:false,dxP:lget('ccio5-dxP',false),dxL:lget('ccio5-dxL',false),psHide0:lget('ccio5-psHide0',false),rp:lget('ccio5-rp','g'),xMar:lget('ccio5-xMar',false),cost:lget('ccio5-cost',false),dxR:lget('ccio5-dxR',false),alInc:lget('ccio5-alInc',false),pFal:lget('ccio5-pFal',false),showSb:lget('ccio5-showSb',false),vFal:lget('ccio5-vFal',true)};
 (function(){ const c=curShift(); UI.d=c.d; UI.t=c.t; const b=lget('ccio4-bucket',60); UI.bucket=b; })();
 let rq=null, fromSnap=false;
 function scheduleRender(snap){ fromSnap=fromSnap||!!snap; if(rq) return; rq=requestAnimationFrame(()=>{ rq=null; const s=fromSnap; fromSnap=false; render(s); }); }
@@ -1064,7 +1064,8 @@ function renderVivo(){
     plugins:[{id:'vals',afterDatasetsDraw(ch){ const {ctx}=ch, m=ch.getDatasetMeta(0); ctx.save(); ctx.fillStyle=css('--tx2'); ctx.font='10px "IBM Plex Mono",monospace'; ctx.textAlign='center';
       m.data.forEach((b,i)=>ctx.fillText(fmt(vals[i]),b.x,b.y-4)); ctx.restore(); }}]});
   if(!idx.length) chart('cHour',{type:'bar',data:{labels:['Sin pesadas'],datasets:[{data:[0],backgroundColor:s1}]},options:{scales:{x:{grid:false},y:{beginAtZero:true}}}});
-  renderCierre(R); renderTrucks(R); renderCum(); renderDia(R);
+  renderCierre(R); renderTrucks(R); renderCum(); renderDia(R); snapTick(R);
+  { const xb=$('#vSnapXls'); if(xb) xb.onclick=async()=>{ xb.disabled=true; const o=xb.textContent; xb.textContent='Generando…'; try{ await exportSnapXls(UI.d); } finally{ xb.disabled=false; xb.textContent=o; } }; }
   fitVivo(); fitDia();
 }
 function bindRep(R,RK,RD){
@@ -1289,23 +1290,107 @@ function truckRows(R){
     return {v,plan:plan.includes(v),n:a.length,t,avg:a.length?t/a.length:NaN,cyc:cy.length?cy.reduce((s,x)=>s+x,0)/cy.length:NaN,last:a.length?a[a.length-1].m-R.s0:null,labs:[...new Set(a.map(x=>x.lab))],exp,vu}; })
     .sort((a,b)=>(b.plan-a.plan)||(b.n-a.n)||a.v.localeCompare(b.v));
 }
+function fleetPlan(R,T){ // reparte los viajes que faltan pesar (ruta + falta) entre los volquetes según tiempo restante y ciclo
+  const CUT=525, now=R.cut, cm=cycleMed(R), need=Math.max(0,Math.round(UI.vFal?n0(R.faltaT):0)), ruN=Math.max(0,Math.round(n0(R.ruT)));
+  const F=T.filter(x=>x.plan&&!x.sb);
+  for(const x of F){ x.cy=isFinite(x.cyc)&&x.cyc>20?x.cyc:cm; x.puede=0; x.asig=0;
+    if(!R.isCur) continue;
+    let eff=x.last; if(eff==null||now-eff>x.cy) eff=now-x.cy/2; // sin viajes o con viaje vencido: se asume a medio ciclo
+    if(x.last!=null&&x.last>=CUT) eff=1e9;
+    x.puede=eff<=CUT?Math.floor((CUT-eff)/x.cy)+1:0; }
+  let left=need; const pool=F.filter(x=>x.puede>0);
+  while(left>0){ const c=pool.filter(x=>x.asig<x.puede).sort((a,b)=>((b.puede-b.asig)-(a.puede-a.asig))||((a.last??-1)-(b.last??-1)))[0]; if(!c) break; c.asig++; left--; }
+  const cap=F.reduce((s,x)=>s+x.puede,0), libres=F.filter(x=>x.puede>0&&x.asig===0), sobra=Math.max(0,cap-need);
+  // labores sin cubrir: se cubren primero las del plan semanal con más falta
+  let unc=[]; if(left>0){ let c=need-left; const L=R.rows.filter(r=>n0(r.falta)>0).map(r=>({lab:r.lab,v:Math.round(n0(r.falta)),ps:r.pst>0})).sort((a,b)=>(b.ps-a.ps)||(b.v-a.v));
+    for(const l of L){ const k=Math.min(l.v,c); c-=k; if(l.v-k>0) unc.push([l.lab,l.v-k]); } }
+  return {need,ruN,cap,left,libres,sobra,unc,F}; }
 function renderTrucks(R){
-  const T=truckRows(R), vu=n0(R.C.v)||5, vo=volqOp(R.d,R.t), nOp=T.filter(x=>x.n>0).length, sb=nOp>=vo; // sb: ya operan los volquetes de la guardia → los demás de la lista están en stand by
+  const T=truckRows(R), vo=volqOp(R.d,R.t), nOp=T.filter(x=>x.n>0).length, sb=nOp>=vo;
   for(const x of T) x.sb=x.plan&&x.n===0&&sb;
   { const nS=T.filter(x=>x.sb).length, b=$('#vSbBtn'); if(b){ b.style.display=nS?'':'none'; b.textContent=UI.showSb?`Ocultar stand by (${nS})`:`Mostrar stand by (${nS})`; b.classList.toggle('on',!!UI.showSb); b.onclick=()=>{ UI.showSb=!UI.showSb; lset('ccio5-showSb',UI.showSb); renderTrucks(R); }; } }
-  // meta por volquete = viajes programados de la guardia repartidos entre los operativos (los que más llevan reciben el viaje extra)
-  const VP=Math.round(R.vpT||0), useP=VP>0, base=useP?Math.floor(VP/vo):vu, ext=useP?VP-base*vo:0, fr=R.isCur?R.frNow:(R.cut>=720?1:0);
-  T.filter(x=>x.plan&&!x.sb).sort((a,b)=>(b.n-a.n)||((a.last??1e9)-(b.last??1e9))||a.v.localeCompare(b.v)).forEach((x,i)=>{ x.meta=i<vo?base+(i<ext?1:0):base; x.exp=x.meta*fr; });
-  const st=x=>!x.plan?['warn','Fuera de flota']:x.n===0?(x.sb?['na','Stand by']:['crit','Sin viajes']):x.n>=x.meta?['good','Cumplió']:(x.last!=null&&x.last>=525)?['na','Terminó']:(R.isCur&&x.n<x.exp*0.7)?['serious','Atrasado']:['good','En ritmo'];
-  T.sort((a,b)=>(a.sb-b.sb)||(b.n>0)-(a.n>0)||(b.plan-a.plan)||(b.n-a.n)||a.v.localeCompare(b.v));
-  $('#vTruck').innerHTML=`<div class="sum"><div>${useP?'Viajes programados':'Flota programada'}<b>${useP?`${VP} viajes`:`${vo} × ${vu} = ${vo*vu} viajes`}</b></div><div>Operando<b>${nOp} / ${vo}</b></div><div>Vueltas esperadas para esta guardia<b title="Los que llegan últimos a balanza hacen un viaje menos">${(()=>{ const ms=T.filter(x=>x.plan&&!x.sb&&x.meta!=null); if(!ms.length) return `${base} c/u`; const cnt={}; ms.forEach(x=>cnt[x.meta]=(cnt[x.meta]||0)+1); const M=+Object.entries(cnt).sort((a,b)=>b[1]-a[1]||b[0]-a[0])[0][0]; const ex=ms.filter(x=>x.meta!==M); return `${M} c/u`+(ex.length?` · excepto ${ex.map(x=>esc(x.v)).join(', ')} ${ex[0].meta}v`:''); })()}</b></div></div>
-  <div class="tw"><table><thead><tr><th>Volquete</th><th>Estado</th><th class="n">Viajes</th><th class="n">Meta</th><th class="n">TMS</th><th class="n">t/viaje</th><th class="n">Ciclo min</th><th>Último</th><th>Labores</th></tr></thead><tbody>${
-    T.filter(x=>UI.showSb||!x.sb).map(x=>{const s=st(x);return `<tr${x.sb?' class="rest"':''}><td><b>${esc(x.v)}</b></td><td><span class="st ${s[0]}">${s[1]}</span></td><td class="n">${x.n}</td><td class="n">${x.plan&&!x.sb?x.meta:'—'}</td><td class="n">${fmt(x.t)}</td><td class="n">${fmt(x.avg,1)}</td><td class="n">${fmt(x.cyc)}</td><td class="num">${x.last!=null?hhmm(R.s0+x.last):'—'}</td><td class="txtc lb" title="${esc(x.labs.join(', '))}">${esc(x.labs.join(', '))}</td></tr>`;}).join('')}</tbody></table></div>${(()=>{ const now=R.cut, cyc=cycleMed(R), CUT=525; // pesó hasta las 15:30/03:30 → alcanza otro viaje; después de las 15:45/03:45 ya no
-    const it=[]; for(const x of T){ if(!x.plan||x.sb||!R.isCur||x.n>=x.meta) continue; if(x.last!=null&&x.last>=CUT) continue;
-      const ago=x.last!=null?now-x.last:null, dem=ago!=null&&ago>Math.max(60,cyc*1.5);
-      if(x.n===0) it.push(`<b>${esc(x.v)}</b>: 0 viajes`); else if(dem) it.push(`<b>${esc(x.v)}</b> último ${hhmm(R.s0+x.last)} (1 viaje más)`); else if(x.n<x.exp*0.7) it.push(`<b>${esc(x.v)}</b> ${x.n}/${x.meta} v (atrasado)`); }
+  const FP=fleetPlan(R,T), cm=cycleMed(R), CUT=525, now=R.cut;
+  const st=x=>{ if(!x.plan) return ['warn','Fuera de flota']; if(x.sb) return ['na','Stand by'];
+    if(!R.isCur) return x.n?['na','Terminó']:['crit','Sin viajes'];
+    if(x.puede===0) return x.n?['na','Terminó']:['crit','Sin viajes'];
+    if(x.asig===0&&FP.need>0) return ['info','Libre ↷'];
+    if(FP.need===0) return ['info','Libre ↷'];
+    if(x.n===0) return ['crit','Sin viajes'];
+    const ago=x.last!=null?now-x.last:null; if(ago!=null&&ago>Math.max(60,x.cy*1.5)) return ['serious','Atrasado'];
+    return ['good','En ritmo']; };
+  { const fb=$('#vFalBtn'); if(fb){ fb.textContent=UI.vFal?'+ falta ✓':'+ falta'; fb.classList.toggle('on',!!UI.vFal); fb.style.display=R.isCur?'':'none'; fb.onclick=()=>{ UI.vFal=!UI.vFal; lset('ccio5-vFal',UI.vFal); renderTrucks(R); }; } }
+  // qué hacer con cada volquete
+  const grp=(arr,k)=>{ const g={}; arr.forEach(x=>{ (g[x[k]]=g[x[k]]||[]).push(x.v); }); return g; };
+  const adv=(()=>{ const VP=Math.round(R.vpT||0), fl=T.filter(x=>x.plan&&!x.sb);
+    if(!R.isCur){ if(R.cut>=720) return `Guardia cerrada · ${R.vrT} viajes pesados de ${VP} programados`;
+      if(!VP) return 'Sin programa de viajes'; const base=Math.floor(VP/vo), ext=VP-base*vo; return ext?`${base+1} v c/u · excepto ${vo-ext} volquete${vo-ext>1?'s':''} ${base} v`:`${base} v c/u`; }
+    if(!fl.length) return 'Sin volquetes en la flota';
+    const W=fl.filter(x=>x.asig>0), parts=[];
+    if(W.length){ const g=grp(W,'asig'), ks=Object.keys(g).map(Number).sort((a,b)=>g[b].length-g[a].length||b-a), M=ks[0];
+      parts.push(`${M} v${R.vrT?' más':''} c/u`+ks.slice(1).map((k,i)=>`${i?',':' · excepto'} ${g[k].join(', ')} ${k} v`).join('')); }
+    if(FP.ruN) parts.unshift(`${FP.ruN} v en ruta por llegar`);
+    if(FP.libres.length) parts.push(`libre${FP.libres.length>1?'s':''} → desmonte/relave: ${FP.libres.map(x=>x.v).join(', ')}`);
+    if(FP.left>0) parts.push(`<i>no alcanza la flota: ${FP.left} v${FP.unc.length?' ('+FP.unc.map(u=>esc(u[0])+' '+u[1]).join(', ')+')':''}</i>`);
+    if(!parts.length) return FP.need?'Sin capacidad para más viajes':'Nada por pesar · flota libre para desmonte/relave';
+    return parts.join(' · '); })();
+  $('#vTruck').innerHTML=`<div class="sum"><div>Por pesar<b title="${R.isCur?`Ruta ${FP.ruN} v${UI.vFal?` + falta ${FP.need} v`:''}`:''}">${R.isCur?(UI.vFal?`${FP.ruN}+${FP.need} = ${FP.ruN+FP.need} v`:`${FP.ruN} v ruta`):`${R.vrT}/${Math.round(R.vpT||0)} v`}</b></div><div>Flota<b title="${R.isCur?`Capacidad: ${FP.cap} viajes caben antes de las ${hhmm(R.s0+CUT)}`:''}">${nOp} / ${vo}</b></div><div>Qué hacer con cada volquete<div class="adv" title="${esc(String(adv).replace(/<[^>]+>/g,''))}">${adv}</div></div></div>
+  <div class="tw"><table><thead><tr><th>Volquete</th><th>Estado</th><th class="n">Viajes</th><th class="n">Último pesaje</th><th class="n">TMS</th><th class="n">Ciclo min</th><th>Labores</th></tr></thead><tbody>${
+    T.filter(x=>UI.showSb||!x.sb).sort((a,b)=>(a.sb-b.sb)||(b.plan-a.plan)||((b.asig||0)-(a.asig||0))||(b.n-a.n)||a.v.localeCompare(b.v)).map(x=>{const s=st(x);const on=x.plan&&!x.sb&&R.isCur;return `<tr${x.sb?' class="rest"':''}><td><b>${esc(x.v)}</b></td><td><span class="st ${s[0]}">${s[1]}</span></td><td class="n">${x.n}</td><td class="n" title="${on?`Le tocan ${x.asig} v · le caben ${x.puede} v`:''}">${x.last!=null?hhmm(R.s0+x.last):'—'}</td><td class="n">${fmt(x.t)}</td><td class="n">${fmt(x.cyc)}</td><td class="txtc lb" title="${esc(x.labs.join(', '))}">${esc(x.labs.join(', '))}</td></tr>`;}).join('')}</tbody></table></div>${(()=>{ if(!R.isCur) return '';
+    const it=[];
+    for(const x of FP.F){ if(x.puede===0||x.asig===0) continue; const ago=x.last!=null?now-x.last:null;
+      if(x.n===0) it.push(`<b>${esc(x.v)}</b>: 0 viajes`); else if(ago!=null&&ago>Math.max(60,x.cy*1.5)) it.push(`<b>${esc(x.v)}</b> último ${hhmm(R.s0+x.last)} (atrasado)`); }
     return it.length?`<div class="warnbox tAl" title="${esc(it.join(' · ').replace(/<[^>]+>/g,''))}">${it.join(' · ')}</div>`:''; })()}
 `;
+}
+// ------------------------------------------------------------ fotos horarias (hh:10) para medir la proyección
+function snapMarks(R){ const out=[]; for(let off=1;off<=720;off++) if(((R.s0+off)%60+60)%60===10) out.push(off); return out; }
+function snapData(R,m){ const aT=R.avgT||R.tv, r={};
+  for(const x of R.rows) if(x.pt>0||x.pst>0||x.tr>0||x.ru>0) r[x.lab]=[x.vr,+x.tr.toFixed(1),x.ru,+n0(x.falta).toFixed(1),x.pt,x.pst];
+  const psR=R.rows.filter(x=>x.pst>0), proyF=R.tTot+(R.ruT+R.faltaT)*aT;
+  const adhF=R.psT?psR.reduce((s,x)=>s+Math.min(x.tr+(x.ru+n0(x.falta))*aT,x.pst),0)/R.psT:null;
+  return {d:R.d,t:R.t,m,at:R.cut,ts:Date.now(),avg:+aT.toFixed(2),tot:{vr:R.vrT,tr:+R.tTot.toFixed(1),ru:R.ruT,fa:+n0(R.faltaT).toFixed(1),vp:+n0(R.vpT).toFixed(1),tp:R.tp,psT:R.psT,proy:+R.proyT.toFixed(1),proyF:+proyF.toFixed(1),adhPS:isFinite(R.adhPS)?R.adhPS:null,adhPSp:isFinite(R.adhPSproy)?R.adhPSproy:null,adhPSpF:adhF,adhProg:isFinite(R.adhProg)?R.adhProg:null},r}; }
+function snapTick(R){ if(!R||!R.isCur||(AUTH&&!AUTH.edit)) return; const S=ST.d.snap||{};
+  for(const m of snapMarks(R)){ if(m>R.cut||R.cut-m>59) continue; const id=sk(R.d,R.t)+'_'+String(m).padStart(3,'0'); if(S[id]) continue; put('snap',id,snapData(R,m)); } }
+setInterval(()=>{ try{ const A=ST.d.cfg.activa; let R=null; if(A&&A.d&&!A.cerrada) R=compute(A.d,A.t); else { const Q=compute(UI.d,UI.t); if(Q.isCur) R=Q; } snapTick(R); }catch(e){} },60000);
+async function exportSnapXls(d){
+  let X=await loadStyledX(); const styled=!!X; if(!X){ try{ X=await loadSheetJS(); }catch(e){ alert('No se pudo cargar el generador de Excel (revisa la conexión).'); return; } }
+  const S=ST.d.snap||{}, wb=X.utils.book_new(), dmy=ds=>{const[y,m,dd]=ds.split('-');return `${dd}/${m}/${y}`;}, pc=v=>v==null||!isFinite(v)?'':v;
+  const adhAt=(R,m)=>{ if(!R.psT) return null; const by={}; for(const x of R.ts) if(x.m-R.s0<=m) by[x.lab]=(by[x.lab]||0)+x.tms; return R.rows.filter(x=>x.pst>0).reduce((s,x)=>s+Math.min(by[x.lab]||0,x.pst),0)/R.psT; };
+  const A=[['Guardia','Hora','Viajes real','Ton real','Adh. PS real','Ton proy. (real+ruta)','Ton proy. (+falta)','Adh. PS proy.','Adh. PS proy. (+falta)','Ton cierre','Adh. PS cierre','Desv. ton (proy.+falta − cierre)','Error %','Foto']];
+  const L=[], Rs={}, kinds=[];
+  for(const t of ['D','N']){ const R=compute(d,t); Rs[t]=R; if(!R.ts.length&&!R.tp&&!R.psT) continue; const close=R.cut>=720&&!R.isCur;
+    const tC=R.tTot, aC=isFinite(R.adhPS)?R.adhPS:null;
+    for(const m of snapMarks(R)){ if(R.isCur&&m>R.cut) break; const id=sk(d,t)+'_'+String(m).padStart(3,'0'), f=S[id];
+      const tsm=R.ts.filter(x=>x.m-R.s0<=m), tr=tsm.reduce((s,x)=>s+x.tms,0);
+      const pF=f?f.tot.proyF:null;
+      A.push([t==='D'?'Día':'Noche',hhmm(R.s0+m),tsm.length,+tr.toFixed(1),pc(adhAt(R,m)),f?f.tot.proy:'',pF??'',f?pc(f.tot.adhPSp):'',f?pc(f.tot.adhPSpF):'',close?+tC.toFixed(1):'',close?pc(aC):'',close&&pF!=null?+(pF-tC).toFixed(1):'',close&&pF!=null&&tC?(pF-tC)/tC:'',f?(f.at-m>5?`tarde (${hhmm(R.s0+f.at)})`:'a tiempo'):'sin foto']); kinds.push('h'); }
+    A.push([t==='D'?'Día':'Noche','Cierre',R.vrT,+tC.toFixed(1),pc(aC),'','','','',close?+tC.toFixed(1):'',close?pc(aC):'','','',close?'guardia cerrada':'en curso']); kinds.push('c'); A.push([]); kinds.push('b');
+    // labores
+    const marks=snapMarks(R).filter(m=>!R.isCur||m<=R.cut);
+    L.push([`Guardia ${t==='D'?'día':'noche'} · ${dmy(d)}`]); L.push(['Labor','Ton PS','Ton prog',...marks.map(m=>hhmm(R.s0+m)),'Cierre','Adh. PS cierre']);
+    for(const x of R.rows.filter(x=>x.pst>0||x.pt>0||x.tr>0)){ const row=[x.lab,x.pst||'',x.pt||''];
+      for(const m of marks){ const v=R.ts.filter(z=>z.lab===x.lab&&z.m-R.s0<=m).reduce((s,z)=>s+z.tms,0); row.push(+v.toFixed(1)); }
+      row.push(+x.tr.toFixed(1), x.pst?Math.min(x.tr,x.pst)/x.pst:''); L.push(row); }
+    L.push([]); }
+  // día
+  const Dd=[['Día',dmy(d)],[],['','Ton real','Ton PS','Adh. PS','Viajes']]; let sm=0,sp=0,trT=0,vT=0; const P=psShift(d,'D')||{};
+  for(const t of ['D','N']){ const R=Rs[t]; Dd.push([t==='D'?'Guardia día':'Guardia noche',+R.tTot.toFixed(1),R.psT,pc(R.adhPS),R.vrT]); trT+=R.tTot; vT+=R.vrT; }
+  for(const [l,p] of Object.entries(P)){ const ps=n0(p.tD)+n0(p.tN); if(!(ps>0)) continue; const tr=['D','N'].reduce((s,t)=>s+n0((Rs[t].rows.find(x=>x.lab===l)||{}).tr),0); sm+=Math.min(tr,ps); sp+=ps; }
+  Dd.push(['Día completo',+trT.toFixed(1),sp,sp?sm/sp:'',vT]);
+  Dd.push([]); Dd.push(['Adh. PS del día = Σ MIN(real día+noche; PS día+noche) / Σ PS, por labor (misma fórmula del Control de Adherencia).']);
+  const w1=X.utils.aoa_to_sheet(A), w2=X.utils.aoa_to_sheet(L), w3=X.utils.aoa_to_sheet(Dd);
+  w1['!cols']=[{wch:8},{wch:7},{wch:8},{wch:9},{wch:9},{wch:11},{wch:11},{wch:10},{wch:11},{wch:9},{wch:10},{wch:13},{wch:8},{wch:16}];
+  w2['!cols']=[{wch:14},{wch:8},{wch:8},...Array(14).fill({wch:8})]; w3['!cols']=[{wch:16},{wch:10},{wch:10},{wch:10},{wch:8}];
+  const fmtC=(ws,r,c,z)=>{ const ref=X.utils.encode_cell({r,c}); if(ws[ref]&&ws[ref].t==='n') ws[ref].z=z; return ref; };
+  for(let r=1;r<A.length;r++){ [4,7,8,10,12].forEach(c=>fmtC(w1,r,c,'0.0%')); [3,5,6,9,11].forEach(c=>fmtC(w1,r,c,'#,##0.0')); }
+  for(let r=0;r<L.length;r++){ const n=(L[r]||[]).length; for(let c=1;c<n;c++) fmtC(w2,r,c,c===n-1&&L[r][0]!=='Labor'&&typeof L[r][c]==='number'&&L[r][c]<=1.0001&&c>3?'0%':'#,##0.0'); }
+  for(let r=3;r<Dd.length;r++){ fmtC(w3,r,3,'0.0%'); fmtC(w3,r,1,'#,##0.0'); }
+  if(styled){ const bd={style:'thin',color:{rgb:'BFBFBF'}}, B4={top:bd,bottom:bd,left:bd,right:bd}, H={font:{bold:true,color:{rgb:'FFFFFF'},sz:10},fill:{fgColor:{rgb:'00A651'}},alignment:{horizontal:'center',vertical:'center',wrapText:true},border:B4};
+    const sty=(ws,rows,isH,isT)=>{ rows.forEach((row,r)=>{ (row||[]).forEach((_,c)=>{ const ref=X.utils.encode_cell({r,c}); if(!ws[ref]) return; const z=ws[ref].z; ws[ref].s=isH(r,row)?H:Object.assign({font:{sz:10,bold:isT(r,row)},border:B4,alignment:{horizontal:c?'center':'left'}},isT(r,row)?{fill:{fgColor:{rgb:'FFFF99'}}}:{},z?{numFmt:z}:{}); }); }); };
+    sty(w1,A,r=>r===0,(r)=>kinds[r-1]==='c'); sty(w2,L,(r,row)=>row&&row[0]==='Labor',(r,row)=>row&&row.length===1); sty(w3,Dd,(r)=>r===2,(r,row)=>row&&row[0]==='Día completo');
+    w1['!rows']=[{hpt:32}]; }
+  X.utils.book_append_sheet(wb,w1,'Fotos horarias'); X.utils.book_append_sheet(wb,w2,'Labores por hora'); X.utils.book_append_sheet(wb,w3,'Día');
+  X.writeFile(wb,`Control_horario_${d}.xlsx`,{compression:true});
 }
 function renderCum(){ const box=$('#vCum'); if(!box) return; if(box.contains(document.activeElement)&&document.activeElement.tagName==='INPUT') return;
   const d=UI.d, t=UI.t, f=planFor(d), k=sk(d,t), cur=((ST.d.cum||{})[k]||{}).r||{};
