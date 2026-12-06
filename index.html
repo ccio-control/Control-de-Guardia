@@ -1291,7 +1291,10 @@ function truckRows(R){
     .sort((a,b)=>(b.plan-a.plan)||(b.n-a.n)||a.v.localeCompare(b.v));
 }
 function fleetPlan(R,T){ // reparte los viajes que faltan pesar (ruta + falta) entre los volquetes según tiempo restante y ciclo
-  const CUT=525, now=R.cut, cm=cycleMed(R), need=Math.max(0,Math.round(UI.vFal?n0(R.faltaT):0)), ruN=Math.max(0,Math.round(n0(R.ruT)));
+  const CUT=525, now=R.cut, cm=cycleMed(R), ruN=Math.max(0,Math.round(n0(R.ruT))), needP=Math.max(0,Math.round(UI.vFal?n0(R.faltaT):0));
+  // noche: cierra el día → viajes para llegar al tonelaje del plan semanal del día
+  let psX=null, psRem=null, psT=0; if(R.t==='N'&&R.isCur){ const P=planDayTotals(R.d); if(P&&P.T>0){ const aT=R.avgT||R.tv; psT=P.T; psRem=P.T-(compute(R.d,'D').tTot+R.tTot+ruN*aT); psX=psRem>0?Math.ceil(psRem/aT):0; } }
+  const need=Math.max(needP, psX||0);
   const F=T.filter(x=>x.plan&&!x.sb);
   for(const x of F){ x.cy=isFinite(x.cyc)&&x.cyc>20?x.cyc:cm; x.puede=0; x.asig=0;
     if(!R.isCur) continue;
@@ -1304,7 +1307,7 @@ function fleetPlan(R,T){ // reparte los viajes que faltan pesar (ruta + falta) e
   // labores sin cubrir: se cubren primero las del plan semanal con más falta
   let unc=[]; if(left>0){ let c=need-left; const L=R.rows.filter(r=>n0(r.falta)>0).map(r=>({lab:r.lab,v:Math.round(n0(r.falta)),ps:r.pst>0})).sort((a,b)=>(b.ps-a.ps)||(b.v-a.v));
     for(const l of L){ const k=Math.min(l.v,c); c-=k; if(l.v-k>0) unc.push([l.lab,l.v-k]); } }
-  return {need,ruN,cap,left,libres,sobra,unc,F}; }
+  return {need,needP,psX,psRem,psT,ruN,cap,left,libres,sobra,unc,F}; }
 function renderTrucks(R){
   const T=truckRows(R), vo=volqOp(R.d,R.t), nOp=T.filter(x=>x.n>0).length, sb=nOp>=vo;
   for(const x of T) x.sb=x.plan&&x.n===0&&sb;
@@ -1325,15 +1328,19 @@ function renderTrucks(R){
     if(!R.isCur){ if(R.cut>=720) return `Guardia cerrada · ${R.vrT} viajes pesados de ${VP} programados`;
       if(!VP) return 'Sin programa de viajes'; const base=Math.floor(VP/vo), ext=VP-base*vo; return ext?`${base+1} v c/u · excepto ${vo-ext} volquete${vo-ext>1?'s':''} ${base} v`:`${base} v c/u`; }
     if(!fl.length) return 'Sin volquetes en la flota';
-    const W=fl.filter(x=>x.asig>0), parts=[];
+    const parts=[], aT=R.avgT||R.tv, ok=n=>FP.cap>=n, cap=n=>ok(n)?`alcanza la flota (caben ${FP.cap} v)`:`<i>no alcanza la flota: caben ${FP.cap} v de ${n}</i>`;
+    if(FP.ruN) parts.push(`${FP.ruN} v en ruta por llegar`);
+    if(UI.vFal&&FP.needP) parts.push(`faltan ${FP.needP} v del programa · ${cap(FP.needP)}`);
+    // turno noche: cierra el día → viajes que faltan para el tonelaje del plan semanal del día
+    if(FP.psX!=null){ if(FP.psRem>0) parts.push(`PS del día ${fmt(FP.psT)} t: faltan ${fmt(FP.psRem)} t = ${FP.psX} v × ${fmt(aT,1)} t/v · ${cap(FP.psX)}`);
+      else parts.push(`PS del día ${fmt(FP.psT)} t cubierto (+${fmt(-FP.psRem)} t)`); }
+    const W=fl.filter(x=>x.asig>0);
     if(W.length){ const g=grp(W,'asig'), ks=Object.keys(g).map(Number).sort((a,b)=>g[b].length-g[a].length||b-a), M=ks[0];
       parts.push(`${M} v${R.vrT?' más':''} c/u`+ks.slice(1).map((k,i)=>`${i?',':' · excepto'} ${g[k].join(', ')} ${k} v`).join('')); }
-    if(FP.ruN) parts.unshift(`${FP.ruN} v en ruta por llegar`);
     if(FP.libres.length) parts.push(`libre${FP.libres.length>1?'s':''} → desmonte/relave: ${FP.libres.map(x=>x.v).join(', ')}`);
-    if(FP.left>0) parts.push(`<i>no alcanza la flota: ${FP.left} v${FP.unc.length?' ('+FP.unc.map(u=>esc(u[0])+' '+u[1]).join(', ')+')':''}</i>`);
-    if(!parts.length) return FP.need?'Sin capacidad para más viajes':'Nada por pesar · flota libre para desmonte/relave';
+    if(!parts.length) return 'Nada por pesar · flota libre para desmonte/relave';
     return parts.join(' · '); })();
-  $('#vTruck').innerHTML=`<div class="sum"><div>Por pesar<b title="${R.isCur?`Ruta ${FP.ruN} v${UI.vFal?` + falta ${FP.need} v`:''}`:''}">${R.isCur?(UI.vFal?`${FP.ruN}+${FP.need} = ${FP.ruN+FP.need} v`:`${FP.ruN} v ruta`):`${R.vrT}/${Math.round(R.vpT||0)} v`}</b></div><div>Flota<b title="${R.isCur?`Capacidad: ${FP.cap} viajes caben antes de las ${hhmm(R.s0+CUT)}`:''}">${nOp} / ${vo}</b></div><div>Qué hacer con cada volquete<div class="adv" title="${esc(String(adv).replace(/<[^>]+>/g,''))}">${adv}</div></div></div>
+  $('#vTruck').innerHTML=`<div class="sum"><div>Por pesar<b title="${R.isCur?`Ruta ${FP.ruN} v${UI.vFal?` + falta ${FP.needP} v`:''}`:''}">${R.isCur?(UI.vFal?`${FP.ruN}+${FP.needP} = ${FP.ruN+FP.needP} v`:`${FP.ruN} v ruta`):`${R.vrT}/${Math.round(R.vpT||0)} v`}</b></div><div>Flota<b title="${R.isCur?`Capacidad: ${FP.cap} viajes caben antes de las ${hhmm(R.s0+CUT)}`:''}">${nOp} / ${vo}</b></div><div>Qué hacer con cada volquete<div class="adv" title="${esc(String(adv).replace(/<[^>]+>/g,''))}">${adv}</div></div></div>
   <div class="tw"><table><thead><tr><th>Volquete</th><th>Estado</th><th class="n">Viajes</th><th class="n">Último pesaje</th><th class="n">TMS</th><th class="n">Ciclo min</th><th>Labores</th></tr></thead><tbody>${
     T.filter(x=>UI.showSb||!x.sb).sort((a,b)=>(a.sb-b.sb)||(b.plan-a.plan)||((b.asig||0)-(a.asig||0))||(b.n-a.n)||a.v.localeCompare(b.v)).map(x=>{const s=st(x);const on=x.plan&&!x.sb&&R.isCur;return `<tr${x.sb?' class="rest"':''}><td><b>${esc(x.v)}</b></td><td><span class="st ${s[0]}">${s[1]}</span></td><td class="n">${x.n}</td><td class="n" title="${on?`Le tocan ${x.asig} v · le caben ${x.puede} v`:''}">${x.last!=null?hhmm(R.s0+x.last):'—'}</td><td class="n">${fmt(x.t)}</td><td class="n">${fmt(x.cyc)}</td><td class="txtc lb" title="${esc(x.labs.join(', '))}">${esc(x.labs.join(', '))}</td></tr>`;}).join('')}</tbody></table></div>${(()=>{ if(!R.isCur) return '';
     const it=[];
