@@ -1310,7 +1310,7 @@ function fleetPlan(R,T){ // reparte los viajes que faltan pesar (ruta + falta) e
   return {need,needP,psX,psRem,psT,ruN,cap,left,libres,sobra,unc,F}; }
 function renderTrucks(R){
   const T=truckRows(R), vo=volqOp(R.d,R.t), nOp=T.filter(x=>x.n>0).length, sb=nOp>=vo;
-  for(const x of T) x.sb=x.plan&&x.n===0&&sb;
+  { let lib=Math.max(0,vo-nOp); for(const x of T){ x.sb=false; if(x.plan&&x.n===0){ if(lib>0) lib--; else x.sb=true; } } }
   { const nS=T.filter(x=>x.sb).length, b=$('#vSbBtn'); if(b){ b.style.display=nS?'':'none'; b.textContent=UI.showSb?`Ocultar stand by (${nS})`:`Mostrar stand by (${nS})`; b.classList.toggle('on',!!UI.showSb); b.onclick=()=>{ UI.showSb=!UI.showSb; lset('ccio5-showSb',UI.showSb); renderTrucks(R); }; } }
   const FP=fleetPlan(R,T), cm=cycleMed(R), CUT=525, now=R.cut;
   const st=x=>{ if(!x.plan) return ['warn','Fuera de flota']; if(x.sb) return ['na','Stand by'];
@@ -1321,6 +1321,7 @@ function renderTrucks(R){
     if(x.n===0) return ['crit','Sin viajes'];
     const ago=x.last!=null?now-x.last:null; if(ago!=null&&ago>Math.max(60,x.cy*1.5)) return ['serious','Atrasado'];
     return ['good','En ritmo']; };
+  const RK={'En ritmo':0,'Atrasado':1,'Libre ↷':2,'Terminó':3,'Fuera de flota':4,'Sin viajes':5,'Stand by':6}, rk=x=>RK[st(x)[1]]??4;
   { const fb=$('#vFalBtn'); if(fb){ fb.textContent=UI.vFal?'+ falta ✓':'+ falta'; fb.classList.toggle('on',!!UI.vFal); fb.style.display=R.isCur?'':'none'; fb.onclick=()=>{ UI.vFal=!UI.vFal; lset('ccio5-vFal',UI.vFal); renderTrucks(R); }; } }
   // qué hacer con cada volquete
   const grp=(arr,k)=>{ const g={}; arr.forEach(x=>{ (g[x[k]]=g[x[k]]||[]).push(x.v); }); return g; };
@@ -1339,7 +1340,7 @@ function renderTrucks(R){
     return parts.join(' · '); })();
   $('#vTruck').innerHTML=`<div class="sum"><div>Por pesar<b title="${R.isCur?`Ruta ${FP.ruN} v${UI.vFal?` + falta ${FP.needP} v`:''}`:''}">${R.isCur?(UI.vFal?`${FP.ruN}+${FP.needP} = ${FP.ruN+FP.needP} v`:`${FP.ruN} v ruta`):`${R.vrT}/${Math.round(R.vpT||0)} v`}</b></div><div>Flota<b title="${R.isCur?`Capacidad: ${FP.cap} viajes caben antes de las ${hhmm(R.s0+CUT)}`:''}">${nOp} / ${vo}</b></div><div>Qué hacer con cada volquete<div class="adv" title="${esc(String(adv).replace(/<[^>]+>/g,''))}">${adv}</div></div></div>
   <div class="tw"><table><thead><tr><th>Volquete</th><th>Estado</th><th class="n">Viajes</th><th class="n">Último pesaje</th><th class="n">TMS</th><th class="n">Ciclo min</th><th>Labores</th></tr></thead><tbody>${
-    T.filter(x=>UI.showSb||!x.sb).sort((a,b)=>(a.sb-b.sb)||(b.plan-a.plan)||((b.asig||0)-(a.asig||0))||(b.n-a.n)||a.v.localeCompare(b.v)).map(x=>{const s=st(x);const on=x.plan&&!x.sb&&R.isCur;return `<tr${x.sb?' class="rest"':''}><td><b>${esc(x.v)}</b></td><td><span class="st ${s[0]}">${s[1]}</span></td><td class="n">${x.n}</td><td class="n" title="${on?`Le tocan ${x.asig} v · le caben ${x.puede} v`:''}">${x.last!=null?hhmm(R.s0+x.last):'—'}</td><td class="n">${fmt(x.t)}</td><td class="n">${fmt(x.cyc)}</td><td class="txtc lb" title="${esc(x.labs.join(', '))}">${esc(x.labs.join(', '))}</td></tr>`;}).join('')}</tbody></table></div>${(()=>{ if(!R.isCur) return '';
+    T.filter(x=>UI.showSb||!x.sb).sort((a,b)=>(rk(a)-rk(b))||(b.n-a.n)||a.v.localeCompare(b.v)).map(x=>{const s=st(x);const on=x.plan&&!x.sb&&R.isCur;return `<tr${x.sb?' class="rest"':''}><td><b>${esc(x.v)}</b></td><td><span class="st ${s[0]}">${s[1]}</span></td><td class="n">${x.n}</td><td class="n" title="${on?`Le tocan ${x.asig} v · le caben ${x.puede} v`:''}">${x.last!=null?hhmm(R.s0+x.last):'—'}</td><td class="n">${fmt(x.t)}</td><td class="n">${fmt(x.cyc)}</td><td class="txtc lb" title="${esc(x.labs.join(', '))}">${esc(x.labs.join(', '))}</td></tr>`;}).join('')}</tbody></table></div>${(()=>{ if(!R.isCur) return '';
     const it=[];
     for(const x of FP.F){ if(x.puede===0||x.asig===0) continue; const ago=x.last!=null?now-x.last:null;
       if(x.n===0) it.push(`<b>${esc(x.v)}</b>: 0 viajes`); else if(ago!=null&&ago>Math.max(60,x.cy*1.5)) it.push(`<b>${esc(x.v)}</b> último ${hhmm(R.s0+x.last)} (atrasado)`); }
