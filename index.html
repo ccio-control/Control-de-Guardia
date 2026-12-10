@@ -349,7 +349,7 @@ details.card>summary{cursor:pointer;list-style:none;display:flex;align-items:cen
       <div class="card"><h3>Reparto de guardia <span class="help" title="Viajes prog. = Ton prog. ÷ 38 t. Ruta: volquetes cargados que aún no pasan balanza (se digita aquí). Falta = prog − balanza − ruta; editable, bórralo para volver al cálculo. Proyectado = balanza + ruta × t/viaje promedio. Ley actual: N Niton; si no hay, P programa de esta guardia o, si no, el de la otra guardia del mismo día; si no hay ninguno, S plan semanal.">?</span><span id="vPSw" class="help pswarn" style="display:none">!</span></h3>
         <div id="vTab"></div></div>
       <div class="vrow">
-        <div class="card" style="display:flex;flex-direction:column"><h3>Toneladas por <span id="bucketLbl">hora</span> <button id="vSnapXls" title="Excel con las fotos horarias (hh:10) de tonelaje, viajes y adherencia proyectada, y su desviación frente al cierre de la guardia y del día" style="margin-left:auto;text-transform:none;letter-spacing:0;font-size:12px;padding:3px 10px;font-weight:500">Excel horario</button> <span class="seg" id="bucketSeg"><button data-v="60">1 h</button><button data-v="30">30 min</button></span></h3>
+        <div class="card" style="display:flex;flex-direction:column"><h3>Toneladas por <span id="bucketLbl">hora</span> <button id="vSnapXls" title="Excel por rango de fechas: foto a cada hora en punto (viajes pesados antes de esa hora), tonelaje, adherencia proyectada y desviación frente al cierre" style="margin-left:auto;text-transform:none;letter-spacing:0;font-size:12px;padding:3px 10px;font-weight:500">Excel horario</button> <span class="seg" id="bucketSeg"><button data-v="60">1 h</button><button data-v="30">30 min</button></span></h3>
           <div class="legend" style="margin:0 0 4px"><span><i class="sq" style="background:var(--c1)"></i>TMS balanza</span><span><i style="background:var(--tx)"></i>Acumulado</span></div>
           <div class="chart" style="flex:1;min-height:170px;height:auto"><canvas id="cHour"></canvas></div></div>
         <div class="card" style="display:flex;flex-direction:column;min-height:0"><h3>Volquetes <button id="vFalBtn" title="Sumar los viajes que faltan del programa a lo que queda por pesar (útil a media guardia; quítalo al cerrar la guardia)" style="margin-left:auto;order:8;text-transform:none;letter-spacing:0;font-size:12px;padding:3px 10px;font-weight:500"></button><button id="vSbBtn" style="margin-left:6px;order:9;text-transform:none;letter-spacing:0;font-size:12px;padding:3px 10px;font-weight:500"></button><span class="help" title="Flota programada: los códigos de Configuración; si está vacío, los volquetes operativos registrados, tomando los más frecuentes en las últimas guardias de este turno.">?</span></h3><div id="vTruck" style="flex:1;min-height:0;display:flex;flex-direction:column"></div></div>
@@ -1065,7 +1065,11 @@ function renderVivo(){
       m.data.forEach((b,i)=>ctx.fillText(fmt(vals[i]),b.x,b.y-4)); ctx.restore(); }}]});
   if(!idx.length) chart('cHour',{type:'bar',data:{labels:['Sin pesadas'],datasets:[{data:[0],backgroundColor:s1}]},options:{scales:{x:{grid:false},y:{beginAtZero:true}}}});
   renderCierre(R); renderTrucks(R); renderCum(); renderDia(R); snapTick(R);
-  { const xb=$('#vSnapXls'); if(xb) xb.onclick=async()=>{ xb.disabled=true; const o=xb.textContent; xb.textContent='Generando…'; try{ await exportSnapXls(UI.d); } finally{ xb.disabled=false; xb.textContent=o; } }; }
+  { const xb=$('#vSnapXls'); if(xb) xb.onclick=()=>{ const f=x=>x.split('-').reverse().join('/'), d0=UI.d.slice(0,8)+'01';
+    dlg('Excel horario · rango de fechas (dd/mm/aaaa - dd/mm/aaaa). Las fotos que falten se completan con los viajes pesados antes de cada hora.',`${f(d0)} - ${f(UI.d)}`,async txt=>{
+      const q=[...String(txt).matchAll(/(\d{1,2})\/(\d{1,2})\/(\d{4})/g)].map(m=>`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`); if(!q.length) return;
+      let a=q[0], b=q[1]||q[0]; if(a>b) [a,b]=[b,a]; if((dayMin(b)-dayMin(a))/1440>62){ alert('Máximo 2 meses por archivo.'); return; }
+      const o=xb.textContent; xb.disabled=true; try{ xb.textContent='Completando fotos…'; await fillSnaps(a,b,n=>{ xb.textContent=`Fotos ${n}…`; }); xb.textContent='Generando…'; await exportSnapXls(a,b); } catch(e){ alert('No se pudo generar: '+(e&&e.message||e)); } finally{ xb.disabled=false; xb.textContent=o; } }); }; }
   fitVivo(); fitDia();
 }
 function bindRep(R,RK,RD){
@@ -1348,54 +1352,67 @@ function renderTrucks(R){
 `;
 }
 // ------------------------------------------------------------ fotos horarias (hh:10) para medir la proyección
-function snapMarks(R){ const out=[]; for(let off=1;off<=720;off++) if(((R.s0+off)%60+60)%60===10) out.push(off); return out; }
-function snapData(R,m){ const aT=R.avgT||R.tv, r={};
-  for(const x of R.rows) if(x.pt>0||x.pst>0||x.tr>0||x.ru>0) r[x.lab]=[x.vr,+x.tr.toFixed(1),x.ru,+n0(x.falta).toFixed(1),x.pt,x.pst];
-  const psR=R.rows.filter(x=>x.pst>0), proyF=R.tTot+(R.ruT+R.faltaT)*aT;
-  const adhF=R.psT?psR.reduce((s,x)=>s+Math.min(x.tr+(x.ru+n0(x.falta))*aT,x.pst),0)/R.psT:null;
-  return {d:R.d,t:R.t,m,at:R.cut,ts:Date.now(),avg:+aT.toFixed(2),tot:{vr:R.vrT,tr:+R.tTot.toFixed(1),ru:R.ruT,fa:+n0(R.faltaT).toFixed(1),vp:+n0(R.vpT).toFixed(1),tp:R.tp,psT:R.psT,proy:+R.proyT.toFixed(1),proyF:+proyF.toFixed(1),adhPS:isFinite(R.adhPS)?R.adhPS:null,adhPSp:isFinite(R.adhPSproy)?R.adhPSproy:null,adhPSpF:adhF,adhProg:isFinite(R.adhProg)?R.adhProg:null},r}; }
+function snapMarks(R){ const out=[]; for(let off=1;off<720;off++) if(((R.s0+off)%60+60)%60===0) out.push(off); return out; } // horas en punto
+// foto al corte: viajes pesados ANTES de la hora (s0+m); en vivo suma la ruta del momento (más lo pesado entre la hora y la toma)
+function snapAt(R,m,live){ const cutM=R.s0+m, ts=R.ts.filter(x=>x.m<cutM), tr0=ts.reduce((s,x)=>s+x.tms,0), aT=ts.length?tr0/ts.length:(R.avgT||R.tv);
+  const by={}, aft={}; for(const x of ts){ const o=by[x.lab]=by[x.lab]||{v:0,t:0}; o.v++; o.t+=x.tms; }
+  if(live) for(const x of R.ts) if(x.m>=cutM) aft[x.lab]=(aft[x.lab]||0)+1;
+  const r={}; let ruT=0,faT=0,sm=0,smP=0,smF=0,smG=0;
+  for(const x of R.rows){ const b=by[x.lab]||{v:0,t:0}, ru=live?n0(x.ru)+(aft[x.lab]||0):0, fa=Math.max(0,x.vp-b.v-ru); ruT+=ru; faT+=fa;
+    if(x.pt>0||x.pst>0||b.v>0||ru>0) r[x.lab]=[b.v,+b.t.toFixed(1),ru,+fa.toFixed(1),x.pt,x.pst];
+    if(x.pst>0){ sm+=Math.min(b.t,x.pst); smP+=Math.min(b.t+ru*aT,x.pst); smF+=Math.min(b.t+(ru+fa)*aT,x.pst); }
+    if(x.pt>0) smG+=Math.min(b.t,x.pt); }
+  const ps=R.psT;
+  return {d:R.d,t:R.t,m,at:live?R.cut:m,ts:Date.now(),rec:!live,avg:+aT.toFixed(2),tot:{vr:ts.length,tr:+tr0.toFixed(1),ru:ruT,fa:+faT.toFixed(1),vp:+n0(R.vpT).toFixed(1),tp:R.tp,psT:ps,proy:+(tr0+ruT*aT).toFixed(1),proyF:+(tr0+(ruT+faT)*aT).toFixed(1),adhPS:ps?sm/ps:null,adhPSp:ps?smP/ps:null,adhPSpF:ps?smF/ps:null,adhProg:R.tp?smG/R.tp:null},r}; }
+const snapId=(d,t,m)=>sk(d,t)+'_'+String(m).padStart(3,'0');
 function snapTick(R){ if(!R||!R.isCur||(AUTH&&!AUTH.edit)) return; const S=ST.d.snap||{};
-  for(const m of snapMarks(R)){ if(m>R.cut||R.cut-m>59) continue; const id=sk(R.d,R.t)+'_'+String(m).padStart(3,'0'); if(S[id]) continue; put('snap',id,snapData(R,m)); } }
+  for(const m of snapMarks(R)){ if(m>R.cut) break; const id=snapId(R.d,R.t,m); if(S[id]) continue; put('snap',id,snapAt(R,m,R.cut-m<=15)); } }
 setInterval(()=>{ try{ const A=ST.d.cfg.activa; let R=null; if(A&&A.d&&!A.cerrada) R=compute(A.d,A.t); else { const Q=compute(UI.d,UI.t); if(Q.isCur) R=Q; } snapTick(R); }catch(e){} },60000);
-async function exportSnapXls(d){
+// completa en la base las fotos que faltan (reconstruidas desde la hora de pesaje de cada ticket)
+async function fillSnaps(a,b,onP){ if(AUTH&&!AUTH.edit) return 0; const S=ST.d.snap||{}; let n=0;
+  for(let d=a; d<=b; d=addD(d,1)) for(const t of ['D','N']){ const R=compute(d,t); if(!R.ts.length) continue; const lim=R.isCur?R.cut:(R.cut>=720?720:-1);
+    for(const m of snapMarks(R)){ if(m>lim) break; const id=snapId(d,t,m), o=S[id]; if(o&&!o.rec) continue; const f=snapAt(R,m,false);
+      if(o&&o.tot&&o.tot.tr===f.tot.tr&&o.tot.proyF===f.tot.proyF&&o.tot.vr===f.tot.vr) continue; await put('snap',id,f); n++; if(onP) onP(n); } }
+  return n; }
+async function exportSnapXls(a,b){
   let X=await loadStyledX(); const styled=!!X; if(!X){ try{ X=await loadSheetJS(); }catch(e){ alert('No se pudo cargar el generador de Excel (revisa la conexión).'); return; } }
   const S=ST.d.snap||{}, wb=X.utils.book_new(), dmy=ds=>{const[y,m,dd]=ds.split('-');return `${dd}/${m}/${y}`;}, pc=v=>v==null||!isFinite(v)?'':v;
-  const adhAt=(R,m)=>{ if(!R.psT) return null; const by={}; for(const x of R.ts) if(x.m-R.s0<=m) by[x.lab]=(by[x.lab]||0)+x.tms; return R.rows.filter(x=>x.pst>0).reduce((s,x)=>s+Math.min(by[x.lab]||0,x.pst),0)/R.psT; };
-  const A=[['Guardia','Hora','Viajes real','Ton real','Adh. PS real','Ton proy. (real+ruta)','Ton proy. (+falta)','Adh. PS proy.','Adh. PS proy. (+falta)','Ton cierre','Adh. PS cierre','Desv. ton (proy.+falta − cierre)','Error %','Foto']];
-  const L=[], Rs={}, kinds=[];
-  for(const t of ['D','N']){ const R=compute(d,t); Rs[t]=R; if(!R.ts.length&&!R.tp&&!R.psT) continue; const close=R.cut>=720&&!R.isCur;
-    const tC=R.tTot, aC=isFinite(R.adhPS)?R.adhPS:null;
-    for(const m of snapMarks(R)){ if(R.isCur&&m>R.cut) break; const id=sk(d,t)+'_'+String(m).padStart(3,'0'), f=S[id];
-      const tsm=R.ts.filter(x=>x.m-R.s0<=m), tr=tsm.reduce((s,x)=>s+x.tms,0);
-      const pF=f?f.tot.proyF:null;
-      A.push([t==='D'?'Día':'Noche',hhmm(R.s0+m),tsm.length,+tr.toFixed(1),pc(adhAt(R,m)),f?f.tot.proy:'',pF??'',f?pc(f.tot.adhPSp):'',f?pc(f.tot.adhPSpF):'',close?+tC.toFixed(1):'',close?pc(aC):'',close&&pF!=null?+(pF-tC).toFixed(1):'',close&&pF!=null&&tC?(pF-tC)/tC:'',f?(f.at-m>5?`tarde (${hhmm(R.s0+f.at)})`:'a tiempo'):'sin foto']); kinds.push('h'); }
-    A.push([t==='D'?'Día':'Noche','Cierre',R.vrT,+tC.toFixed(1),pc(aC),'','','','',close?+tC.toFixed(1):'',close?pc(aC):'','','',close?'guardia cerrada':'en curso']); kinds.push('c'); A.push([]); kinds.push('b');
-    // labores
-    const marks=snapMarks(R).filter(m=>!R.isCur||m<=R.cut);
-    L.push([`Guardia ${t==='D'?'día':'noche'} · ${dmy(d)}`]); L.push(['Labor','Ton PS','Ton prog',...marks.map(m=>hhmm(R.s0+m)),'Cierre','Adh. PS cierre']);
-    for(const x of R.rows.filter(x=>x.pst>0||x.pt>0||x.tr>0)){ const row=[x.lab,x.pst||'',x.pt||''];
-      for(const m of marks){ const v=R.ts.filter(z=>z.lab===x.lab&&z.m-R.s0<=m).reduce((s,z)=>s+z.tms,0); row.push(+v.toFixed(1)); }
-      row.push(+x.tr.toFixed(1), x.pst?Math.min(x.tr,x.pst)/x.pst:''); L.push(row); }
-    L.push([]); }
-  // día
-  const Dd=[['Día',dmy(d)],[],['','Ton real','Ton PS','Adh. PS','Viajes']]; let sm=0,sp=0,trT=0,vT=0; const P=psShift(d,'D')||{};
-  for(const t of ['D','N']){ const R=Rs[t]; Dd.push([t==='D'?'Guardia día':'Guardia noche',+R.tTot.toFixed(1),R.psT,pc(R.adhPS),R.vrT]); trT+=R.tTot; vT+=R.vrT; }
-  for(const [l,p] of Object.entries(P)){ const ps=n0(p.tD)+n0(p.tN); if(!(ps>0)) continue; const tr=['D','N'].reduce((s,t)=>s+n0((Rs[t].rows.find(x=>x.lab===l)||{}).tr),0); sm+=Math.min(tr,ps); sp+=ps; }
-  Dd.push(['Día completo',+trT.toFixed(1),sp,sp?sm/sp:'',vT]);
-  Dd.push([]); Dd.push(['Adh. PS del día = Σ MIN(real día+noche; PS día+noche) / Σ PS, por labor (misma fórmula del Control de Adherencia).']);
+  const adhAt=(R,m)=>{ if(!R.psT) return null; const by={}; for(const x of R.ts) if(x.m-R.s0<m) by[x.lab]=(by[x.lab]||0)+x.tms; return R.rows.filter(x=>x.pst>0).reduce((s,x)=>s+Math.min(by[x.lab]||0,x.pst),0)/R.psT; };
+  const A=[['Fecha','Guardia','Corte','Viajes real','Ton real','Adh. PS real','Ton proy. (real+ruta)','Ton proy. (+falta)','Adh. PS proy.','Adh. PS proy. (+falta)','Ton cierre','Adh. PS cierre','Desv. ton (proy.+falta − cierre)','Error %','Foto']];
+  const L=[], kinds=[], Dd=[['Fecha','Ton real día','Ton real noche','Ton real total','Ton PS día+noche','Adh. PS día','Adh. PS noche','Adh. PS del día','Viajes']];
+  for(let d=a; d<=b; d=addD(d,1)){ const Rs={}; let any=false;
+    for(const t of ['D','N']){ const R=compute(d,t); Rs[t]=R; if(!R.ts.length&&!R.tp&&!R.psT) continue; any=true; const close=R.cut>=720&&!R.isCur;
+      const tC=R.tTot, aC=isFinite(R.adhPS)?R.adhPS:null, G=t==='D'?'Día':'Noche';
+      for(const m of snapMarks(R)){ if(R.isCur&&m>R.cut) break; if(!R.isCur&&R.cut<m) break; const sv=S[snapId(d,t,m)], f=sv&&!sv.rec?sv:snapAt(R,m,false);
+        const tsm=R.ts.filter(x=>x.m-R.s0<m), tr=tsm.reduce((s,x)=>s+x.tms,0), pF=f.tot.proyF;
+        const lab=sv?(sv.rec?'reconstruida':(sv.at-m>15?`tarde (${hhmm(R.s0+sv.at)})`:'en vivo')):'reconstruida';
+        A.push([dmy(d),G,hhmm(R.s0+m),tsm.length,+tr.toFixed(1),pc(adhAt(R,m)),f.tot.proy,pF,pc(f.tot.adhPSp),pc(f.tot.adhPSpF),close?+tC.toFixed(1):'',close?pc(aC):'',close?+(pF-tC).toFixed(1):'',close&&tC?(pF-tC)/tC:'',lab]); kinds.push('h'); }
+      A.push([dmy(d),G,'Cierre',R.vrT,+tC.toFixed(1),pc(aC),'','','','',close?+tC.toFixed(1):'',close?pc(aC):'','','',close?'guardia cerrada':'en curso']); kinds.push('c'); A.push([]); kinds.push('b');
+      const marks=snapMarks(R).filter(m=>R.isCur?m<=R.cut:R.cut>=m);
+      L.push([`${dmy(d)} · guardia ${t==='D'?'día':'noche'}`]); L.push(['Labor','Ton PS','Ton prog',...marks.map(m=>hhmm(R.s0+m)),'Cierre','Adh. PS cierre']);
+      for(const x of R.rows.filter(x=>x.pst>0||x.pt>0||x.tr>0)){ const row=[x.lab,x.pst||'',x.pt||''];
+        for(const m of marks){ const v=R.ts.filter(z=>z.lab===x.lab&&z.m-R.s0<m).reduce((s,z)=>s+z.tms,0); row.push(+v.toFixed(1)); }
+        row.push(+x.tr.toFixed(1), x.pst?Math.min(x.tr,x.pst)/x.pst:''); L.push(row); }
+      L.push([]); }
+    if(!any) continue;
+    let sm=0,sp=0; const P=psShift(d,'D')||{};
+    for(const [l,p] of Object.entries(P)){ const ps=n0(p.tD)+n0(p.tN); if(!(ps>0)) continue; const tr=['D','N'].reduce((s,t)=>s+n0((Rs[t].rows.find(x=>x.lab===l)||{}).tr),0); sm+=Math.min(tr,ps); sp+=ps; }
+    Dd.push([dmy(d),+Rs.D.tTot.toFixed(1),+Rs.N.tTot.toFixed(1),+(Rs.D.tTot+Rs.N.tTot).toFixed(1),sp||'',pc(Rs.D.adhPS),pc(Rs.N.adhPS),sp?sm/sp:'',Rs.D.vrT+Rs.N.vrT]); }
+  Dd.push([]); Dd.push(['Corte = viajes pesados antes de la hora indicada. «Reconstruida» = calculada desde la hora de pesaje de cada ticket (sin viajes en ruta: lo no pesado cuenta como falta).']);
+  Dd.push(['Adh. PS del día = Σ MIN(real día+noche; PS día+noche) / Σ PS, por labor (misma fórmula del Control de Adherencia).']);
   const w1=X.utils.aoa_to_sheet(A), w2=X.utils.aoa_to_sheet(L), w3=X.utils.aoa_to_sheet(Dd);
-  w1['!cols']=[{wch:8},{wch:7},{wch:8},{wch:9},{wch:9},{wch:11},{wch:11},{wch:10},{wch:11},{wch:9},{wch:10},{wch:13},{wch:8},{wch:16}];
-  w2['!cols']=[{wch:14},{wch:8},{wch:8},...Array(14).fill({wch:8})]; w3['!cols']=[{wch:16},{wch:10},{wch:10},{wch:10},{wch:8}];
+  w1['!cols']=[{wch:10},{wch:7},{wch:7},{wch:8},{wch:9},{wch:9},{wch:11},{wch:11},{wch:10},{wch:11},{wch:9},{wch:10},{wch:13},{wch:8},{wch:14}];
+  w2['!cols']=[{wch:14},{wch:8},{wch:8},...Array(14).fill({wch:8})]; w3['!cols']=[{wch:10},{wch:10},{wch:10},{wch:10},{wch:11},{wch:9},{wch:9},{wch:10},{wch:8}];
   const fmtC=(ws,r,c,z)=>{ const ref=X.utils.encode_cell({r,c}); if(ws[ref]&&ws[ref].t==='n') ws[ref].z=z; return ref; };
-  for(let r=1;r<A.length;r++){ [4,7,8,10,12].forEach(c=>fmtC(w1,r,c,'0.0%')); [3,5,6,9,11].forEach(c=>fmtC(w1,r,c,'#,##0.0')); }
+  for(let r=1;r<A.length;r++){ [5,8,9,11,13].forEach(c=>fmtC(w1,r,c,'0.0%')); [4,6,7,10,12].forEach(c=>fmtC(w1,r,c,'#,##0.0')); }
   for(let r=0;r<L.length;r++){ const n=(L[r]||[]).length; for(let c=1;c<n;c++) fmtC(w2,r,c,c===n-1&&L[r][0]!=='Labor'&&typeof L[r][c]==='number'&&L[r][c]<=1.0001&&c>3?'0%':'#,##0.0'); }
-  for(let r=3;r<Dd.length;r++){ fmtC(w3,r,3,'0.0%'); fmtC(w3,r,1,'#,##0.0'); }
+  for(let r=1;r<Dd.length;r++){ [5,6,7].forEach(c=>fmtC(w3,r,c,'0.0%')); [1,2,3,4].forEach(c=>fmtC(w3,r,c,'#,##0.0')); }
   if(styled){ const bd={style:'thin',color:{rgb:'BFBFBF'}}, B4={top:bd,bottom:bd,left:bd,right:bd}, H={font:{bold:true,color:{rgb:'FFFFFF'},sz:10},fill:{fgColor:{rgb:'00A651'}},alignment:{horizontal:'center',vertical:'center',wrapText:true},border:B4};
     const sty=(ws,rows,isH,isT)=>{ rows.forEach((row,r)=>{ (row||[]).forEach((_,c)=>{ const ref=X.utils.encode_cell({r,c}); if(!ws[ref]) return; const z=ws[ref].z; ws[ref].s=isH(r,row)?H:Object.assign({font:{sz:10,bold:isT(r,row)},border:B4,alignment:{horizontal:c?'center':'left'}},isT(r,row)?{fill:{fgColor:{rgb:'FFFF99'}}}:{},z?{numFmt:z}:{}); }); }); };
-    sty(w1,A,r=>r===0,(r)=>kinds[r-1]==='c'); sty(w2,L,(r,row)=>row&&row[0]==='Labor',(r,row)=>row&&row.length===1); sty(w3,Dd,(r)=>r===2,(r,row)=>row&&row[0]==='Día completo');
-    w1['!rows']=[{hpt:32}]; }
+    sty(w1,A,r=>r===0,(r)=>kinds[r-1]==='c'); sty(w2,L,(r,row)=>row&&row[0]==='Labor',(r,row)=>row&&row.length===1); sty(w3,Dd,(r)=>r===0,()=>false);
+    w1['!rows']=[{hpt:32}]; w3['!rows']=[{hpt:32}]; }
   X.utils.book_append_sheet(wb,w1,'Fotos horarias'); X.utils.book_append_sheet(wb,w2,'Labores por hora'); X.utils.book_append_sheet(wb,w3,'Día');
-  X.writeFile(wb,`Control_horario_${d}.xlsx`,{compression:true});
+  X.writeFile(wb,a===b?`Control_horario_${a}.xlsx`:`Control_horario_${a}_al_${b}.xlsx`,{compression:true});
 }
 function renderCum(){ const box=$('#vCum'); if(!box) return; if(box.contains(document.activeElement)&&document.activeElement.tagName==='INPUT') return;
   const d=UI.d, t=UI.t, f=planFor(d), k=sk(d,t), cur=((ST.d.cum||{})[k]||{}).r||{};
@@ -1783,12 +1800,13 @@ function parsePS2(M){
     const li=up.findIndex(c=>c==='TAJO'||c==='LABOR');
     if(li>=0&&(up.includes('UNIDAD')||up.includes('MINERAL / ESTERIL'))){ H=hdrAt(r,up); H.li=li; mode=up.includes('UNIDAD')?'P':'D'; if(H.dc.length&&(!dias||H.dc.length>dias.length)) dias=H.dc.map(z=>z.ds); continue; }
     if(!mode||!H) continue; const lab=normLab(r[H.li]); if(!isLab(lab)) continue;
-    let k=1; if(mode==='P'){ if(String(r[H.un]??'').trim().toLowerCase()!=='t') continue; } else { if(N(r[H.me])!=='MINERAL') continue; k=n0(r[H.tc]); if(!(k>0)) continue; }
+    let k=1, key=lab; if(mode==='P'){ if(String(r[H.un]??'').trim().toLowerCase()!=='t') continue; } else { if(N(r[H.me])!=='MINERAL') continue; const lp=/^LIMP/.test(N(r[H.act])); key=lab+(lp?'|L':'|C'); if(!lp){ k=n0(r[H.tc]); if(!(k>0)) continue; } } // desarrollo: LIMP ya viene en t; si no hay LIMP, cortes × t/corte
     const d=H.dc.map(z=>[n0(r[z.c])*k,n0(r[z.c+1])*k]), T=d.reduce((s,v)=>s+v[0]+v[1],0); if(!(T>0)) continue;
     const gs=j=>j>=0?String(r[j]??'').trim():'', g=j=>j>=0?n0(r[j]):0;
-    let o=acc.get(lab); if(!o){ o={lab,tipo:mode==='P'?'Explotación':'Avance',met:gs(H.met),est:gs(H.est),min:gs(H.met),cel:gs(H.cel),zon:gs(H.zon),sec:gs(H.sec),_t:0,_pb:0,_zn:0,_ag:0,dm:new Map(),x:[]}; acc.set(lab,o); }
+    let o=acc.get(key); if(!o){ o={lab,tipo:mode==='P'?'Explotación':'Avance',met:gs(H.met),est:gs(H.est),min:gs(H.met),cel:gs(H.cel),zon:gs(H.zon),sec:gs(H.sec),_t:0,_pb:0,_zn:0,_ag:0,dm:new Map(),x:[]}; acc.set(key,o); }
     H.dc.forEach((z,j)=>{ const v=o.dm.get(z.ds)||[0,0]; v[0]+=d[j][0]; v[1]+=d[j][1]; o.dm.set(z.ds,v); });
     if(g(H.pb)||g(H.zn)){ o._t+=T; o._pb+=g(H.pb)*T; o._zn+=g(H.zn)*T; o._ag+=g(H.ag)*T; } }
+  for(const k of [...acc.keys()]) if(k.endsWith('|C')&&acc.has(k.slice(0,-2)+'|L')) acc.delete(k);
   if(!dias||!acc.size) return null;
   const rows=[...acc.values()].map(o=>({lab:o.lab,tipo:o.tipo,met:o.met,est:o.est,min:o.min,cel:o.cel,zon:o.zon,sec:o.sec,pb:o._t?+(o._pb/o._t).toFixed(3):0,zn:o._t?+(o._zn/o._t).toFixed(3):0,ag:o._t?+(o._ag/o._t).toFixed(3):0,cu:0,au:0,
     d:dias.map(ds=>{ const v=o.dm.get(ds)||[0,0]; return [Math.round(v[0]*10)/10,Math.round(v[1]*10)/10]; }),x:dias.map(()=>['',''])}));
@@ -1894,6 +1912,7 @@ function parseBal(M){
     if(H){
       lab=normLab(r[H.o]); veh=String(r[H.v]??'').trim().toUpperCase(); niv=parseInt(r[H.n])||0;
       const fv=r[H.fh]; fhm = typeof fv==='number'? Math.round((fv-25569)*1440) : fhToMin(fv);
+      if(fhm==null){ const c=r.find(c=>typeof c==='string'&&RX_FH.test(c)); if(c) fhm=fhToMin(c); } // fila corrida una columna
       if(H.tms>=0&&isFinite(num(r[H.tms]))) tms=num(r[H.tms]); else if(H.tmh>=0&&isFinite(num(r[H.tmh]))) tms=num(r[H.tmh])*(1-hum); else { const ne=num(r[H.neto]); tms=isFinite(ne)?(ne>200?ne/1000:ne)*(1-hum):NaN; }
       tk=H.tk>=0?String(r[H.tk]??'').trim():'';
       if(H.t>=0&&r[H.t]){ const tv=String(r[H.t]).toUpperCase(); turno=tv.startsWith('D')?'D':tv.startsWith('N')?'N':null; }
@@ -2151,7 +2170,7 @@ async function importExcel(file){
   msg('#impMsg','Leyendo '+file.name+'…'); $('#impPrev').innerHTML='';
   let wb; try{ wb=await readBook(file); }catch(e){ msg('#impMsg','No se pudo leer el archivo: '+e.message,'err'); return; }
   const res={plan:null,prog:{},niton:{},ruta:{},bal:null,fecha:null};
-  const sp=findSheet(wb,/PLAN_SEMANAL/i); if(sp) res.plan=parsePlan(sheetRows(wb,sp),null,sheetFills(wb,sp));
+  const sp=findSheet(wb,/PLAN_SEMANAL/i); if(sp){ const M=sheetRows(wb,sp); let q=null; try{ q=parsePS2(M); }catch(e){} if(!q) q=parsePlan(M,null,sheetFills(wb,sp)); if(q) res.plan=trimWeek(q,sp,null); }
   const sc=findSheet(wb,/^CONTROL_DIARIO$/i);
   if(sc){ const M=sheetRows(wb,sc); const nh=s=>String(s??'').toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[\s\n.%°]+/g,'');
     let fecha=null; for(const r of M.slice(0,3)){ for(const c of r){ const d=parseDateCell(c,new Date().getFullYear()); if(d&&typeof c==='number'){ fecha=d; break; } } if(fecha) break; }
@@ -2173,11 +2192,11 @@ async function importExcel(file){
     <div>Programa de guardia<b>${Object.keys(res.prog).length} guardias</b>${res.fecha?dLbl(res.fecha):''}</div>
     <div>Niton<b>${Object.keys(res.niton).length} guardias</b></div><div>Viajes en ruta<b>${Object.keys(res.ruta).length} guardias</b></div>
     <div>Pesadas<b>${fmt(nb)}</b>${kb} guardias</div></div>
-    <div class="bar"><label><input type="checkbox" id="impOverwrite"> Reemplazar programa / Niton si ya existen</label><button class="pri" id="impGo">Cargar todo</button></div>`;
+    <div class="bar"><label><input type="checkbox" id="impOverwrite"> Reemplazar plan / programa / Niton si ya existen</label><button class="pri" id="impGo">Cargar todo</button></div>`;
   msg('#impMsg','Revisa el resumen y confirma.');
   $('#impGo').onclick=async()=>{ $('#impGo').disabled=true; const ow=$('#impOverwrite').checked; let n=0;
     try{
-      if(res.plan){ await put('plan',res.plan.dias[0],Object.assign({},res.plan,{at:Date.now()})); n++; }
+      if(res.plan&&(ow||!ST.d.plan[res.plan.dias[0]])){ await put('plan',res.plan.dias[0],Object.assign({},res.plan,{at:Date.now()})); n++; }
       for(const [k,v] of Object.entries(res.prog)) if(ow||!ST.d.prog[k]){ await put('prog',k,Object.assign(v,{at:Date.now()})); n++; }
       for(const [k,v] of Object.entries(res.niton)) if(ow||!ST.d.niton[k]){ await put('niton',k,Object.assign(v,{at:Date.now()})); n++; }
       for(const [k,v] of Object.entries(res.ruta)) if(ow||!ST.d.ruta[k]){ await put('ruta',k,Object.assign(v,{at:Date.now()})); n++; }
