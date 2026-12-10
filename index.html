@@ -1328,12 +1328,9 @@ function renderTrucks(R){
     if(!R.isCur){ if(R.cut>=720) return `Guardia cerrada · ${R.vrT} viajes pesados de ${VP} programados`;
       if(!VP) return 'Sin programa de viajes'; const base=Math.floor(VP/vo), ext=VP-base*vo; return ext?`${base+1} v c/u · excepto ${vo-ext} volquete${vo-ext>1?'s':''} ${base} v`:`${base} v c/u`; }
     if(!fl.length) return 'Sin volquetes en la flota';
-    const parts=[], aT=R.avgT||R.tv, ok=n=>FP.cap>=n, cap=n=>ok(n)?`alcanza la flota (caben ${FP.cap} v)`:`<i>no alcanza la flota: caben ${FP.cap} v de ${n}</i>`;
-    if(FP.ruN) parts.push(`${FP.ruN} v en ruta por llegar`);
-    if(UI.vFal&&FP.needP) parts.push(`faltan ${FP.needP} v del programa · ${cap(FP.needP)}`);
-    // turno noche: cierra el día → viajes que faltan para el tonelaje del plan semanal del día
-    if(FP.psX!=null){ if(FP.psRem>0) parts.push(`PS del día ${fmt(FP.psT)} t: faltan ${fmt(FP.psRem)} t = ${FP.psX} v × ${fmt(aT,1)} t/v · ${cap(FP.psX)}`);
-      else parts.push(`PS del día ${fmt(FP.psT)} t cubierto (+${fmt(-FP.psRem)} t)`); }
+    const parts=[];
+    if(FP.ruN) parts.push(`${FP.ruN} v en ruta`);
+    if(FP.need) parts.push(FP.cap>=FP.need?`${FP.need} v disponibles · flota en su capacidad`:`${FP.need} v disponibles · <i>flota sobre su capacidad: caben ${FP.cap} v</i>`);
     const W=fl.filter(x=>x.asig>0);
     if(W.length){ const g=grp(W,'asig'), ks=Object.keys(g).map(Number).sort((a,b)=>g[b].length-g[a].length||b-a), M=ks[0];
       parts.push(`${M} v${R.vrT?' más':''} c/u`+ks.slice(1).map((k,i)=>`${i?',':' · excepto'} ${g[k].join(', ')} ${k} v`).join('')); }
