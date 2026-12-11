@@ -1053,7 +1053,7 @@ function renderVivo(){
   for(const x of R.ts){ const b=Math.min(nb-1,Math.max(0,Math.floor((x.m-R.s0)/B))); vAll[b]+=x.tms; cAll[b]++; lAll[b][x.lab]=(lAll[b][x.lab]||0)+x.tms; }
   const rowBy=Object.fromEntries(R.rows.map(r=>[r.lab,r]));
   const tipLabs=i=>{ const e=Object.entries(lAll[i]).sort((a,b)=>b[1]-a[1]), out=[]; for(let k=0;k<e.length;k+=3) out.push((k?'   ':'Labores: ')+e.slice(k,k+3).map(([l,t])=>`${l} ${fmt(t)} t`).join(' · ')); return out; };
-  const tipLey=i=>{ let w=0,z=0,p=0; for(const [l,t] of Object.entries(lAll[i])){ const r=rowBy[l]; if(r&&r.azn>0){ w+=t; z+=t*r.azn; p+=t*(r.apb||0); } } return w?`Ley est.: Zn ${fmt(z/w,2)} % · Pb ${fmt(p/w,2)} %`:'Ley est.: sin ley (falta Niton/prog/PS)'; };
+  const tipLey=i=>{ let w=0,z=0,p=0; const L={}; for(let j=0;j<=i;j++) for(const [l,t] of Object.entries(lAll[j])) L[l]=(L[l]||0)+t; for(const [l,t] of Object.entries(L)){ const r=rowBy[l]; if(r&&r.azn>0){ w+=t; z+=t*r.azn; p+=t*(r.apb||0); } } return w?`Ley acum.: Zn ${fmt(z/w,2)} % · Pb ${fmt(p/w,2)} %`:'Ley acum.: sin ley (falta Niton/prog/PS)'; };
   const idx=[...Array(nb).keys()].filter(i=>vAll[i]>0);           // solo intervalos con descarga
   const labels=idx.map(i=>hhmm(R.s0+i*B)), vals=idx.map(i=>vAll[i]), cnt=idx.map(i=>cAll[i]);
   let ac=0; const acc=vals.map(v=>ac+=v);
@@ -1064,7 +1064,7 @@ function renderVivo(){
   ]},
     options:{scales:{x:{grid:false,ticks:{autoSkip:false,maxRotation:labels.length>16?45:0,minRotation:0,font:{size:labels.length>14?9.5:11}}},y:{beginAtZero:true,title:{display:true,text:'TMS por '+(B===60?'hora':'30 min')}},
       y2:{position:'right',beginAtZero:true,grid:false,title:{display:true,text:'TMS acumulado'},suggestedMax:ac*1.08}},
-      layout:{padding:{top:16}},plugins:{tooltip:{callbacks:{label:c=>{ if(c.datasetIndex!==0) return `${c.dataset.label}: ${fmt(c.parsed.y)} t`; const i=idx[c.dataIndex]; return [`En el intervalo: ${fmt(c.parsed.y)} t · ${cnt[c.dataIndex]} viajes`,...tipLabs(i),tipLey(i)]; }}}}},
+      layout:{padding:{top:16}},plugins:{tooltip:{itemSort:(a,b)=>b.datasetIndex-a.datasetIndex,callbacks:{label:c=>{ const i=idx[c.dataIndex]; if(c.datasetIndex!==0) return [`Acumulado: ${fmt(c.parsed.y)} t`,tipLey(i)]; return [`En el intervalo: ${fmt(c.parsed.y)} t · ${cnt[c.dataIndex]} viajes`,...tipLabs(i)]; }}}}},
     plugins:[{id:'vals',afterDatasetsDraw(ch){ const {ctx}=ch, m=ch.getDatasetMeta(0); ctx.save(); ctx.fillStyle=css('--tx2'); ctx.font='10px "IBM Plex Mono",monospace'; ctx.textAlign='center';
       m.data.forEach((b,i)=>ctx.fillText(fmt(vals[i]),b.x,b.y-4)); ctx.restore(); }}]});
   if(!idx.length) chart('cHour',{type:'bar',data:{labels:['Sin pesadas'],datasets:[{data:[0],backgroundColor:s1}]},options:{scales:{x:{grid:false},y:{beginAtZero:true}}}});
