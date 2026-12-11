@@ -349,7 +349,7 @@ details.card>summary{cursor:pointer;list-style:none;display:flex;align-items:cen
       <div class="card"><h3>Reparto de guardia <span class="help" title="Viajes prog. = Ton prog. ÷ 38 t. Ruta: volquetes cargados que aún no pasan balanza (se digita aquí). Falta = prog − balanza − ruta; editable, bórralo para volver al cálculo. Proyectado = balanza + ruta × t/viaje promedio. Ley actual: N Niton; si no hay, P programa de esta guardia o, si no, el de la otra guardia del mismo día; si no hay ninguno, S plan semanal.">?</span><span id="vPSw" class="help pswarn" style="display:none">!</span></h3>
         <div id="vTab"></div></div>
       <div class="vrow">
-        <div class="card" style="display:flex;flex-direction:column"><h3>Toneladas por <span id="bucketLbl">hora</span> <button id="vSnapXls" title="Excel por rango de fechas: foto a cada hora en punto (viajes pesados antes de esa hora), tonelaje, adherencia proyectada y desviación frente al cierre" style="margin-left:auto;text-transform:none;letter-spacing:0;font-size:12px;padding:3px 10px;font-weight:500">Excel horario</button> <button id="vSnapNow" title="Guarda la foto de la hora con los viajes en ruta que tienes ahora en la tabla. Tómala después de actualizar la ruta." style="display:none;text-transform:none;letter-spacing:0;font-size:12px;padding:3px 10px;font-weight:500">📷 Foto</button> <span class="seg" id="bucketSeg"><button data-v="60">1 h</button><button data-v="30">30 min</button></span></h3>
+        <div class="card" style="display:flex;flex-direction:column"><h3>Toneladas por <span id="bucketLbl">hora</span> <button id="vSnapXls" title="Excel por rango de fechas: foto a cada hora en punto (viajes pesados antes de esa hora), tonelaje, adherencia proyectada y desviación frente al cierre" style="margin-left:auto;text-transform:none;letter-spacing:0;font-size:12px;padding:3px 10px;font-weight:500">Excel horario</button> <span class="seg" id="bucketSeg"><button data-v="60">1 h</button><button data-v="30">30 min</button></span></h3>
           <div class="legend" style="margin:0 0 4px"><span><i class="sq" style="background:var(--c1)"></i>TMS balanza</span><span><i style="background:var(--tx)"></i>Acumulado</span></div>
           <div class="chart" style="flex:1;min-height:170px;height:auto"><canvas id="cHour"></canvas></div></div>
         <div class="card" style="display:flex;flex-direction:column;min-height:0"><h3>Volquetes <button id="vFalBtn" title="Sumar los viajes que faltan del programa a lo que queda por pesar (útil a media guardia; quítalo al cerrar la guardia)" style="margin-left:auto;order:8;text-transform:none;letter-spacing:0;font-size:12px;padding:3px 10px;font-weight:500"></button><button id="vSbBtn" style="margin-left:6px;order:9;text-transform:none;letter-spacing:0;font-size:12px;padding:3px 10px;font-weight:500"></button><span class="help" title="Flota programada: los códigos de Configuración; si está vacío, los volquetes operativos registrados, tomando los más frecuentes en las últimas guardias de este turno.">?</span></h3><div id="vTruck" style="flex:1;min-height:0;display:flex;flex-direction:column"></div></div>
@@ -1049,7 +1049,11 @@ function renderVivo(){
   // ---- charts
   const B=UI.bucket, nb=720/B, s1=css('--c1'), mut=css('--mut'), dark=css('--tx');
   const vAll=new Array(nb).fill(0), cAll=new Array(nb).fill(0);
-  for(const x of R.ts){ const b=Math.min(nb-1,Math.max(0,Math.floor((x.m-R.s0)/B))); vAll[b]+=x.tms; cAll[b]++; }
+  const lAll=Array.from({length:nb},()=>({}));
+  for(const x of R.ts){ const b=Math.min(nb-1,Math.max(0,Math.floor((x.m-R.s0)/B))); vAll[b]+=x.tms; cAll[b]++; lAll[b][x.lab]=(lAll[b][x.lab]||0)+x.tms; }
+  const rowBy=Object.fromEntries(R.rows.map(r=>[r.lab,r]));
+  const tipLabs=i=>{ const e=Object.entries(lAll[i]).sort((a,b)=>b[1]-a[1]), out=[]; for(let k=0;k<e.length;k+=3) out.push((k?'   ':'Labores: ')+e.slice(k,k+3).map(([l,t])=>`${l} ${fmt(t)} t`).join(' · ')); return out; };
+  const tipLey=i=>{ let w=0,z=0,p=0; for(const [l,t] of Object.entries(lAll[i])){ const r=rowBy[l]; if(r&&r.azn>0){ w+=t; z+=t*r.azn; p+=t*(r.apb||0); } } return w?`Ley est.: Zn ${fmt(z/w,2)} % · Pb ${fmt(p/w,2)} %`:'Ley est.: sin ley (falta Niton/prog/PS)'; };
   const idx=[...Array(nb).keys()].filter(i=>vAll[i]>0);           // solo intervalos con descarga
   const labels=idx.map(i=>hhmm(R.s0+i*B)), vals=idx.map(i=>vAll[i]), cnt=idx.map(i=>cAll[i]);
   let ac=0; const acc=vals.map(v=>ac+=v);
@@ -1060,16 +1064,11 @@ function renderVivo(){
   ]},
     options:{scales:{x:{grid:false,ticks:{autoSkip:false,maxRotation:labels.length>16?45:0,minRotation:0,font:{size:labels.length>14?9.5:11}}},y:{beginAtZero:true,title:{display:true,text:'TMS por '+(B===60?'hora':'30 min')}},
       y2:{position:'right',beginAtZero:true,grid:false,title:{display:true,text:'TMS acumulado'},suggestedMax:ac*1.08}},
-      layout:{padding:{top:16}},plugins:{tooltip:{callbacks:{label:c=>c.datasetIndex===0?`${fmt(c.parsed.y)} t · ${cnt[c.dataIndex]} viajes`:`${c.dataset.label}: ${fmt(c.parsed.y)} t`}}}},
+      layout:{padding:{top:16}},plugins:{tooltip:{callbacks:{label:c=>{ if(c.datasetIndex!==0) return `${c.dataset.label}: ${fmt(c.parsed.y)} t`; const i=idx[c.dataIndex]; return [`En el intervalo: ${fmt(c.parsed.y)} t · ${cnt[c.dataIndex]} viajes`,...tipLabs(i),tipLey(i)]; }}}}},
     plugins:[{id:'vals',afterDatasetsDraw(ch){ const {ctx}=ch, m=ch.getDatasetMeta(0); ctx.save(); ctx.fillStyle=css('--tx2'); ctx.font='10px "IBM Plex Mono",monospace'; ctx.textAlign='center';
       m.data.forEach((b,i)=>ctx.fillText(fmt(vals[i]),b.x,b.y-4)); ctx.restore(); }}]});
   if(!idx.length) chart('cHour',{type:'bar',data:{labels:['Sin pesadas'],datasets:[{data:[0],backgroundColor:s1}]},options:{scales:{x:{grid:false},y:{beginAtZero:true}}}});
   renderCierre(R); renderTrucks(R); renderCum(); renderDia(R); snapTick(R);
-  { const fb=$('#vSnapNow'); if(fb){ const m=(AUTH&&!AUTH.edit)?null:lastMark(R);
-    if(m==null){ fb.style.display='none'; } else { const id=snapId(R.d,R.t,m), sv=(ST.d.snap||{})[id], hh=hhmm(R.s0+m);
-      fb.style.display=''; fb.textContent=sv&&sv.man?`📷 ${hh} ✓ ${hhmm(R.s0+sv.at)}`:`📷 Foto ${hh}`;
-      fb.style.fontWeight=sv&&sv.man?'500':'700';
-      fb.onclick=async()=>{ fb.disabled=true; try{ if(rutaTimer){ clearTimeout(rutaTimer); saveRuta(); } const Rn=compute(R.d,R.t); await put('snap',id,Object.assign(snapAt(Rn,m,true),{man:true})); } finally{ fb.disabled=false; scheduleRender(); } }; } } }
   { const xb=$('#vSnapXls'); if(xb) xb.onclick=()=>{ const f=x=>x.split('-').reverse().join('/'), d0=UI.d.slice(0,8)+'01';
     dlg('Excel horario · rango de fechas (dd/mm/aaaa - dd/mm/aaaa). Las fotos que falten se completan con los viajes pesados antes de cada hora.',`${f(d0)} - ${f(UI.d)}`,async txt=>{
       const q=[...String(txt).matchAll(/(\d{1,2})\/(\d{1,2})\/(\d{4})/g)].map(m=>`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`); if(!q.length) return;
@@ -1356,13 +1355,10 @@ function renderTrucks(R){
     return it.length?`<div class="warnbox tAl" title="${esc(it.join(' · ').replace(/<[^>]+>/g,''))}">${it.join(' · ')}</div>`:''; })()}
 `;
 }
-// ------------------------------------------------------------ fotos horarias (hh:00) para medir la proyección
-// Tipos: confirmada (botón 📷, después de actualizar la ruta) · automática (si no hubo botón, a los SNAP_TOL min con la ruta del momento)
-//        · reconstruida (página cerrada a esa hora: solo viajes pesados, sin ruta). Una foto en vivo nunca se reemplaza por una reconstruida.
-const SNAP_TOL=15;   // minutos después de la hora para la foto automática
+// ------------------------------------------------------------ fotos horarias (hh:10) para medir la proyección
 function snapMarks(R){ const out=[]; for(let off=1;off<720;off++) if(((R.s0+off)%60+60)%60===0) out.push(off); return out; } // horas en punto
 // foto al corte: viajes pesados ANTES de la hora (s0+m); en vivo suma la ruta del momento (más lo pesado entre la hora y la toma)
-function snapAt(R,m,live){ const cutM=R.s0+m, ts=R.ts.filter(x=>x.m<cutM), tr0=ts.reduce((s,x)=>s+x.tms,0), aT=ts.length?tr0/ts.length:R.tv;
+function snapAt(R,m,live){ const cutM=R.s0+m, ts=R.ts.filter(x=>x.m<cutM), tr0=ts.reduce((s,x)=>s+x.tms,0), aT=ts.length?tr0/ts.length:(R.avgT||R.tv);
   const by={}, aft={}; for(const x of ts){ const o=by[x.lab]=by[x.lab]||{v:0,t:0}; o.v++; o.t+=x.tms; }
   if(live) for(const x of R.ts) if(x.m>=cutM) aft[x.lab]=(aft[x.lab]||0)+1;
   const r={}; let ruT=0,faT=0,sm=0,smP=0,smF=0,smG=0;
@@ -1370,41 +1366,31 @@ function snapAt(R,m,live){ const cutM=R.s0+m, ts=R.ts.filter(x=>x.m<cutM), tr0=t
     if(x.pt>0||x.pst>0||b.v>0||ru>0) r[x.lab]=[b.v,+b.t.toFixed(1),ru,+fa.toFixed(1),x.pt,x.pst];
     if(x.pst>0){ sm+=Math.min(b.t,x.pst); smP+=Math.min(b.t+ru*aT,x.pst); smF+=Math.min(b.t+(ru+fa)*aT,x.pst); }
     if(x.pt>0) smG+=Math.min(b.t,x.pt); }
-  const ps=R.psT, frq=R.prof?R.prof[Math.min(144,Math.max(0,Math.round(m/5)))]:0, rit=frq>0.12?tr0/frq:null;
-  return {d:R.d,t:R.t,m,at:live?R.cut:m,ts:Date.now(),rec:!live,avg:+aT.toFixed(2),tv:R.tv,tot:{rit:rit==null?null:+rit.toFixed(1),vr:ts.length,tr:+tr0.toFixed(1),ru:ruT,fa:+faT.toFixed(1),vp:+n0(R.vpT).toFixed(1),tp:R.tp,psT:ps,proy:+(tr0+ruT*aT).toFixed(1),proyF:+(tr0+(ruT+faT)*aT).toFixed(1),adhPS:ps?sm/ps:null,adhPSp:ps?smP/ps:null,adhPSpF:ps?smF/ps:null,adhProg:R.tp?smG/R.tp:null},r}; }
+  const ps=R.psT;
+  return {d:R.d,t:R.t,m,at:live?R.cut:m,ts:Date.now(),rec:!live,avg:+aT.toFixed(2),tot:{vr:ts.length,tr:+tr0.toFixed(1),ru:ruT,fa:+faT.toFixed(1),vp:+n0(R.vpT).toFixed(1),tp:R.tp,psT:ps,proy:+(tr0+ruT*aT).toFixed(1),proyF:+(tr0+(ruT+faT)*aT).toFixed(1),adhPS:ps?sm/ps:null,adhPSp:ps?smP/ps:null,adhPSpF:ps?smF/ps:null,adhProg:R.tp?smG/R.tp:null},r}; }
 const snapId=(d,t,m)=>sk(d,t)+'_'+String(m).padStart(3,'0');
 function snapTick(R){ if(!R||!R.isCur||(AUTH&&!AUTH.edit)) return; const S=ST.d.snap||{};
-  for(const m of snapMarks(R)){ const age=R.cut-m; if(age<0) break; const id=snapId(R.d,R.t,m), o=S[id];
-    if(o&&!o.rec) continue;                                   // ya hay foto en vivo (confirmada o automática)
-    if(age<SNAP_TOL) continue;                                // dentro de la tolerancia: se espera el botón 📷
-    if(age<=SNAP_TOL+10){ put('snap',id,Object.assign(snapAt(R,m,true),{auto:true})); continue; }   // automática, con la ruta del momento
-    if(!o) put('snap',id,snapAt(R,m,false)); } }               // la página estuvo cerrada a esa hora: reconstruida
-const lastMark=R=>{ if(!R||!R.isCur||R.cut>=720) return null; const ms=snapMarks(R).filter(m=>m<=R.cut); const m=ms.length?ms[ms.length-1]:null; return m!=null&&R.cut-m<60?m:null; };
-function snapLabel(sv,m,s0){ if(!sv||sv.rec) return 'reconstruida'; const late=sv.at-m>SNAP_TOL;
-  if(sv.man) return late?`confirmada tarde (${hhmm(s0+sv.at)})`:'confirmada'; if(sv.auto) return 'automática';
-  return late?`tarde (${hhmm(s0+sv.at)})`:'en vivo'; }
+  for(const m of snapMarks(R)){ if(m>R.cut) break; const id=snapId(R.d,R.t,m); if(S[id]) continue; put('snap',id,snapAt(R,m,R.cut-m<=15)); } }
 setInterval(()=>{ try{ const A=ST.d.cfg.activa; let R=null; if(A&&A.d&&!A.cerrada) R=compute(A.d,A.t); else { const Q=compute(UI.d,UI.t); if(Q.isCur) R=Q; } snapTick(R); }catch(e){} },60000);
 // completa en la base las fotos que faltan (reconstruidas desde la hora de pesaje de cada ticket)
 async function fillSnaps(a,b,onP){ if(AUTH&&!AUTH.edit) return 0; const S=ST.d.snap||{}; let n=0;
   for(let d=a; d<=b; d=addD(d,1)) for(const t of ['D','N']){ const R=compute(d,t); if(!R.ts.length) continue; const lim=R.isCur?R.cut:(R.cut>=720?720:-1);
-    for(const m of snapMarks(R)){ if(m>lim) break; if(R.isCur&&R.cut-m<=SNAP_TOL+10) continue; const id=snapId(d,t,m), o=S[id]; if(o&&!o.rec) continue; const f=snapAt(R,m,false);
+    for(const m of snapMarks(R)){ if(m>lim) break; const id=snapId(d,t,m), o=S[id]; if(o&&!o.rec) continue; const f=snapAt(R,m,false);
       if(o&&o.tot&&o.tot.tr===f.tot.tr&&o.tot.proyF===f.tot.proyF&&o.tot.vr===f.tot.vr) continue; await put('snap',id,f); n++; if(onP) onP(n); } }
   return n; }
 async function exportSnapXls(a,b){
   let X=await loadStyledX(); const styled=!!X; if(!X){ try{ X=await loadSheetJS(); }catch(e){ alert('No se pudo cargar el generador de Excel (revisa la conexión).'); return; } }
   const S=ST.d.snap||{}, wb=X.utils.book_new(), dmy=ds=>{const[y,m,dd]=ds.split('-');return `${dd}/${m}/${y}`;}, pc=v=>v==null||!isFinite(v)?'':v;
   const adhAt=(R,m)=>{ if(!R.psT) return null; const by={}; for(const x of R.ts) if(x.m-R.s0<m) by[x.lab]=(by[x.lab]||0)+x.tms; return R.rows.filter(x=>x.pst>0).reduce((s,x)=>s+Math.min(by[x.lab]||0,x.pst),0)/R.psT; };
-  const A=[['Fecha','Guardia','Corte','Viajes real','Ton real','Adh. PS real','Ton proy. (real+ruta)','Ton proy. (+falta)','Adh. PS proy.','Adh. PS proy. (+falta)','Ton cierre','Adh. PS cierre','Desv. ton (proy.+falta − cierre)','Error %','Foto','Hora foto','Ton cierre probable (ritmo típico)','Error % cierre probable']];
+  const A=[['Fecha','Guardia','Corte','Viajes real','Ton real','Adh. PS real','Ton proy. (real+ruta)','Ton proy. (+falta)','Adh. PS proy.','Adh. PS proy. (+falta)','Ton cierre','Adh. PS cierre','Desv. ton (proy.+falta − cierre)','Error %','Foto']];
   const L=[], kinds=[], Dd=[['Fecha','Ton real día','Ton real noche','Ton real total','Ton PS día+noche','Adh. PS día','Adh. PS noche','Adh. PS del día','Viajes']];
   for(let d=a; d<=b; d=addD(d,1)){ const Rs={}; let any=false;
     for(const t of ['D','N']){ const R=compute(d,t); Rs[t]=R; if(!R.ts.length&&!R.tp&&!R.psT) continue; any=true; const close=R.cut>=720&&!R.isCur;
       const tC=R.tTot, aC=isFinite(R.adhPS)?R.adhPS:null, G=t==='D'?'Día':'Noche';
       for(const m of snapMarks(R)){ if(R.isCur&&m>R.cut) break; if(!R.isCur&&R.cut<m) break; const sv=S[snapId(d,t,m)], f=sv&&!sv.rec?sv:snapAt(R,m,false);
         const tsm=R.ts.filter(x=>x.m-R.s0<m), tr=tsm.reduce((s,x)=>s+x.tms,0), pF=f.tot.proyF;
-        const lab=snapLabel(sv,m,R.s0), live=sv&&!sv.rec;
-        const frq=R.prof?R.prof[Math.min(144,Math.max(0,Math.round(m/5)))]:0, rit=frq>0.12?tr/frq:null;
-        A.push([dmy(d),G,hhmm(R.s0+m),tsm.length,+tr.toFixed(1),pc(adhAt(R,m)),f.tot.proy,pF,pc(f.tot.adhPSp),pc(f.tot.adhPSpF),close?+tC.toFixed(1):'',close?pc(aC):'',close?+(pF-tC).toFixed(1):'',close&&tC?(pF-tC)/tC:'',lab,
-          live?hhmm(R.s0+sv.at):'',rit==null?'':+rit.toFixed(1),close&&tC&&rit!=null?(rit-tC)/tC:'']); kinds.push('h'); }
+        const lab=sv?(sv.rec?'reconstruida':(sv.at-m>15?`tarde (${hhmm(R.s0+sv.at)})`:'en vivo')):'reconstruida';
+        A.push([dmy(d),G,hhmm(R.s0+m),tsm.length,+tr.toFixed(1),pc(adhAt(R,m)),f.tot.proy,pF,pc(f.tot.adhPSp),pc(f.tot.adhPSpF),close?+tC.toFixed(1):'',close?pc(aC):'',close?+(pF-tC).toFixed(1):'',close&&tC?(pF-tC)/tC:'',lab]); kinds.push('h'); }
       A.push([dmy(d),G,'Cierre',R.vrT,+tC.toFixed(1),pc(aC),'','','','',close?+tC.toFixed(1):'',close?pc(aC):'','','',close?'guardia cerrada':'en curso']); kinds.push('c'); A.push([]); kinds.push('b');
       const marks=snapMarks(R).filter(m=>R.isCur?m<=R.cut:R.cut>=m);
       L.push([`${dmy(d)} · guardia ${t==='D'?'día':'noche'}`]); L.push(['Labor','Ton PS','Ton prog',...marks.map(m=>hhmm(R.s0+m)),'Cierre','Adh. PS cierre']);
@@ -1416,13 +1402,13 @@ async function exportSnapXls(a,b){
     let sm=0,sp=0; const P=psShift(d,'D')||{};
     for(const [l,p] of Object.entries(P)){ const ps=n0(p.tD)+n0(p.tN); if(!(ps>0)) continue; const tr=['D','N'].reduce((s,t)=>s+n0((Rs[t].rows.find(x=>x.lab===l)||{}).tr),0); sm+=Math.min(tr,ps); sp+=ps; }
     Dd.push([dmy(d),+Rs.D.tTot.toFixed(1),+Rs.N.tTot.toFixed(1),+(Rs.D.tTot+Rs.N.tTot).toFixed(1),sp||'',pc(Rs.D.adhPS),pc(Rs.N.adhPS),sp?sm/sp:'',Rs.D.vrT+Rs.N.vrT]); }
-  Dd.push([]); Dd.push(['Corte = viajes pesados antes de la hora indicada. Foto «confirmada» = tomada con el botón 📷 (ruta actualizada); «automática» = guardada sola a los '+SNAP_TOL+' min con la ruta del momento; «reconstruida» = calculada desde la hora de pesaje de cada ticket (sin viajes en ruta: lo no pesado cuenta como falta). Cierre probable = real al corte ÷ fracción típica pesada a esa hora (últimas guardias del mismo turno).']);
+  Dd.push([]); Dd.push(['Corte = viajes pesados antes de la hora indicada. «Reconstruida» = calculada desde la hora de pesaje de cada ticket (sin viajes en ruta: lo no pesado cuenta como falta).']);
   Dd.push(['Adh. PS del día = Σ MIN(real día+noche; PS día+noche) / Σ PS, por labor (misma fórmula del Control de Adherencia).']);
   const w1=X.utils.aoa_to_sheet(A), w2=X.utils.aoa_to_sheet(L), w3=X.utils.aoa_to_sheet(Dd);
-  w1['!cols']=[{wch:10},{wch:7},{wch:7},{wch:8},{wch:9},{wch:9},{wch:11},{wch:11},{wch:10},{wch:11},{wch:9},{wch:10},{wch:13},{wch:8},{wch:18},{wch:8},{wch:12},{wch:10}];
+  w1['!cols']=[{wch:10},{wch:7},{wch:7},{wch:8},{wch:9},{wch:9},{wch:11},{wch:11},{wch:10},{wch:11},{wch:9},{wch:10},{wch:13},{wch:8},{wch:14}];
   w2['!cols']=[{wch:14},{wch:8},{wch:8},...Array(14).fill({wch:8})]; w3['!cols']=[{wch:10},{wch:10},{wch:10},{wch:10},{wch:11},{wch:9},{wch:9},{wch:10},{wch:8}];
   const fmtC=(ws,r,c,z)=>{ const ref=X.utils.encode_cell({r,c}); if(ws[ref]&&ws[ref].t==='n') ws[ref].z=z; return ref; };
-  for(let r=1;r<A.length;r++){ [5,8,9,11,13,17].forEach(c=>fmtC(w1,r,c,'0.0%')); [4,6,7,10,12,16].forEach(c=>fmtC(w1,r,c,'#,##0.0')); }
+  for(let r=1;r<A.length;r++){ [5,8,9,11,13].forEach(c=>fmtC(w1,r,c,'0.0%')); [4,6,7,10,12].forEach(c=>fmtC(w1,r,c,'#,##0.0')); }
   for(let r=0;r<L.length;r++){ const n=(L[r]||[]).length; for(let c=1;c<n;c++) fmtC(w2,r,c,c===n-1&&L[r][0]!=='Labor'&&typeof L[r][c]==='number'&&L[r][c]<=1.0001&&c>3?'0%':'#,##0.0'); }
   for(let r=1;r<Dd.length;r++){ [5,6,7].forEach(c=>fmtC(w3,r,c,'0.0%')); [1,2,3,4].forEach(c=>fmtC(w3,r,c,'#,##0.0')); }
   if(styled){ const bd={style:'thin',color:{rgb:'BFBFBF'}}, B4={top:bd,bottom:bd,left:bd,right:bd}, H={font:{bold:true,color:{rgb:'FFFFFF'},sz:10},fill:{fgColor:{rgb:'00A651'}},alignment:{horizontal:'center',vertical:'center',wrapText:true},border:B4};
