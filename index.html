@@ -2125,17 +2125,20 @@ function renderBalList(){
   $$('#balList [data-del]').forEach(x=>x.onclick=()=>{ const b=JSON.parse(JSON.stringify(ST.d.bal[k])); delete b.t[x.dataset.del]; put('bal',k,b); });
 }
 
+// un mismo Nro Ticket puede repetirse en dos viajes distintos (otro volquete u otra hora): se guarda como ticket-volquete
+function tkSlot(cur,tk,a){ const cs=[tk,tk+'-'+a[2],tk+'-'+a[2]+'-'+a[0]];
+  for(const c of cs){ const o=cur[c]; if(!o) return {key:c,dup:false}; if(o[2]===a[2]&&Math.abs(o[0]-a[0])<=2) return {key:c,dup:true}; } return {key:cs[2],dup:true}; }
 async function saveTickets(list){
-  const byK={}; for(const x of list){ (byK[x.k]=byK[x.k]||{})[x.tk]=x.a; }
+  const byK={}; for(const x of list){ (byK[x.k]=byK[x.k]||[]).push(x); }
   let nNew=0,nDup=0;
-  for(const [k,t] of Object.entries(byK)){ const cur=ST.d.bal[k]?JSON.parse(JSON.stringify(ST.d.bal[k])):{t:{}}; cur.t=cur.t||{};
-    let ch=false; for(const [tk,a] of Object.entries(t)){ if(cur.t[tk]){ nDup++; continue; } cur.t[tk]=a; nNew++; ch=true; }
+  for(const [k,L] of Object.entries(byK)){ const cur=ST.d.bal[k]?JSON.parse(JSON.stringify(ST.d.bal[k])):{t:{}}; cur.t=cur.t||{};
+    let ch=false; for(const x of L){ const q=tkSlot(cur.t,x.tk,x.a); if(q.dup){ nDup++; continue; } cur.t[q.key]=x.a; nNew++; ch=true; }
     if(ch){ cur.at=Date.now(); await put('bal',k,cur); } }
   return {nNew,nDup,keys:Object.keys(byK)};
 }
 function previewBal(res){
   IG.balPend=res.out; const byK={}; for(const x of res.out){ byK[x.k]=(byK[x.k]||0)+1; }
-  const dups=res.out.filter(x=>ST.d.bal[x.k]&&ST.d.bal[x.k].t&&ST.d.bal[x.k].t[x.tk]).length;
+  const tmp={}; let dups=0; for(const x of res.out){ const c=tmp[x.k]=tmp[x.k]||Object.assign({},(ST.d.bal[x.k]||{}).t||{}); const q=tkSlot(c,x.tk,x.a); if(q.dup) dups++; else c[q.key]=x.a; }
   $('#balSave').disabled=!res.out.length;
   msg('#balMsg',res.out.length?`${res.out.length} pesadas leídas · ${res.out.length-dups} nuevas · ${dups} ya estaban${res.bad.length?` · ${res.bad.length} filas no reconocidas`:''}`:'No se reconoció ninguna pesada. Revisa que incluya Origen, Neto y Fecha Hora.',res.out.length?'':'err');
   $('#balPrev').innerHTML=res.out.length?`<div class="note">Guardias: ${Object.entries(byK).map(([k,n])=>{const[d,t]=k.split('_');return `${dLbl(d)} ${t==='D'?'día':'noche'} (${n})`;}).join(' · ')}</div>
