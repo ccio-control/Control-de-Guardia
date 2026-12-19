@@ -1029,7 +1029,7 @@ function repBig(on){ const tab=$('#vTab'); if(!tab) return; let m=$('#repModal')
     m.addEventListener('mousedown',e=>{ if(e.target===m) repBig(false); }); $('#vRepClose').onclick=()=>repBig(false);
     renderVivo(); }
   else { if(!m) return; const ov=m.querySelector('.xov'); if(ov) ov.remove(); const ph=$('#vTabPh'); if(ph) ph.replaceWith(tab); const pl=$('#vLivePh'); if(pl) pl.replaceWith($('#vLive')); m.remove(); renderVivo(); } }
-document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('#vRepBig')) repBig(true); if(e.target.closest&&e.target.closest('#vPreBig')) cardBig('#vPreCard',true); });
+document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('#vRepBig')) repBig(true); if(e.target.closest&&e.target.closest('#vPreBig')) cardBig('#vPreCard',!$('#cardModal')); });
 // ampliar una tarjeta completa (misma idea que la tabla de reparto): se mueve a una ventana y se escala en proporción
 function cardBig(sel,on){ let m=$('#cardModal');
   if(on){ if(m) return; const c=$(sel); if(!c) return; const r=c.getBoundingClientRect();
