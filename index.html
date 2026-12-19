@@ -231,6 +231,12 @@ body.vivo #chipsRow{display:none}
 .xov .xbtn{position:absolute;margin:0;width:16px;height:16px}
 .xov .xfb{position:absolute;height:17px;padding:0 6px;border:1px solid var(--mut);border-radius:3px;background:#fff;font:600 10.5px/15px var(--mono);color:var(--tx2);cursor:pointer;white-space:nowrap}
 .xov .xfb.on{background:var(--c1);border-color:var(--c1);color:#fff}
+.live .lb.lc{border-left:3px solid var(--lc)} .live .lb.lc b{font-size:15px} .live .lb.lc b small{font:600 10px var(--mono);color:var(--mut);margin-left:4px}
+#vRepBig{margin-left:auto;text-transform:none;letter-spacing:0;font-size:13px;line-height:1;padding:2px 7px}
+#repModal{position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.45);display:flex;padding:22px}
+#repModal .rmBox{flex:1;display:flex;flex-direction:column;min-height:0;margin:0;position:relative}
+#repModal #vTab{height:auto!important;flex:1 1 auto;min-height:0}
+#labTab input{width:80px;text-align:center}
 #vTabNote{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:16px}
 #v-vivo tr.grp td{padding:3px 6px;font-size:10.5px}
 #v-vivo .ruta{width:42px;padding:1px 4px;font-size:11.5px}
@@ -348,7 +354,7 @@ details.card>summary{cursor:pointer;list-style:none;display:flex;align-items:cen
   <div class="vtop">
     <div class="kside" id="vKpi"></div>
     <div class="vmain">
-      <div class="card"><h3>Reparto de guardia <span class="help" title="Viajes prog. = Ton prog. ÷ 38 t. Ruta: volquetes cargados que aún no pasan balanza (se digita aquí). Falta = prog − balanza − ruta; editable, bórralo para volver al cálculo. Proyectado = balanza + ruta × t/viaje promedio. Ley actual: N Niton; si no hay, P programa de esta guardia o, si no, el de la otra guardia del mismo día; si no hay ninguno, S plan semanal.">?</span><span id="vPSw" class="help pswarn" style="display:none">!</span></h3>
+      <div class="card"><h3>Reparto de guardia <span class="help" title="Viajes prog. = Ton prog. ÷ 38 t. Ruta: volquetes cargados que aún no pasan balanza (se digita aquí). Falta = prog − balanza − ruta; editable, bórralo para volver al cálculo. Proyectado = balanza + ruta × t/viaje promedio. Ley actual: N Niton; si no hay, P programa de esta guardia o, si no, el de la otra guardia del mismo día; si no hay ninguno, S plan semanal.">?</span><span id="vPSw" class="help pswarn" style="display:none">!</span><button id="vRepBig" title="Ampliar la tabla (Esc o clic afuera para cerrar)">⛶</button></h3>
         <div id="vTab"></div></div>
       <div class="vrow">
         <div class="card" style="display:flex;flex-direction:column"><h3>Toneladas por <span id="bucketLbl">hora</span> <button id="vSnapXls" title="Excel por rango de fechas: foto a cada hora en punto (viajes pesados antes de esa hora), tonelaje, adherencia proyectada y desviación frente al cierre" style="margin-left:auto;text-transform:none;letter-spacing:0;font-size:12px;padding:3px 10px;font-weight:500">Excel horario</button> <span class="seg" id="bucketSeg"><button data-v="60">1 h</button><button data-v="30">30 min</button></span></h3>
@@ -467,6 +473,13 @@ details.card>summary{cursor:pointer;list-style:none;display:flex;align-items:cen
   </div>
   <div class="spacer"></div>
 
+  <div class="card" id="cardLab"><h3><span class="step">L</span>Leyes MINLAB — laboratorio, 3 guardias por día</h3>
+    <div class="tw"><table id="labTab" class="grid"><thead><tr><th>Guardia lab</th><th class="n">Avance %Zn</th><th class="n">Avance %Pb</th><th class="n">Final %Zn</th><th class="n">Final %Pb</th><th>Actualizado</th></tr></thead><tbody></tbody></table></div>
+    <div class="bar" style="margin-top:8px"><button class="pri" id="labSave">Guardar leyes</button><span class="msg" id="labMsg"></span></div>
+    <div class="note">Fecha = la de arriba. 23–07 es la guardia que empieza a las 23:00 de esa fecha y termina a las 07:00 del día siguiente. Pon el avance cuando llegue; cuando pongas el final, la tarjeta de «Guardia en vivo» muestra el final.</div>
+  </div>
+  <div class="spacer"></div>
+
   <div class="card" id="card5"><h3><span class="step">5</span>Causas de incumplimiento — por qué no salió una labor</h3>
     <div id="obsGrid"></div>
     <div class="note">Aparecen las labores con plan semanal en esta guardia que no llegaron a su plan (si se completó en la otra guardia del mismo día, no aparece). Elige la causa (mismos códigos del control de adherencia) y escribe la observación; se acumulan en «Resumen semanal».</div>
@@ -540,7 +553,7 @@ const lget=(k,d)=>{try{const v=LS&&LS.getItem(k);return v?JSON.parse(v):d;}catch
 const lset=(k,v)=>{try{LS&&LS.setItem(k,JSON.stringify(v));}catch(e){}};
 
 // ============================================================ ALMACÉN
-const COLLS=['plan','prog','niton','ruta','bal','cfg','obs','dia','sost','pre','cum','snap'];
+const COLLS=['plan','prog','niton','ruta','bal','cfg','obs','dia','sost','pre','cum','snap','lab'];
 const ST={mode:'local', db:null, d:lget('ccio4-cache',{plan:{},prog:{},niton:{},ruta:{},bal:{},cfg:{},obs:{},dia:{},sost:{},pre:{},cum:{},snap:{}})};
 for(const c of COLLS) if(!ST.d[c]) ST.d[c]={};
 const chains={};
@@ -938,7 +951,7 @@ function renderRentBase(){ const b=$('#rBaseBox'); if(b.dataset.done) return; b.
     <div class="note">Foto fija de los Excel de materiales y tarifas del 25/11. Los valores de voladura y sostenimiento reales de esta tabla son los que se usan por defecto en «Parámetros de costo».</div>`; }
 
 // ============================================================ ESTADO UI
-const UI={d:null,t:'D',view:'vivo',bucket:60,xProy:lget('ccio5-xProy',false),xAdh:lget('ccio5-xAdh',false),dHid:false,dxP:lget('ccio5-dxP',false),dxL:lget('ccio5-dxL',false),psHide0:lget('ccio5-psHide0',false),rp:lget('ccio5-rp','g'),xMar:lget('ccio5-xMar',false),cost:lget('ccio5-cost',false),dxR:lget('ccio5-dxR',false),alInc:lget('ccio5-alInc',false),pFal:lget('ccio5-pFal',false),showSb:lget('ccio5-showSb',false),vFal:lget('ccio5-vFal',true),pxF:lget('ccio5-pxF',false),axF:lget('ccio5-axF',false)};
+const UI={d:null,t:'D',view:'vivo',bucket:60,xProy:lget('ccio5-xProy',false),xAdh:lget('ccio5-xAdh',false),dHid:false,dxP:lget('ccio5-dxP',false),dxL:lget('ccio5-dxL',false),psHide0:lget('ccio5-psHide0',false),rp:lget('ccio5-rp','g'),xMar:lget('ccio5-xMar',false),cost:lget('ccio5-cost',false),dxR:lget('ccio5-dxR',false),alInc:lget('ccio5-alInc',false),pFal:lget('ccio5-pFal',false),showSb:lget('ccio5-showSb',false),vFal:lget('ccio5-vFal',true),pxF:lget('ccio5-pxF',false),axF:lget('ccio5-axF',false),sRF:lget('ccio5-sRF',true)};
 (function(){ const c=curShift(); UI.d=c.d; UI.t=c.t; const b=lget('ccio4-bucket',60); UI.bucket=b; })();
 let rq=null, fromSnap=false;
 function scheduleRender(snap){ fromSnap=fromSnap||!!snap; if(rq) return; rq=requestAnimationFrame(()=>{ rq=null; const s=fromSnap; fromSnap=false; render(s); }); }
@@ -986,6 +999,28 @@ const bm=(r,t)=>{ r=r||0; const M=t>0?Math.max(t/0.8,r*1.02):r*1.02; return [M>0
 function kpiB(l,v,c,real,target,status){ const [a,b]=bm(real,target); return kpi(l,v,c,a,b,status); }
 function kpi(l,v,c,meter,mark,status){ let m=''; if(meter!=null&&isFinite(meter)) m=`<div class="meter"><i style="width:${Math.min(100,meter*100)}%"></i>${mark!=null?`<b style="left:${Math.min(100,mark*100)}%"></b>`:''}</div>`;
   return `<div class="card kpi"><div class="l">${l}</div><div class="v">${v}${status?` <span style="font-size:11px;font-family:'IBM Plex Sans',system-ui,sans-serif">${status}</span>`:''}</div><div class="c" title="${esc(String(c||'').replace(/<[^>]+>/g,''))}">${c||''}</div>${m}</div>`; }
+// tarjetas extra de cabecera: faltante del día según PS (solo noche) y leyes MINLAB
+const LABG=[['g1','07–15'],['g2','15–23'],['g3','23–07']];
+function liveExtra(R){ let h='';
+  if(R.t==='N'){ const P=psShift(R.d,'D')||{}; let ps=0; for(const p of Object.values(P)) ps+=n0(p.tD)+n0(p.tN);
+    if(ps>0){ const RD=compute(R.d,'D'), rD=RD.tTot, rN=R.tTot, aT=RD.ts.length?rD/RD.ts.length:40, ft=ps-rD-rN, v=ft>0?Math.ceil(ft/aT):0;
+      const tip=`PS del día (día + noche) ${fmt(ps)} t − real día ${fmt(rD)} t − real noche ${fmt(rN)} t. Viajes = toneladas que faltan ÷ ${fmt(aT,1)} t/v (${RD.ts.length?'promedio de la guardia día':'40 t/v por defecto'}).${R.ruT?` Hay ${R.ruT} v en ruta.`:''}`;
+      h+=`<div class="lb lc" style="--lc:#e5484d" title="${esc(tip)}"><span>Viajes faltan · PS día</span><b>${ft>0?v+' v':'0 v'}</b></div>`;
+      h+=`<div class="lb lc" style="--lc:#f5840c" title="${esc(tip)}"><span>Ton faltan · PS día</span><b>${ft>0?fmt(ft)+' t':'+'+fmt(-ft)+' t'}</b></div>`; } }
+  const L=(ST.d.lab||{})[R.d]||{}, cols=['#1aa3d9','#6b3fd4','#e6b800'];
+  LABG.forEach(([g,nm],i)=>{ const o=L[g]||{}, f=o.fi&&(o.fi.zn!=null||o.fi.pb!=null)?o.fi:null, a=o.av&&(o.av.zn!=null||o.av.pb!=null)?o.av:null, x=f||a;
+    const tip=`MINLAB guardia ${nm}${a?` · avance Zn ${fmt(a.zn,2)} % Pb ${fmt(a.pb,2)} %`:''}${f?` · final Zn ${fmt(f.zn,2)} % Pb ${fmt(f.pb,2)} %`:''}${x?'':' · sin datos (Ingreso de datos → MINLAB)'}`;
+    h+=`<div class="lb lc" style="--lc:${cols[i]}" title="${esc(tip)}"><span>MINLAB ${nm}${x?` · ${f?'final':'avance'}`:''}</span><b>${x?`Zn ${x.zn!=null?fmt(x.zn,2):'—'} · Pb ${x.pb!=null?fmt(x.pb,2):'—'}`:'—'}</b></div>`; });
+  return h; }
+// ampliar la tabla de reparto en una ventana
+function repBig(on){ const tab=$('#vTab'); if(!tab) return; let m=$('#repModal');
+  if(on){ if(m) return; const ov=tab.parentElement.querySelector('.xov'); if(ov) ov.remove();
+    m=document.createElement('div'); m.id='repModal'; m.innerHTML=`<div class="card rmBox"><h3>Reparto de guardia · ${esc($('#vTitle').textContent.replace('Guardia ',''))}<button id="vRepClose" style="margin-left:auto;text-transform:none;letter-spacing:0;font-size:12px;padding:3px 10px" title="Cerrar (Esc o clic afuera)">✕ Cerrar</button></h3></div>`;
+    document.body.appendChild(m); const ph=document.createElement('div'); ph.id='vTabPh'; tab.before(ph); m.firstChild.appendChild(tab);
+    m.addEventListener('mousedown',e=>{ if(e.target===m) repBig(false); }); $('#vRepClose').onclick=()=>repBig(false);
+    renderVivo(); }
+  else { if(!m) return; const ov=m.querySelector('.xov'); if(ov) ov.remove(); const ph=$('#vTabPh'); if(ph) ph.replaceWith(tab); m.remove(); renderVivo(); } }
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('#repModal')) repBig(false); });
 function renderVivo(){
   const R=compute(UI.d,UI.t), C=R.C, meta=n0(C.meta)/100||0.9;
   
@@ -995,7 +1030,7 @@ function renderVivo(){
   $('#vLive').innerHTML=`<div class="lb now ${R.isCur?'':'done'}"><span class="pill ${R.isCur?'':'off'}"><i></i>${R.isCur?'EN VIVO':estado.toUpperCase()}</span><b>${R.isCur?hhmm(nowM):hhmm(R.s0+720)}</b></div>
     <div class="lb"><span>Primer pesaje</span><b>${R.first!=null?hhmm(R.s0+R.first):'—'}</b></div>
     <div class="lb"><span>Último pesaje</span><b>${R.last!=null?hhmm(R.s0+R.last):'—'}</b></div>
-    <div class="lb"><span>TMS promedio</span><b>${fmt(R.avgT,1)} t/v</b></div>`;
+    <div class="lb"><span>TMS promedio</span><b>${fmt(R.avgT,1)} t/v</b></div>`+liveExtra(R);
   $('#vSub').innerHTML=R.prog?'':'<b style="color:var(--warn)">Sin programa de guardia: cárgalo en Ingreso ②</b>';
   const elapsed=R.cut/720, cmpl=R.tp?R.tTot/R.tp:NaN;
   const k=[];
@@ -1014,23 +1049,23 @@ function renderVivo(){
   $('#vKpi').innerHTML=k.join('');
 
   // ---- tabla reparto
-  const XP=UI.xProy, XA=UI.xAdh, XM=UI.cost&&UI.xMar, EV=XM?econAgg([R]):null, EM=EV?Object.fromEntries(EV.rows.map(o=>[o.lab,o])):{}, avT=R.avgT||R.tv, tg=(k,on)=>`<span class="xbtn" data-x="${k}" title="${on?'Ocultar':'Mostrar'} columna">${on?'–':'+'}</span>`;
-  const cols=`<tr><th data-xh="xNew">Labor</th><th class="n">Viajes<br>prog.</th><th class="n">Ton<br>prog.</th><th class="n">%Zn<br>prog.</th><th class="n">%Pb<br>prog.</th><th class="n">Viajes<br>real</th><th class="n">Ruta</th><th class="n">Falta</th><th class="n" data-xh="xProy">Ton<br>balanza</th>${XP?`<th class="n xcol" data-xf="pxF">Ton<br>proy.${UI.pxF?'+F':''}</th>`:''}<th class="n">%Cumpl.<br>ton</th><th class="n">%Zn<br>act.</th><th class="n" data-xh="xMar">%Pb<br>act.</th>${XM?'<th class="n xcol">NSR<br>US$/t</th><th class="n xcol">US$<br>/viaje</th>':''}<th class="n">Ton<br>PS</th><th class="n" data-xh="xAdh">%Adh.<br>PS</th>${XA?`<th class="n xcol" data-xf="axF">%Adh. PS<br>proy.${UI.axF?'+F':''}</th>`:''}<th>Últ.<br>viaje</th></tr>`;
+  const XP=UI.xProy, XA=UI.xAdh, SR=UI.sRF!==false, XM=UI.cost&&UI.xMar, EV=XM?econAgg([R]):null, EM=EV?Object.fromEntries(EV.rows.map(o=>[o.lab,o])):{}, avT=R.avgT||R.tv, tg=(k,on)=>`<span class="xbtn" data-x="${k}" title="${on?'Ocultar':'Mostrar'} columna">${on?'–':'+'}</span>`;
+  const cols=`<tr><th data-xh="xNew">Labor</th><th class="n">Viajes<br>prog.</th><th class="n">Ton<br>prog.</th><th class="n">%Zn<br>prog.</th><th class="n">%Pb<br>prog.</th><th class="n"${SR?'':' data-xh="sRF"'}>Viajes<br>real</th>${SR?'<th class="n" data-xh="sRF">Ruta</th><th class="n" data-xh="sRF">Falta</th>':''}<th class="n" data-xh="xProy">Ton<br>balanza</th>${XP?`<th class="n xcol" data-xf="pxF">Ton<br>proy.${UI.pxF?'+F':''}</th>`:''}<th class="n">%Cumpl.<br>ton</th><th class="n">%Zn<br>act.</th><th class="n" data-xh="xMar">%Pb<br>act.</th>${XM?'<th class="n xcol">NSR<br>US$/t</th><th class="n xcol">US$<br>/viaje</th>':''}<th class="n">Ton<br>PS</th><th class="n" data-xh="xAdh">%Adh.<br>PS</th>${XA?`<th class="n xcol" data-xf="axF">%Adh. PS<br>proy.${UI.axF?'+F':''}</th>`:''}<th>Últ.<br>viaje</th></tr>`;
   const mAd=(n0(CFG().meta)||90)/100;
-  const NC=15+(XP?1:0)+(XA?1:0)+(XM?2:0), pyF=r=>r.proy+n0(r.falta)*avT, pyP=r=>UI.pxF?pyF(r):r.proy, pyA=r=>UI.axF?pyF(r):r.proy;
+  const NC=15-(SR?0:2)+(XP?1:0)+(XA?1:0)+(XM?2:0), pyF=r=>r.proy+n0(r.falta)*avT, pyP=r=>UI.pxF?pyF(r):r.proy, pyA=r=>UI.axF?pyF(r):r.proy;
   const line=r=>{ const c=r.pt?r.tr/r.pt:NaN;
     return `<tr><td title="${esc([r.geo,r.obs].filter(Boolean).join(' — '))}"><b>${esc(r.lab)}</b>${r.obs?` <span class="tag" title="${esc(r.obs)}">obs</span>`:''}${r.xl?` <span class="tag" title="Agregada con [+]">extra</span>${r.vr?'':` <span class="x xdel" data-lab="${esc(r.lab)}" title="Quitar" style="cursor:pointer">✕</span>`}`:''}</td><td class="n">${r.isP?fmt(r.vp,r.vp%1?1:0):(r.xl&&r.faltaMan?fmt(r.vr+r.ru+r.falta):'—')}</td><td class="n">${r.isP?fmt(r.pt):(r.xl&&r.faltaMan?fmt((r.vr+r.ru+r.falta)*R.tv):'—')}</td>${r.isP?`<td class="n">${fmt(r.pzn,2)}</td><td class="n">${fmt(r.ppb,2)}</td>`:`<td class="n"><input class="ruta ley" data-k="zn" data-lab="${esc(r.lab)}" value="${isFinite(r.pzn)?r.pzn:''}" inputmode="decimal" placeholder="—" title="Ley %Zn para esta labor no programada"></td><td class="n"><input class="ruta ley" data-k="pb" data-lab="${esc(r.lab)}" value="${isFinite(r.ppb)?r.ppb:''}" inputmode="decimal" placeholder="—" title="Ley %Pb para esta labor no programada"></td>`}
-    <td class="n">${r.vr}</td><td class="n"><input class="ruta" data-lab="${esc(r.lab)}" value="${r.ru||''}" inputmode="numeric" ${R.cut>=720&&!R.isCur?'title="Guardia cerrada"':''}></td><td class="n" style="white-space:nowrap"><input class="ruta" data-f="1" data-lab="${esc(r.lab)}" value="${r.faltaMan?r.falta:''}" placeholder="${fmt(r.faltaCalc,0)}" inputmode="numeric" title="Calculado: ${fmt(r.faltaCalc,1)} viajes (prog − balanza − ruta). Escribe otro valor si sabes que saldrán más o menos; bórralo para volver al cálculo." style="${r.faltaMan?'border-color:var(--acc);font-weight:600':''}"></td>
-    <td class="n">${fmt(r.tr)}</td>${XP?`<td class="n xcol">${fmt(pyP(r))}</td>`:''}<td class="n ${r.isP&&r.pt>0?(r.tr/r.pt>=0.95?'up':'dn'):''}">${r.isP&&r.pt>0?pct(r.tr/r.pt):'—'}</td>
+    <td class="n">${r.vr}</td>${SR?`<td class="n"><input class="ruta" data-lab="${esc(r.lab)}" value="${r.ru||''}" inputmode="numeric" ${R.cut>=720&&!R.isCur?'title="Guardia cerrada"':''}></td><td class="n" style="white-space:nowrap"><input class="ruta" data-f="1" data-lab="${esc(r.lab)}" value="${r.faltaMan?r.falta:''}" placeholder="${fmt(r.faltaCalc,0)}" inputmode="numeric" title="Calculado: ${fmt(r.faltaCalc,1)} viajes (prog − balanza − ruta). Escribe otro valor si sabes que saldrán más o menos; bórralo para volver al cálculo." style="${r.faltaMan?'border-color:var(--acc);font-weight:600':''}"></td>`:''}
+    <td class="n">${fmt(r.tr)}</td>${XP?`<td class="n xcol">${fmt(pyP(r))}</td>`:''}<td class="n ${r.isP&&r.pt>0?(r.tr/r.pt>=0.85?'up':'dn'):''}">${r.isP&&r.pt>0?pct(r.tr/r.pt):'—'}</td>
     <td class="n">${r.src?fmt(r.azn,2)+` <span class="tag">${r.src}</span>`:'—'}</td><td class="n">${r.src?fmt(r.apb,2):'—'}</td>${XM?(()=>{ const o=EM[r.lab]; if(!o||!(o.tr>0)||!isFinite(o.mT)) return '<td class="n xcol">—</td><td class="n xcol">—</td>'; const v=o.mT*avT; return `<td class="n xcol">${fmt(o.nsr,0)}</td><td class="n xcol" style="font-weight:700;color:${v<0?'var(--neg)':o.st==='Ajustado'?'var(--serious)':'var(--pos)'}" title="Margen ${usd(o.mT,1)}/t × ${fmt(avT,1)} t/viaje · ${o.st}">${usd(v)}</td>`; })():''}
     <td class="n">${r.pst?fmt(r.pst):(r.pstxt?`<span class="txtc">${esc(r.pstxt)}</span>`:'—')}</td><td class="n ${r.pst?(Math.min(r.tr,r.pst)/r.pst>=mAd?'up':'dn'):''}">${r.pst?pct(Math.min(r.tr,r.pst)/r.pst):'—'}</td>${XA?`<td class="n xcol">${r.pst?pct(Math.min(pyA(r),r.pst)/r.pst):'—'}</td>`:''}
     <td class="num">${r.last!=null?hhmm(R.s0+r.last):'—'}</td></tr>`; };
   const subt=(lbl,a)=>{ const pt=a.reduce((s,r)=>s+r.pt,0), tr=a.reduce((s,r)=>s+r.tr,0), ps=a.reduce((s,r)=>s+r.pst,0);
     const wz=a.filter(r=>r.isP&&r.pzn>0), pw=wz.reduce((s,r)=>s+r.pt,0), zp=pw?wz.reduce((s,r)=>s+r.pt*r.pzn,0)/pw:NaN, bp=pw?wz.reduce((s,r)=>s+r.pt*r.ppb,0)/pw:NaN;
     const wa=a.filter(r=>r.tr>0&&r.src), ta=wa.reduce((s,r)=>s+r.tr,0), za=ta?wa.reduce((s,r)=>s+r.tr*r.azn,0)/ta:NaN, ba=ta?wa.reduce((s,r)=>s+r.tr*r.apb,0)/ta:NaN;
-    return `<tr class="sub"><td>${lbl}</td><td class="n">${fmt(pt/R.tv,(pt/R.tv)%1?1:0)}</td><td class="n">${fmt(pt)}</td><td class="n">${fmt(zp,2)}</td><td class="n">${fmt(bp,2)}</td><td class="n">${a.reduce((s,r)=>s+r.vr,0)}</td><td class="n">${a.reduce((s,r)=>s+r.ru,0)}</td><td class="n">${fmt(a.reduce((s,r)=>s+r.falta,0),0)}</td><td class="n">${fmt(tr)}</td>${XP?`<td class="n xcol">${fmt(a.reduce((s,r)=>s+pyP(r),0))}</td>`:''}<td class="n ${pt?(tr/pt>=0.95?'up':'dn'):''}">${pt?pct(tr/pt):'—'}</td><td class="n">${fmt(za,2)}</td><td class="n">${fmt(ba,2)}</td>${XM?(()=>{ const os=a.map(r=>EM[r.lab]).filter(o=>o&&o.tr>0&&isFinite(o.mT)); const tt=os.reduce((s,o)=>s+o.tr,0); if(!tt) return '<td class="n xcol">—</td><td class="n xcol">—</td>'; const n=os.reduce((s,o)=>s+o.nsr*o.tr,0)/tt, m=os.reduce((s,o)=>s+o.mT*o.tr,0)/tt; return `<td class="n xcol">${fmt(n,0)}</td><td class="n xcol" style="color:${m<0?'var(--neg)':'inherit'}">${usd(m*avT)}</td>`; })():''}<td class="n">${fmt(ps)}</td><td class="n ${ps?(a.filter(r=>r.pst>0).reduce((s,r)=>s+Math.min(r.tr,r.pst),0)/ps>=mAd?'up':'dn'):''}">${ps?pct(a.filter(r=>r.pst>0).reduce((s,r)=>s+Math.min(r.tr,r.pst),0)/ps):'—'}</td>${XA?`<td class="n xcol">${ps?pct(a.filter(r=>r.pst>0).reduce((s,r)=>s+Math.min(pyA(r),r.pst),0)/ps):'—'}</td>`:''}<td></td></tr>`; };
+    return `<tr class="sub"><td>${lbl}</td><td class="n">${fmt(pt/R.tv,(pt/R.tv)%1?1:0)}</td><td class="n">${fmt(pt)}</td><td class="n">${fmt(zp,2)}</td><td class="n">${fmt(bp,2)}</td><td class="n">${a.reduce((s,r)=>s+r.vr,0)}</td>${SR?`<td class="n">${a.reduce((s,r)=>s+r.ru,0)}</td><td class="n">${fmt(a.reduce((s,r)=>s+r.falta,0),0)}</td>`:''}<td class="n">${fmt(tr)}</td>${XP?`<td class="n xcol">${fmt(a.reduce((s,r)=>s+pyP(r),0))}</td>`:''}<td class="n ${pt?(tr/pt>=0.85?'up':'dn'):''}">${pt?pct(tr/pt):'—'}</td><td class="n">${fmt(za,2)}</td><td class="n">${fmt(ba,2)}</td>${XM?(()=>{ const os=a.map(r=>EM[r.lab]).filter(o=>o&&o.tr>0&&isFinite(o.mT)); const tt=os.reduce((s,o)=>s+o.tr,0); if(!tt) return '<td class="n xcol">—</td><td class="n xcol">—</td>'; const n=os.reduce((s,o)=>s+o.nsr*o.tr,0)/tt, m=os.reduce((s,o)=>s+o.mT*o.tr,0)/tt; return `<td class="n xcol">${fmt(n,0)}</td><td class="n xcol" style="color:${m<0?'var(--neg)':'inherit'}">${usd(m*avT)}</td>`; })():''}<td class="n">${fmt(ps)}</td><td class="n ${ps?(a.filter(r=>r.pst>0).reduce((s,r)=>s+Math.min(r.tr,r.pst),0)/ps>=mAd?'up':'dn'):''}">${ps?pct(a.filter(r=>r.pst>0).reduce((s,r)=>s+Math.min(r.tr,r.pst),0)/ps):'—'}</td>${XA?`<td class="n xcol">${ps?pct(a.filter(r=>r.pst>0).reduce((s,r)=>s+Math.min(pyA(r),r.pst),0)/ps):'—'}</td>`:''}<td></td></tr>`; };
   const P=R.rows.filter(r=>r.isP), NP=R.rows.filter(r=>!r.isP&&(r.tr>0||r.ru>0||r.xl)), PSonly=R.rows.filter(r=>!r.isP&&!r.xl&&r.tr===0&&r.ru===0&&r.pst>0);
-  const cg=`<colgroup><col style="width:11%">${'<col>'.repeat(8)}${XP?'<col>':''}${'<col>'.repeat(5+(XM?2:0))}${XA?'<col>':''}<col style="width:5%"></colgroup>`;
+  const cg=`<colgroup><col style="width:11%">${'<col>'.repeat(SR?8:6)}${XP?'<col>':''}${'<col>'.repeat(5+(XM?2:0))}${XA?'<col>':''}<col style="width:5%"></colgroup>`;
   let h=`<table class="rep">${cg}<thead>${cols}</thead><tbody>`;
   UI.repDr=UI.repDr||{}; const RK=sk(UI.d,UI.t), RD=UI.repDr[RK]=UI.repDr[RK]||[];
   const dline=(o,i)=>`<tr class="rdr" data-i="${i}"><td><input class="ruta rd" data-k="lab" list="repLabs" value="${esc(o.lab)}" placeholder="Labor" style="width:100%;text-align:left"></td><td colspan="${NC-1}" class="txtc" style="text-align:left">Escribe la labor y pulsa Enter; luego pon sus viajes en «Falta» y, si quieres, sus leyes. <span class="x rdel" style="cursor:pointer;margin-left:8px" title="Quitar">✕</span></td></tr>`;
@@ -1041,7 +1076,7 @@ function renderVivo(){
   $('#vTab').innerHTML=h+`<datalist id="repLabs">${[...new Set(Object.values(ST.d.plan).flatMap(p=>(p.rows||[]).map(r=>r.lab)).concat(R.rows.map(r=>r.lab)))].sort().map(l=>`<option value="${esc(l)}">`).join('')}</datalist>`;
   bindRep(R,RK,RD);
   { const card=$('#vTab').parentElement; card.style.position='relative'; let ov=card.querySelector('.xov'); if(!ov){ ov=document.createElement('div'); ov.className='xov'; card.appendChild(ov); }
-    ov.innerHTML='<span class="xbtn" id="vRepAdd" title="Agregar una labor no programada (extracción extra)">+</span>'+tg('xProy',XP)+(UI.cost?tg('xMar',XM):'')+tg('xAdh',XA)+(XP?`<span class="xfb${UI.pxF?' on':''}" data-f="pxF" title="Sumar a la proyección los viajes que faltan del programa (× ${fmt(avT,1)} t/v)">F${UI.pxF?' ✓':''}</span>`:'')+(XA?`<span class="xfb${UI.axF?' on':''}" data-f="axF" title="Adherencia proyectada sumando los viajes que faltan del programa">F${UI.axF?' ✓':''}</span>`:'');
+    ov.innerHTML='<span class="xbtn" id="vRepAdd" title="Agregar una labor no programada (extracción extra)">+</span>'+tg('sRF',SR)+tg('xProy',XP)+(UI.cost?tg('xMar',XM):'')+tg('xAdh',XA)+(XP?`<span class="xfb${UI.pxF?' on':''}" data-f="pxF" title="Sumar a la proyección los viajes que faltan del programa (× ${fmt(avT,1)} t/v)">F${UI.pxF?' ✓':''}</span>`:'')+(XA?`<span class="xfb${UI.axF?' on':''}" data-f="axF" title="Adherencia proyectada sumando los viajes que faltan del programa">F${UI.axF?' ✓':''}</span>`:'');
     $('#vRepAdd').onclick=()=>{ RD.push({lab:''}); renderVivo(); const a=$$('#vTab tr.rdr input[data-k="lab"]'); if(a.length) a[a.length-1].focus(); };
     ov.querySelectorAll('.xbtn[data-x]').forEach(b=>b.onclick=()=>{ const k=b.dataset.x; UI[k]=!UI[k]; lset('ccio5-'+k,UI[k]); renderVivo(); });
     ov.querySelectorAll('.xfb[data-f]').forEach(b=>b.onclick=()=>{ const k=b.dataset.f; UI[k]=!UI[k]; lset('ccio5-'+k,UI[k]); renderVivo(); }); }
@@ -1114,7 +1149,7 @@ function fitCT(box){ // letra fija (14 px); entran tantas filas como quepan en e
   const fs=14, py=2.5, rowH=fs*1.5+py*2+1, thH=th?th.offsetHeight:20, N=Math.max(1,Math.floor((H-thH)/rowH)-1);
   box.style.setProperty('--fs',fs.toFixed(1)+'px'); box.style.setProperty('--py',py.toFixed(1)+'px');
   box.style.overflowY=t.querySelectorAll('tbody tr').length>N?'auto':'hidden'; }
-function fitTable(){ fitBox($('#vTab'),17,8,3); placeX(); const c=$('#vCT'); if(c) fitCT(c); }
+function fitTable(){ fitBox($('#vTab'),$('#repModal')?40:17,8,3); placeX(); const c=$('#vCT'); if(c) fitCT(c); }
 function fitDia(){ const blk=$('#vDBlock'), box=$('#vDia'), cb=$('#cDayBox'); if(!blk||!box||!cb) return;
   if(window.innerWidth<1050){ blk.style.removeProperty('--dH'); box.style.height=''; cb.style.height='260px'; return; }
   const hh=$('header').getBoundingClientRect().height, H=Math.max(560,window.innerHeight-hh-16);
@@ -1125,7 +1160,7 @@ function fitDia(){ const blk=$('#vDBlock'), box=$('#vDia'), cb=$('#cDayBox'); if
   if(charts.cDay) try{ charts.cDay.resize(); }catch(e){} }
 function fitVivo(){ const el=$('#vFit'); if(!el) return; el.style.zoom=''; // vista fija: sin zoom; alturas solo dependen del tamaño de la ventana
   const vr=$('#v-vivo .vrow'), tab=$('#vTab'), card=tab&&tab.parentElement;
-  if(vr&&card){ if(window.innerWidth>=1050){ const hh=$('header').getBoundingClientRect().height, vh=$('#v-vivo .vhead').getBoundingClientRect().height;
+  if(vr&&card&&!$('#repModal')){ if(window.innerWidth>=1050){ const hh=$('header').getBoundingClientRect().height, vh=$('#v-vivo .vhead').getBoundingClientRect().height;
       const avail=Math.max(600,window.innerHeight-hh-vh-8-8-10), rowH=Math.max(300,Math.round((avail-10)*0.46));
       vr.style.height=rowH+'px'; $('#vBot').style.setProperty('--bH',Math.max(480,window.innerHeight-hh-24)+'px'); const chrome=card.offsetHeight-tab.offsetHeight; tab.style.height=Math.max(200,avail-rowH-10-chrome)+'px'; $('#vKpi').style.height=(card.offsetHeight+10+rowH)+'px'; }
     else { vr.style.height='auto'; tab.style.height=''; $('#vKpi').style.height=''; } }
@@ -2038,7 +2073,7 @@ function renderIngreso(snap){
   renderBalList();
   // volquetes / meta
   const ae=document.activeElement; if(ae!==$('#pgVo')) $('#pgVo').value=volqOp(UI.d,UI.t); const M=metaDia(UI.d); if(ae!==$('#pgMeta')){ $('#pgMeta').value=M.man?M.v:''; $('#pgMeta').placeholder=fmt(M.v,0); } $('#pgMetaSrc').textContent=M.man?'meta manual':'del plan semanal ('+dShort(UI.d)+')';
-  renderObsIngreso(); renderSostIngreso();
+  renderObsIngreso(); renderSostIngreso(); renderLab();
   // niton
   if(IG.ntKey!==k || (snap&&!IG.ntDirty)) loadNT();
   renderNT();
@@ -2167,6 +2202,18 @@ function renderSostIngreso(){ const box=$('#soGrid'); if(!box||box.contains(docu
       return `<tr data-lab="${esc(l)}"><td style="text-align:left"><b>${esc(l)}</b></td><td>${K.met[m].n}</td><td>${fmt(r.tr)}</td><td><input class="so keep" data-k="sh" value="${v.sh??''}" style="width:70px"></td><td><input class="so keep" data-k="pe" value="${v.pe??''}" style="width:70px"></td><td><input class="so keep" data-k="ma" value="${v.ma??''}" style="width:70px"></td><td>${c?usd(c):'—'}</td><td>${c&&r.tr?usd(c/r.tr,2):'—'}</td><td>${usd(vc.sost+vc.shot,2)}</td></tr>`; }).join('')}</tbody></table>`:'<div class="note">Sin labores con pesadas o programa en esta guardia.</div>';
   $('#soSave').onclick=async()=>{ const o={r:{},at:Date.now()}; $$('#soGrid tr[data-lab]').forEach(tr=>{ const e={}; tr.querySelectorAll('input.so').forEach(i=>{ const v=num(i.value); if(isFinite(v)&&v>0) e[i.dataset.k]=v; }); if(Object.keys(e).length) o.r[tr.dataset.lab]=e; });
     await put('sost',sk(UI.d,UI.t),o); msg('#soMsg',`Guardado: ${Object.keys(o.r).length} labores con sostenimiento real.`,'ok'); };
+}
+function renderLab(){ const tb=$('#labTab tbody'); if(!tb) return; const L=(ST.d.lab||{})[UI.d]||{}, ae=document.activeElement;
+  if(IG.labKey===UI.d&&tb.contains(ae)) return; IG.labKey=UI.d;
+  const v=x=>x!=null&&isFinite(x)?x:'', st=o=>o&&o.at?new Date(o.at).toLocaleString('es-PE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';
+  tb.innerHTML=LABG.map(([g,nm])=>{ const o=L[g]||{}; return `<tr data-g="${g}"><td><b>${nm}</b></td>${[['av','zn'],['av','pb'],['fi','zn'],['fi','pb']].map(([k,e])=>`<td class="n"><input data-k="${k}" data-e="${e}" inputmode="decimal" value="${v((o[k]||{})[e])}"></td>`).join('')}<td class="note" style="margin:0">${o.fi&&o.fi.at?'final '+st(o.fi):o.av&&o.av.at?'avance '+st(o.av):'—'}</td></tr>`; }).join('');
+  $('#labSave').onclick=async()=>{ const cur=JSON.parse(JSON.stringify((ST.d.lab||{})[UI.d]||{})), now=Date.now(); let ch=false;
+    $$('#labTab tbody tr').forEach(tr=>{ const g=tr.dataset.g; cur[g]=cur[g]||{};
+      for(const k of ['av','fi']){ const z=tr.querySelector(`input[data-k="${k}"][data-e="zn"]`).value.trim().replace(',','.'), p=tr.querySelector(`input[data-k="${k}"][data-e="pb"]`).value.trim().replace(',','.');
+        const nz=z===''?null:+z, np=p===''?null:+p, o=cur[g][k]||{};
+        if(nz!==(o.zn??null)||np!==(o.pb??null)){ ch=true; cur[g][k]=nz==null&&np==null?null:{zn:nz,pb:np,at:now}; } } });
+    if(!ch){ msg('#labMsg','Sin cambios.','ok'); return; }
+    await put('lab',UI.d,cur); IG.labKey=null; renderLab(); msg('#labMsg',`Leyes MINLAB guardadas para ${dLbl(UI.d)}.`,'ok'); };
 }
 function renderObsIngreso(){
   const R=compute(UI.d,UI.t); const L=pendingLabs(R,true);
