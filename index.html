@@ -234,7 +234,12 @@ body.vivo #chipsRow{display:none}
 #vRepBig{margin-left:auto;text-transform:none;letter-spacing:0;font-size:13px;line-height:1;padding:2px 7px}
 #repModal{position:fixed;inset:0;z-index:900;background:rgba(15,20,25,.6);display:flex;padding:calc(var(--hdH,52px) + 12px) 22px 22px}
 #repModal .rmBox{flex:1;display:flex;flex-direction:column;min-height:0;margin:0;position:relative;background:var(--s1,#fff);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.35);padding:14px 18px}
-#repModal #vLive{margin:0 0 10px}
+#repModal #vLive{margin:0 0 12px;gap:12px}
+#repModal .live .lb{padding:6px 18px;border-radius:10px} #repModal .live .lb span{font-size:14px} #repModal .live .lb b{font-size:26px} #repModal .live .lb span.pill{font-size:15px}
+#repModal h3{font-size:15px}
+#repModal #vTab th{font-size:calc(var(--fs)*.55);padding:4px 8px} #repModal #vTab thead th{padding-top:10px}
+#repModal #vTab .ruta{width:calc(var(--fs)*3.2);height:calc(var(--fs)*1.45);font-size:calc(var(--fs)*.85)} #repModal #vTab .ruta.ley{width:calc(var(--fs)*3.4)}
+#repModal #vTab tr.grp td{font-size:calc(var(--fs)*.62)}
 #repModal #vTab{height:auto!important;flex:1 1 auto;min-height:0}
 #labTab input{width:80px;text-align:center}
 #vTabNote{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:16px}
@@ -1152,7 +1157,12 @@ function fitCT(box){ // letra fija (14 px); entran tantas filas como quepan en e
   const fs=14, py=2.5, rowH=fs*1.5+py*2+1, thH=th?th.offsetHeight:20, N=Math.max(1,Math.floor((H-thH)/rowH)-1);
   box.style.setProperty('--fs',fs.toFixed(1)+'px'); box.style.setProperty('--py',py.toFixed(1)+'px');
   box.style.overflowY=t.querySelectorAll('tbody tr').length>N?'auto':'hidden'; }
-function fitTable(){ fitBox($('#vTab'),$('#repModal')?40:17,8,3); placeX(); const c=$('#vCT'); if(c) fitCT(c); }
+function fitBig(box){ const t=box&&box.querySelector('table'); if(!t) return; const H=box.clientHeight-4;
+  const set=(fs,py)=>{ box.style.setProperty('--fs',fs+'px'); box.style.setProperty('--py',py.toFixed(1)+'px'); };
+  const over=()=>[...t.querySelectorAll('td,th')].some(c=>c.scrollWidth>c.clientWidth+1)||t.scrollWidth>box.clientWidth+1;
+  let fs=30; for(; fs>12; fs-=0.5){ set(fs,fs*0.3); if(t.offsetHeight<=H&&!over()) break; }
+  const rows=t.querySelectorAll('tr').length, extra=H-t.offsetHeight; if(extra>2&&rows){ set(fs,Math.min(fs*0.3+extra/rows/2,fs*0.9)); if(t.offsetHeight>H) set(fs,fs*0.3); } }
+function fitTable(){ if($('#repModal')) fitBig($('#vTab')); else fitBox($('#vTab'),17,8,3); placeX(); const c=$('#vCT'); if(c) fitCT(c); }
 function fitDia(){ const blk=$('#vDBlock'), box=$('#vDia'), cb=$('#cDayBox'); if(!blk||!box||!cb) return;
   if(window.innerWidth<1050){ blk.style.removeProperty('--dH'); box.style.height=''; cb.style.height='260px'; return; }
   const hh=$('header').getBoundingClientRect().height, H=Math.max(560,window.innerHeight-hh-16);
