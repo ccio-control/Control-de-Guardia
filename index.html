@@ -241,6 +241,8 @@ body.vivo #chipsRow{display:none}
 #repModal #vTab .ruta{width:calc(var(--fs)*3.2);height:calc(var(--fs)*1.45);font-size:calc(var(--fs)*.85)} #repModal #vTab .ruta.ley{width:calc(var(--fs)*3.4)}
 #repModal #vTab tr.grp td{font-size:calc(var(--fs)*.62)}
 #repModal #vTab{height:auto!important;flex:1 1 auto;min-height:0}
+#cardModal{position:fixed;inset:0;z-index:900;background:rgba(15,20,25,.6);display:flex;align-items:center;justify-content:center;padding:calc(var(--hdH,52px) + 12px) 22px 22px}
+#cardModal>.card{margin:0;height:auto!important;max-height:none!important;box-shadow:0 12px 40px rgba(0,0,0,.35);border-radius:12px;transform-origin:center}
 #labTab input{width:80px;text-align:center}
 #vTabNote{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:16px}
 #v-vivo tr.grp td{padding:3px 6px;font-size:10.5px}
@@ -374,7 +376,7 @@ details.card>summary{cursor:pointer;list-style:none;display:flex;align-items:cen
 
   <div class="vbot" id="vBot">
     <div class="vleft">
-    <div class="card" id="vPreCard" style="display:flex;flex-direction:column;min-height:0"><h3><span id="vPreTitle">Proyección</span> <span class="help" title="Turno día: programa la guardia noche del mismo día y ve si con lo proyectado del día se cumple la meta. Turno noche: programa la guardia día del día siguiente. Siempre aparecen las labores con plan semanal en ese turno; con [+] agregas labores fuera del plan (extracción extra). Prog. turno y Observación se guardan solos; en Ingreso ② puedes traerlos al programa.">?</span><span id="vPreLbl" class="tag" style="text-transform:none;letter-spacing:0"></span><button id="vPreAdd" class="xbtn" title="Agregar labores fuera del plan semanal" style="width:20px;height:20px;font-size:14px">+</button></h3><div id="vCierre" style="flex:1;min-height:0;display:flex;flex-direction:column"></div></div>
+    <div class="card" id="vPreCard" style="display:flex;flex-direction:column;min-height:0"><h3><span id="vPreTitle">Proyección</span> <span class="help" title="Turno día: programa la guardia noche del mismo día y ve si con lo proyectado del día se cumple la meta. Turno noche: programa la guardia día del día siguiente. Siempre aparecen las labores con plan semanal en ese turno; con [+] agregas labores fuera del plan (extracción extra). Prog. turno y Observación se guardan solos; en Ingreso ② puedes traerlos al programa.">?</span><span id="vPreLbl" class="tag" style="text-transform:none;letter-spacing:0"></span><button id="vPreAdd" class="xbtn" title="Agregar labores fuera del plan semanal" style="width:20px;height:20px;font-size:14px">+</button><button id="vPreBig" title="Ampliar (Esc o clic afuera para cerrar)" style="margin-left:auto;text-transform:none;letter-spacing:0;font-size:13px;line-height:1;padding:2px 7px">⛶</button></h3><div id="vCierre" style="flex:1;min-height:0;display:flex;flex-direction:column"></div></div>
     <div class="card" id="vAlCard" style="display:flex;flex-direction:column;min-height:0"><h3>Adherencia plan semanal ayer <span class="help" title="Labores del plan semanal del día anterior (día + noche, ya cerrado) que no cumplieron su tonelaje. Las que quedaron por debajo del 70 % piden causa y observación; las de 70 % o más se ven con «Ton incompleto» y no piden causa.">?</span><span id="vAlDay" class="tag" style="text-transform:none;letter-spacing:0;font-weight:500"></span><span id="vAlCnt" class="txtc" style="text-transform:none;letter-spacing:0;font-weight:400"></span><button id="vAlXls" title="Descarga un Excel con la misma plantilla de la hoja «Comentarios» del Control de Adherencia (día anterior), para copiar y pegar" style="margin-left:auto;text-transform:none;letter-spacing:0;font-size:12px;padding:3px 10px;font-weight:500">Excel comentarios</button><button id="vAlInc" title="Mostrar también las labores que llegaron al 70 % o más pero no completaron su plan semanal (no piden causa)" style="text-transform:none;letter-spacing:0;font-size:12px;padding:3px 10px;font-weight:500"></button></h3><div id="vAlert" style="flex:1;min-height:0;overflow:auto"></div></div>
     </div>
     <div class="card" style="display:flex;flex-direction:column;min-height:0"><h3>Cumplimiento del plan semanal <span class="help" title="Todas las labores del plan semanal con lo planificado para este día (día y noche). En «Cumplimiento» escribe lo que pasó en la guardia: OK, RH, PARALIZADO, DESMONTE, LÍMITE… Se guarda por guardia.">?</span><span id="vCumLbl" class="tag" style="text-transform:none;letter-spacing:0"></span><button id="vCumXls" title="Descarga el plan semanal de esta semana en su formato, con los comentarios de cumplimiento escritos aquí (día y noche de cada día)" style="margin-left:auto;text-transform:none;letter-spacing:0;font-size:12px;padding:3px 10px;font-weight:500">Descargar Excel</button></h3><div id="vCum" class="tw" style="flex:1;min-height:0;max-height:none"></div></div>
@@ -1027,8 +1029,21 @@ function repBig(on){ const tab=$('#vTab'); if(!tab) return; let m=$('#repModal')
     m.addEventListener('mousedown',e=>{ if(e.target===m) repBig(false); }); $('#vRepClose').onclick=()=>repBig(false);
     renderVivo(); }
   else { if(!m) return; const ov=m.querySelector('.xov'); if(ov) ov.remove(); const ph=$('#vTabPh'); if(ph) ph.replaceWith(tab); const pl=$('#vLivePh'); if(pl) pl.replaceWith($('#vLive')); m.remove(); renderVivo(); } }
-document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('#vRepBig')) repBig(true); });
-document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('#repModal')) repBig(false); });
+document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('#vRepBig')) repBig(true); if(e.target.closest&&e.target.closest('#vPreBig')) cardBig('#vPreCard',true); });
+// ampliar una tarjeta completa (misma idea que la tabla de reparto): se mueve a una ventana y se escala en proporción
+function cardBig(sel,on){ let m=$('#cardModal');
+  if(on){ if(m) return; const c=$(sel); if(!c) return; const r=c.getBoundingClientRect();
+    m=document.createElement('div'); m.id='cardModal'; m.dataset.sel=sel; m.style.setProperty('--hdH',$('header').getBoundingClientRect().height+'px');
+    const ph=document.createElement('div'); ph.id='cardPh'; ph.style.cssText=`width:${r.width}px;height:${r.height}px`; c.before(ph);
+    (c.closest('section')||document.body).appendChild(m); m.appendChild(c); c.style.width=r.width+'px';
+    const b=$('#vPreBig'); if(b) b.textContent='✕';
+    m.addEventListener('mousedown',e=>{ if(e.target===m) cardBig(sel,false); }); cardFit(); }
+  else { if(!m) return; const c=m.firstElementChild, ph=$('#cardPh'); c.style.zoom=''; c.style.width=''; if(ph) ph.replaceWith(c); m.remove(); const b=$('#vPreBig'); if(b) b.textContent='⛶'; scheduleRender(); } }
+function cardFit(){ const m=$('#cardModal'); if(!m) return; const c=m.firstElementChild; c.style.zoom=1;
+  const cs=getComputedStyle(m), W=m.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight), H=m.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  c.style.zoom=Math.max(1,Math.min(W/c.offsetWidth,H/c.offsetHeight)).toFixed(3); }
+window.addEventListener('resize',()=>cardFit());
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('#repModal')) repBig(false); if(e.key==='Escape'&&$('#cardModal')) cardBig($('#cardModal').dataset.sel,false); });
 function renderVivo(){
   const R=compute(UI.d,UI.t), C=R.C, meta=n0(C.meta)/100||0.9;
   
@@ -1337,8 +1352,11 @@ function renderAlertas(R){
   if(!L.length){ el.innerHTML=`<div class="note"><span class="st good">Todas las labores del plan semanal del ${dShort(d)} cumplieron.</span>${nI?` ${nI} llegaron al 70 % o más sin completar: botón «Ton incompleto».`:''}</div>`; return; }
   const reg=L.filter(x=>!x.inc).filter(x=>{const o=obsOf(d,x.t,x.r.lab);return o&&(o.c||o.txt);}).length;
   { const c=$('#vAlCnt'); const nR=L.filter(x=>!x.inc).length; if(c) c.textContent=nR?`${nR} labores < 70 % · ${reg} con causa registrada`:'ninguna bajo 70 %'; }
-  el.innerHTML=L.map((x,i)=>x.inc?`<div style="display:grid;grid-template-columns:200px 1fr;gap:6px 10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--grid)"><div><b>${esc(x.r.lab)}</b><div class="txtc">${x.why}</div></div><div class="txtc" style="color:var(--mut)">≥ 70 % · no requiere causa</div></div>`:`<div data-yi="${i}">${obsRowHtml({d,t:x.t},x.r,x.why,true)}</div>`).join('');
-  el.querySelectorAll('[data-yi]').forEach(w=>{ const x=L[+w.dataset.yi]; bindObs(w,{d,t:x.t}); });
+  const DR={}; el.querySelectorAll('[data-yk]').forEach(w=>{ const se=w.querySelector('select'), ip=w.querySelector('input'); DR[w.dataset.yk]={c:se?se.value:'',t:ip?ip.value:''}; }); // borradores sin registrar
+  el.innerHTML=L.map((x,i)=>x.inc?`<div style="display:grid;grid-template-columns:200px 1fr;gap:6px 10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--grid)"><div><b>${esc(x.r.lab)}</b><div class="txtc">${x.why}</div></div><div class="txtc" style="color:var(--mut)">≥ 70 % · no requiere causa</div></div>`:`<div data-yi="${i}" data-yk="${esc(x.t+'|'+x.r.lab)}">${obsRowHtml({d,t:x.t},x.r,x.why,true)}</div>`).join('');
+  el.querySelectorAll('[data-yi]').forEach(w=>{ const x=L[+w.dataset.yi], q=DR[w.dataset.yk], se=w.querySelector('select'), ip=w.querySelector('input');
+    if(q){ if(se&&q.c&&se.value!==q.c) se.value=q.c; if(ip&&q.t&&ip.value!==q.t) ip.value=q.t; }
+    bindObs(w,{d,t:x.t}); });
 }
 function truckRows(R){
   const C=R.C; const byV=new Map(); for(const x of R.ts){ if(!byV.has(x.veh)) byV.set(x.veh,[]); byV.get(x.veh).push(x); }
