@@ -231,10 +231,10 @@ body.vivo #chipsRow{display:none}
 .xov .xbtn{position:absolute;margin:0;width:16px;height:16px}
 .xov .xfb{position:absolute;height:17px;padding:0 6px;border:1px solid var(--mut);border-radius:3px;background:#fff;font:600 10.5px/15px var(--mono);color:var(--tx2);cursor:pointer;white-space:nowrap}
 .xov .xfb.on{background:var(--c1);border-color:var(--c1);color:#fff}
-.live .lb.lc{border-left:3px solid var(--lc)} .live .lb.lc b{font-size:15px} .live .lb.lc b small{font:600 10px var(--mono);color:var(--mut);margin-left:4px}
 #vRepBig{margin-left:auto;text-transform:none;letter-spacing:0;font-size:13px;line-height:1;padding:2px 7px}
-#repModal{position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.45);display:flex;padding:22px}
-#repModal .rmBox{flex:1;display:flex;flex-direction:column;min-height:0;margin:0;position:relative}
+#repModal{position:fixed;inset:0;z-index:900;background:rgba(15,20,25,.6);display:flex;padding:calc(var(--hdH,52px) + 12px) 22px 22px}
+#repModal .rmBox{flex:1;display:flex;flex-direction:column;min-height:0;margin:0;position:relative;background:var(--s1,#fff);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.35);padding:14px 18px}
+#repModal #vLive{margin:0 0 10px}
 #repModal #vTab{height:auto!important;flex:1 1 auto;min-height:0}
 #labTab input{width:80px;text-align:center}
 #vTabNote{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:16px}
@@ -1000,26 +1000,29 @@ function kpiB(l,v,c,real,target,status){ const [a,b]=bm(real,target); return kpi
 function kpi(l,v,c,meter,mark,status){ let m=''; if(meter!=null&&isFinite(meter)) m=`<div class="meter"><i style="width:${Math.min(100,meter*100)}%"></i>${mark!=null?`<b style="left:${Math.min(100,mark*100)}%"></b>`:''}</div>`;
   return `<div class="card kpi"><div class="l">${l}</div><div class="v">${v}${status?` <span style="font-size:11px;font-family:'IBM Plex Sans',system-ui,sans-serif">${status}</span>`:''}</div><div class="c" title="${esc(String(c||'').replace(/<[^>]+>/g,''))}">${c||''}</div>${m}</div>`; }
 // tarjetas extra de cabecera: faltante del día según PS (solo noche) y leyes MINLAB
-const LABG=[['g1','07–15'],['g2','15–23'],['g3','23–07']];
+const LABG=[['g1','07–15','Primera guardia'],['g2','15–23','Segunda guardia'],['g3','23–07','Tercera guardia']];
 function liveExtra(R){ let h='';
   if(R.t==='N'){ const P=psShift(R.d,'D')||{}; let ps=0; for(const p of Object.values(P)) ps+=n0(p.tD)+n0(p.tN);
     if(ps>0){ const RD=compute(R.d,'D'), rD=RD.tTot, rN=R.tTot, aT=RD.ts.length?rD/RD.ts.length:40, ft=ps-rD-rN, v=ft>0?Math.ceil(ft/aT):0;
       const tip=`PS del día (día + noche) ${fmt(ps)} t − real día ${fmt(rD)} t − real noche ${fmt(rN)} t. Viajes = toneladas que faltan ÷ ${fmt(aT,1)} t/v (${RD.ts.length?'promedio de la guardia día':'40 t/v por defecto'}).${R.ruT?` Hay ${R.ruT} v en ruta.`:''}`;
-      h+=`<div class="lb lc" style="--lc:#e5484d" title="${esc(tip)}"><span>Viajes faltan · PS día</span><b>${ft>0?v+' v':'0 v'}</b></div>`;
-      h+=`<div class="lb lc" style="--lc:#f5840c" title="${esc(tip)}"><span>Ton faltan · PS día</span><b>${ft>0?fmt(ft)+' t':'+'+fmt(-ft)+' t'}</b></div>`; } }
+      h+=`<div class="lb" title="${esc(tip)}"><span>Viajes faltan · PS día</span><b>${ft>0?v+' v':'0 v'}</b></div>`;
+      h+=`<div class="lb" title="${esc(tip)}"><span>Ton faltan · PS día</span><b>${ft>0?fmt(ft)+' t':'+'+fmt(-ft)+' t'}</b></div>`; } }
   const L=(ST.d.lab||{})[R.d]||{}, cols=['#1aa3d9','#6b3fd4','#e6b800'];
-  LABG.forEach(([g,nm],i)=>{ const o=L[g]||{}, f=o.fi&&(o.fi.zn!=null||o.fi.pb!=null)?o.fi:null, a=o.av&&(o.av.zn!=null||o.av.pb!=null)?o.av:null, x=f||a;
-    const tip=`MINLAB guardia ${nm}${a?` · avance Zn ${fmt(a.zn,2)} % Pb ${fmt(a.pb,2)} %`:''}${f?` · final Zn ${fmt(f.zn,2)} % Pb ${fmt(f.pb,2)} %`:''}${x?'':' · sin datos (Ingreso de datos → MINLAB)'}`;
-    h+=`<div class="lb lc" style="--lc:${cols[i]}" title="${esc(tip)}"><span>MINLAB ${nm}${x?` · ${f?'final':'avance'}`:''}</span><b>${x?`Zn ${x.zn!=null?fmt(x.zn,2):'—'} · Pb ${x.pb!=null?fmt(x.pb,2):'—'}`:'—'}</b></div>`; });
+  LABG.forEach(([g,nm,gn],i)=>{ const o=L[g]||{}, f=o.fi&&(o.fi.zn!=null||o.fi.pb!=null)?o.fi:null, a=o.av&&(o.av.zn!=null||o.av.pb!=null)?o.av:null, x=f||a;
+    const tip=`MINLAB ${gn} (${nm})${a?` · avance Zn ${fmt(a.zn,2)} % Pb ${fmt(a.pb,2)} %`:''}${f?` · final Zn ${fmt(f.zn,2)} % Pb ${fmt(f.pb,2)} %`:''}${x?'':' · sin datos (Ingreso de datos → MINLAB)'}`;
+    h+=`<div class="lb" title="${esc(tip)}"><span>MINLAB - ${gn}${x?` · ${f?'final':'avance'}`:''}</span><b>${x?`Zn ${x.zn!=null?fmt(x.zn,2):'—'} · Pb ${x.pb!=null?fmt(x.pb,2):'—'}`:'—'}</b></div>`; });
   return h; }
 // ampliar la tabla de reparto en una ventana
 function repBig(on){ const tab=$('#vTab'); if(!tab) return; let m=$('#repModal');
   if(on){ if(m) return; const ov=tab.parentElement.querySelector('.xov'); if(ov) ov.remove();
-    m=document.createElement('div'); m.id='repModal'; m.innerHTML=`<div class="card rmBox"><h3>Reparto de guardia · ${esc($('#vTitle').textContent.replace('Guardia ',''))}<button id="vRepClose" style="margin-left:auto;text-transform:none;letter-spacing:0;font-size:12px;padding:3px 10px" title="Cerrar (Esc o clic afuera)">✕ Cerrar</button></h3></div>`;
-    document.body.appendChild(m); const ph=document.createElement('div'); ph.id='vTabPh'; tab.before(ph); m.firstChild.appendChild(tab);
+    m=document.createElement('div'); m.id='repModal'; m.style.setProperty('--hdH',$('header').getBoundingClientRect().height+'px');
+    m.innerHTML=`<div class="card rmBox"><div id="rmTop"></div><h3>Reparto de guardia · ${esc($('#vTitle').textContent.replace('Guardia ',''))}<button id="vRepClose" style="margin-left:auto;text-transform:none;letter-spacing:0;font-size:12px;padding:3px 10px" title="Cerrar (Esc o clic afuera)">✕</button></h3></div>`;
+    document.body.appendChild(m); const lv=$('#vLive'), ph=document.createElement('div'); ph.id='vTabPh'; tab.before(ph); const pl=document.createElement('div'); pl.id='vLivePh'; lv.before(pl);
+    $('#rmTop').appendChild(lv); m.firstChild.appendChild(tab);
     m.addEventListener('mousedown',e=>{ if(e.target===m) repBig(false); }); $('#vRepClose').onclick=()=>repBig(false);
     renderVivo(); }
-  else { if(!m) return; const ov=m.querySelector('.xov'); if(ov) ov.remove(); const ph=$('#vTabPh'); if(ph) ph.replaceWith(tab); m.remove(); renderVivo(); } }
+  else { if(!m) return; const ov=m.querySelector('.xov'); if(ov) ov.remove(); const ph=$('#vTabPh'); if(ph) ph.replaceWith(tab); const pl=$('#vLivePh'); if(pl) pl.replaceWith($('#vLive')); m.remove(); renderVivo(); } }
+document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('#vRepBig')) repBig(true); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('#repModal')) repBig(false); });
 function renderVivo(){
   const R=compute(UI.d,UI.t), C=R.C, meta=n0(C.meta)/100||0.9;
