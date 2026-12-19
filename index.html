@@ -1011,7 +1011,7 @@ function liveExtra(R){ let h='';
     if(ps>0){ const RD=compute(R.d,'D'), rD=RD.tTot, rN=R.tTot, aT=RD.ts.length?rD/RD.ts.length:40, ft=ps-rD-rN, v=ft>0?Math.ceil(ft/aT):0;
       const tip=`PS del día (día + noche) ${fmt(ps)} t − real día ${fmt(rD)} t − real noche ${fmt(rN)} t. Viajes = toneladas que faltan ÷ ${fmt(aT,1)} t/v (${RD.ts.length?'promedio de la guardia día':'40 t/v por defecto'}).${R.ruT?` Hay ${R.ruT} v en ruta.`:''}`;
       h+=`<div class="lb" title="${esc(tip)}"><span>Ton faltan · PS</span><b>${ft>0?fmt(ft)+' t':'+'+fmt(-ft)+' t'}</b></div>`;
-      h+=`<div class="lb" title="${esc(tip)}"><span>Viajes faltan</span><b>${ft>0?v+' v':'0 v'}</b></div>`;
+      h+=`<div class="lb" title="${esc(tip)}"><span>Viajes faltan</span><b>${ft>0?v+' v':'0 v'}</b></div>`; } }
   const L=(ST.d.lab||{})[R.d]||{}, cols=['#1aa3d9','#6b3fd4','#e6b800'];
   LABG.forEach(([g,nm,gn],i)=>{ const o=L[g]||{}, f=o.fi&&(o.fi.zn!=null||o.fi.pb!=null)?o.fi:null, a=o.av&&(o.av.zn!=null||o.av.pb!=null)?o.av:null, x=f||a;
     const tip=`MINLAB ${gn} (${nm})${a?` · avance Zn ${fmt(a.zn,2)} % Pb ${fmt(a.pb,2)} %`:''}${f?` · final Zn ${fmt(f.zn,2)} % Pb ${fmt(f.pb,2)} %`:''}${x?'':' · sin datos (Ingreso de datos → MINLAB)'}`;
