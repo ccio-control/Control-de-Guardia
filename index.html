@@ -241,7 +241,7 @@ body.vivo #chipsRow{display:none}
 #repModal #vTab .ruta{width:calc(var(--fs)*3.2);height:calc(var(--fs)*1.45);font-size:calc(var(--fs)*.85)} #repModal #vTab .ruta.ley{width:calc(var(--fs)*3.4)}
 #repModal #vTab tr.grp td{font-size:calc(var(--fs)*.62)}
 #repModal #vTab{height:auto!important;flex:1 1 auto;min-height:0}
-#cardModal{position:fixed;inset:0;z-index:900;background:rgba(15,20,25,.6);display:flex;align-items:center;justify-content:center;padding:calc(var(--hdH,52px) + 12px) 22px 22px}
+#cardModal{position:fixed;inset:0;z-index:900;overflow:auto;background:rgba(15,20,25,.6);display:flex;align-items:center;justify-content:center;padding:calc(var(--hdH,52px) + 12px) 22px 22px}
 #cardModal>.card{margin:0;height:auto!important;max-height:none!important;box-shadow:0 12px 40px rgba(0,0,0,.35);border-radius:12px;transform-origin:center}
 #labTab input{width:80px;text-align:center}
 #vTabNote{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:16px}
@@ -376,8 +376,8 @@ details.card>summary{cursor:pointer;list-style:none;display:flex;align-items:cen
 
   <div class="vbot" id="vBot">
     <div class="vleft">
-    <div class="card" id="vPreCard" style="display:flex;flex-direction:column;min-height:0"><h3><span id="vPreTitle">Proyección</span> <span class="help" title="Turno día: programa la guardia noche del mismo día y ve si con lo proyectado del día se cumple la meta. Turno noche: programa la guardia día del día siguiente. Siempre aparecen las labores con plan semanal en ese turno; con [+] agregas labores fuera del plan (extracción extra). Prog. turno y Observación se guardan solos; en Ingreso ② puedes traerlos al programa.">?</span><span id="vPreLbl" class="tag" style="text-transform:none;letter-spacing:0"></span><button id="vPreAdd" class="xbtn" title="Agregar labores fuera del plan semanal" style="width:20px;height:20px;font-size:14px">+</button><button id="vPreBig" title="Ampliar (Esc o clic afuera para cerrar)" style="margin-left:auto;text-transform:none;letter-spacing:0;font-size:13px;line-height:1;padding:2px 7px">⛶</button></h3><div id="vCierre" style="flex:1;min-height:0;display:flex;flex-direction:column"></div></div>
-    <div class="card" id="vAlCard" style="display:flex;flex-direction:column;min-height:0"><h3>Adherencia plan semanal ayer <span class="help" title="Labores del plan semanal del día anterior (día + noche, ya cerrado) que no cumplieron su tonelaje. Las que quedaron por debajo del 70 % piden causa y observación; las de 70 % o más se ven con «Ton incompleto» y no piden causa.">?</span><span id="vAlDay" class="tag" style="text-transform:none;letter-spacing:0;font-weight:500"></span><span id="vAlCnt" class="txtc" style="text-transform:none;letter-spacing:0;font-weight:400"></span><button id="vAlXls" title="Descarga un Excel con la misma plantilla de la hoja «Comentarios» del Control de Adherencia (día anterior), para copiar y pegar" style="margin-left:auto;text-transform:none;letter-spacing:0;font-size:12px;padding:3px 10px;font-weight:500">Excel comentarios</button><button id="vAlInc" title="Mostrar también las labores que llegaron al 70 % o más pero no completaron su plan semanal (no piden causa)" style="text-transform:none;letter-spacing:0;font-size:12px;padding:3px 10px;font-weight:500"></button></h3><div id="vAlert" style="flex:1;min-height:0;overflow:auto"></div></div>
+    <div class="card" id="vPreCard" style="display:flex;flex-direction:column;min-height:0"><h3><span id="vPreTitle">Proyección</span> <span class="help" title="Turno día: programa la guardia noche del mismo día y ve si con lo proyectado del día se cumple la meta. Turno noche: programa la guardia día del día siguiente. Siempre aparecen las labores con plan semanal en ese turno; con [+] agregas labores fuera del plan (extracción extra). Prog. turno y Observación se guardan solos; en Ingreso ② puedes traerlos al programa.">?</span><span id="vPreLbl" class="tag" style="text-transform:none;letter-spacing:0"></span><button id="vPreAdd" class="xbtn" title="Agregar labores fuera del plan semanal" style="width:20px;height:20px;font-size:14px">+</button><button id="vPreBig" class="cbig" data-card="#vPreCard" title="Ampliar (Esc o clic afuera para cerrar)" style="margin-left:auto;text-transform:none;letter-spacing:0;font-size:13px;line-height:1;padding:2px 7px">⛶</button></h3><div id="vCierre" style="flex:1;min-height:0;display:flex;flex-direction:column"></div></div>
+    <div class="card" id="vAlCard" style="display:flex;flex-direction:column;min-height:0"><h3>Adherencia plan semanal ayer <span class="help" title="Labores del plan semanal del día anterior (día + noche, ya cerrado) que no cumplieron su tonelaje. Las que quedaron por debajo del 70 % piden causa y observación; las de 70 % o más se ven con «Ton incompleto» y no piden causa.">?</span><span id="vAlDay" class="tag" style="text-transform:none;letter-spacing:0;font-weight:500"></span><span id="vAlCnt" class="txtc" style="text-transform:none;letter-spacing:0;font-weight:400"></span><button id="vAlXls" title="Descarga un Excel con la misma plantilla de la hoja «Comentarios» del Control de Adherencia (día anterior), para copiar y pegar" style="margin-left:auto;text-transform:none;letter-spacing:0;font-size:12px;padding:3px 10px;font-weight:500">Excel comentarios</button><button id="vAlInc" title="Mostrar también las labores que llegaron al 70 % o más pero no completaron su plan semanal (no piden causa)" style="text-transform:none;letter-spacing:0;font-size:12px;padding:3px 10px;font-weight:500"></button><button class="cbig" data-card="#vAlCard" title="Ampliar (Esc o clic afuera para cerrar)" style="text-transform:none;letter-spacing:0;font-size:13px;line-height:1;padding:2px 7px">⛶</button></h3><div id="vAlert" style="flex:1;min-height:0;overflow:auto"></div></div>
     </div>
     <div class="card" style="display:flex;flex-direction:column;min-height:0"><h3>Cumplimiento del plan semanal <span class="help" title="Todas las labores del plan semanal con lo planificado para este día (día y noche). En «Cumplimiento» escribe lo que pasó en la guardia: OK, RH, PARALIZADO, DESMONTE, LÍMITE… Se guarda por guardia.">?</span><span id="vCumLbl" class="tag" style="text-transform:none;letter-spacing:0"></span><button id="vCumXls" title="Descarga el plan semanal de esta semana en su formato, con los comentarios de cumplimiento escritos aquí (día y noche de cada día)" style="margin-left:auto;text-transform:none;letter-spacing:0;font-size:12px;padding:3px 10px;font-weight:500">Descargar Excel</button></h3><div id="vCum" class="tw" style="flex:1;min-height:0;max-height:none"></div></div>
   </div>
@@ -1029,16 +1029,16 @@ function repBig(on){ const tab=$('#vTab'); if(!tab) return; let m=$('#repModal')
     m.addEventListener('mousedown',e=>{ if(e.target===m) repBig(false); }); $('#vRepClose').onclick=()=>repBig(false);
     renderVivo(); }
   else { if(!m) return; const ov=m.querySelector('.xov'); if(ov) ov.remove(); const ph=$('#vTabPh'); if(ph) ph.replaceWith(tab); const pl=$('#vLivePh'); if(pl) pl.replaceWith($('#vLive')); m.remove(); renderVivo(); } }
-document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('#vRepBig')) repBig(true); if(e.target.closest&&e.target.closest('#vPreBig')) cardBig('#vPreCard',!$('#cardModal')); });
+document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('#vRepBig')) repBig(true); { const cb=e.target.closest&&e.target.closest('.cbig'); if(cb) cardBig(cb.dataset.card,!$('#cardModal')); } });
 // ampliar una tarjeta completa (misma idea que la tabla de reparto): se mueve a una ventana y se escala en proporción
 function cardBig(sel,on){ let m=$('#cardModal');
   if(on){ if(m) return; const c=$(sel); if(!c) return; const r=c.getBoundingClientRect();
     m=document.createElement('div'); m.id='cardModal'; m.dataset.sel=sel; m.style.setProperty('--hdH',$('header').getBoundingClientRect().height+'px');
     const ph=document.createElement('div'); ph.id='cardPh'; ph.style.cssText=`width:${r.width}px;height:${r.height}px`; c.before(ph);
     (c.closest('section')||document.body).appendChild(m); m.appendChild(c); c.style.width=r.width+'px';
-    const b=$('#vPreBig'); if(b) b.textContent='✕';
+    $$(sel+' .cbig').forEach(b=>b.textContent='✕');
     m.addEventListener('mousedown',e=>{ if(e.target===m) cardBig(sel,false); }); cardFit(); }
-  else { if(!m) return; const c=m.firstElementChild, ph=$('#cardPh'); c.style.zoom=''; c.style.width=''; if(ph) ph.replaceWith(c); m.remove(); const b=$('#vPreBig'); if(b) b.textContent='⛶'; scheduleRender(); } }
+  else { if(!m) return; const c=m.firstElementChild, ph=$('#cardPh'); c.style.zoom=''; c.style.width=''; if(ph) ph.replaceWith(c); m.remove(); $$(sel+' .cbig').forEach(b=>b.textContent='⛶'); scheduleRender(); } }
 function cardFit(){ const m=$('#cardModal'); if(!m) return; const c=m.firstElementChild; c.style.zoom=1;
   const cs=getComputedStyle(m), W=m.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight), H=m.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
   c.style.zoom=Math.max(1,Math.min(W/c.offsetWidth,H/c.offsetHeight)).toFixed(3); }
@@ -1343,8 +1343,8 @@ function yestLabs(d){ // labores del plan semanal del día d (día + noche) que 
 function renderAlertas(R){
   const d=addD(R.d,-1), Y=yestLabs(d), el=$('#vAlert'), meta=(n0(CFG().meta)||90)/100;
   { const t=$('#vAlDay'); if(t) t.textContent=dLbl(d).replace(/\/\d{4}$/,'')+(Y&&isFinite(Y.adh)?' · '+pct(Y.adh):''); if(t&&Y&&isFinite(Y.adh)) t.style.color=Y.adh>=meta?'var(--good)':'var(--crit)'; }
-  const LA=Y?Y.L:[], nI=LA.filter(x=>x.inc).length, L=LA.filter(x=>UI.alInc||!x.inc);
-  const bt=$('#vAlInc'); if(bt){ bt.textContent=`Ton incompleto (${nI})`; bt.classList.toggle('on',!!UI.alInc); bt.style.display=nI?'':'none'; bt.onclick=()=>{ UI.alInc=!UI.alInc; lset('ccio5-alInc',UI.alInc); renderAlertas(R); }; }
+  UI.alInc=false; const LA=Y?Y.L:[], nI=LA.filter(x=>x.inc).length, L=LA.filter(x=>!x.inc);
+  const bt=$('#vAlInc'); if(bt){ bt.textContent=`Ton incompleto (${nI})`; bt.classList.toggle('on',!!UI.alInc); bt.style.display='none'; bt.onclick=()=>{ UI.alInc=!UI.alInc; lset('ccio5-alInc',UI.alInc); renderAlertas(R); }; }
   { const c=$('#vAlCnt'); if(c) c.textContent=''; }
   { const xb=$('#vAlXls'); if(xb){ xb.style.display=Y?'':'none'; xb.onclick=async()=>{ xb.disabled=true; const o=xb.textContent; xb.textContent='Generando…'; try{ await exportComXls(d); } finally{ xb.disabled=false; xb.textContent=o; } }; } }
   if(el.contains(document.activeElement)&&/INPUT|SELECT/.test(document.activeElement.tagName)) return;
@@ -1693,7 +1693,11 @@ function renderDia(R){
   $('#vDKpi').innerHTML=k.join('');
   // barras del día completo 07:00 → 07:00
   const BK=UI.bucket, nb=1440/BK, v=new Array(nb).fill(0), c=new Array(nb).fill(0);
-  for(const [X,off] of [[A,0],[B,720]]) for(const x of X.ts){ const i=Math.min(nb-1,Math.max(0,Math.floor((x.m-X.s0+off)/BK))); v[i]+=x.tms; c[i]++; }
+  const lb=Array.from({length:nb},()=>({}));
+  for(const [X,off] of [[A,0],[B,720]]){ const rb=Object.fromEntries(X.rows.map(r=>[r.lab,r]));
+    for(const x of X.ts){ const i=Math.min(nb-1,Math.max(0,Math.floor((x.m-X.s0+off)/BK))); v[i]+=x.tms; c[i]++; const r=rb[x.lab], o=lb[i][x.lab]=lb[i][x.lab]||{t:0,w:0,z:0,p:0}; o.t+=x.tms; if(r&&r.azn>0){ o.w+=x.tms; o.z+=x.tms*r.azn; o.p+=x.tms*(r.apb||0); } } }
+  const dLabs=i=>{ const e=Object.entries(lb[i]).sort((a,b)=>b[1].t-a[1].t), out=[]; for(let k=0;k<e.length;k+=3) out.push((k?'   ':'Labores: ')+e.slice(k,k+3).map(([l,o])=>`${l} ${fmt(o.t)} t`).join(' · ')); return out; };
+  const dLey=i=>{ let w=0,z=0,p=0; for(let j=0;j<=i;j++) for(const o of Object.values(lb[j])){ w+=o.w; z+=o.z; p+=o.p; } return w?`Ley acum.: Zn ${fmt(z/w,2)} % · Pb ${fmt(p/w,2)} %`:'Ley acum.: sin ley (falta Niton/prog/PS)'; };
   const idx=[...Array(nb).keys()].filter(i=>v[i]>0), lab=idx.map(i=>hhmm(A.s0+i*BK)), vals=idx.map(i=>v[i]), night=idx.map(i=>i*BK>=720);
   let ac=0; const acc=vals.map(x=>ac+=x), s1=css('--c1'), dk=css('--tx'), nc='#8f969b';
   $('#bucketLbl2').textContent=BK===60?'hora':'media hora'; $$('#bucketSeg2 button').forEach(b=>{ b.classList.toggle('on',+b.dataset.v===BK); b.onclick=()=>{ UI.bucket=+b.dataset.v; renderVivo(); }; });
@@ -1704,7 +1708,7 @@ function renderDia(R){
     {type:'line',label:'Acumulado',data:acc,borderColor:dk,backgroundColor:dk,borderWidth:2,pointRadius:2.5,tension:0.25,yAxisID:'y2',order:1}]},
     options:{scales:{x:{grid:false,ticks:{autoSkip:false,maxRotation:lab.length>30?45:0,font:{size:lab.length>26?9.5:11}}},y:{beginAtZero:true,title:{display:true,text:'TMS por '+(BK===60?'hora':'30 min')}},
       y2:{position:'right',beginAtZero:true,grid:false,title:{display:true,text:'TMS acumulado'},suggestedMax:ac*1.08}},layout:{padding:{top:16}},
-      plugins:{tooltip:{callbacks:{label:q=>q.datasetIndex===0?`${fmt(q.parsed.y)} t · ${c[idx[q.dataIndex]]} viajes`:`Acumulado: ${fmt(q.parsed.y)} t`}}}},
+      plugins:{tooltip:{itemSort:(a,b)=>b.datasetIndex-a.datasetIndex,callbacks:{label:q=>{ const i=idx[q.dataIndex]; return q.datasetIndex===0?[`En el intervalo: ${fmt(q.parsed.y)} t · ${c[i]} viajes`,...dLabs(i)]:[`Acumulado: ${fmt(q.parsed.y)} t`,dLey(i)]; }}}}},
     plugins:[{id:'vals2',afterDatasetsDraw(ch){ const {ctx,chartArea:ca}=ch, m=ch.getDatasetMeta(0); ctx.save(); ctx.fillStyle=css('--tx2'); ctx.font='10px "IBM Plex Mono",monospace'; ctx.textAlign='center';
       m.data.forEach((b,i)=>ctx.fillText(fmt(vals[i]),b.x,b.y-4));
       if(cut>0){ const x=(m.data[cut-1].x+m.data[cut].x)/2; ctx.strokeStyle=css('--mut'); ctx.setLineDash([4,4]); ctx.beginPath(); ctx.moveTo(x,ca.top); ctx.lineTo(x,ca.bottom); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle=css('--tx2'); ctx.font='600 10.5px "IBM Plex Sans",sans-serif'; ctx.textAlign='left'; ctx.fillText('NOCHE',x+5,ca.top+2); ctx.textAlign='right'; ctx.fillText('DÍA',x-5,ca.top+2); }
