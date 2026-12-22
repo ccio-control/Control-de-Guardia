@@ -512,7 +512,7 @@ html.mob .vrow .chart{min-height:260px!important}
   <div class="card" id="cardLab"><h3><span class="step">L</span>Leyes MINLAB — laboratorio, 3 guardias por día</h3>
     <div class="tw"><table id="labTab" class="grid"><thead><tr><th>Guardia lab</th><th class="n">Avance %Zn</th><th class="n">Avance %Pb</th><th class="n">Final %Zn</th><th class="n">Final %Pb</th><th>Actualizado</th></tr></thead><tbody></tbody></table></div>
     <div class="bar" style="margin-top:8px"><button class="pri" id="labSave">Guardar leyes</button><span class="msg" id="labMsg"></span></div>
-    <div class="note">Fecha = la de arriba. 23–07 es la guardia que empieza a las 23:00 de esa fecha y termina a las 07:00 del día siguiente. Pon el avance cuando llegue; cuando pongas el final, la tarjeta de «Guardia en vivo» muestra el final.</div>
+    <div class="note">Fecha = la de arriba. Primera guardia = 23–07 (empieza a las 23:00 del día anterior y termina a las 07:00 de esta fecha) · Segunda = 07–15 · Tercera = 15–23. Pon el avance cuando llegue; cuando pongas el final, la tarjeta de «Guardia en vivo» muestra el final.</div>
   </div>
   <div class="spacer"></div>
 
@@ -1036,7 +1036,7 @@ function kpiB(l,v,c,real,target,status){ const [a,b]=bm(real,target); return kpi
 function kpi(l,v,c,meter,mark,status){ let m=''; if(meter!=null&&isFinite(meter)) m=`<div class="meter"><i style="width:${Math.min(100,meter*100)}%"></i>${mark!=null?`<b style="left:${Math.min(100,mark*100)}%"></b>`:''}</div>`;
   return `<div class="card kpi"><div class="l">${l}</div><div class="v">${v}${status?` <span style="font-size:11px;font-family:'IBM Plex Sans',system-ui,sans-serif">${status}</span>`:''}</div><div class="c" title="${esc(String(c||'').replace(/<[^>]+>/g,''))}">${c||''}</div>${m}</div>`; }
 // tarjetas extra de cabecera: faltante del día según PS (solo noche) y leyes MINLAB
-const LABG=[['g1','07–15','Primera guardia'],['g2','15–23','Segunda guardia'],['g3','23–07','Tercera guardia']];
+const LABG=[['g3','23–07','Primera guardia'],['g1','07–15','Segunda guardia'],['g2','15–23','Tercera guardia']];
 function liveExtra(R){ let h='';
   if(R.t==='N'){ const P=psShift(R.d,'D')||{}; let ps=0; for(const p of Object.values(P)) ps+=n0(p.tD)+n0(p.tN);
     if(ps>0){ const RD=compute(R.d,'D'), rD=RD.tTot, rN=R.tTot, aT=RD.ts.length?rD/RD.ts.length:40, ft=ps-rD-rN, v=ft>0?Math.ceil(ft/aT):0;
@@ -1088,12 +1088,11 @@ function renderVivo(){
   const k=[];
   const zr=R.hasNit?R.nzn:R.azn, br=R.hasNit?R.npb:R.apb;
   const rz=RZ(), rp=RP(), fzP=R.tp*R.pzn/100*rz, fzR=R.tTot*zr/100*rz, fbP=R.tp*R.ppb/100*rp, fbR=R.tTot*br/100*rp, fzS=R.psT*R.pszn/100*rz, fbS=R.psT*R.pspb/100*rp;
-  const cS=R.psT?R.tTot/R.psT:NaN, vs=(r,p,s,d)=>`<span title="vs prog ${pct(p?r/p:NaN)} · vs PS ${pct(s?r/s:NaN)}">prog <b>${fmt(p,d)} t</b> · PS <b>${fmt(s,d)} t</b></span>`, rit=x=>R.isCur&&elapsed>0?x/elapsed:x;
+  const cS=R.psT?R.tTot/R.psT:NaN, vs=(r,p,s,d)=>`<span title="vs PS ${pct(s?r/s:NaN)}">PS <b>${fmt(s,d)} t</b> · ${pct(s?r/s:NaN)}</span>`, rit=x=>R.isCur&&elapsed>0?x/elapsed:x;
   k.push(kpiB('Ton balanza',fmt(R.tTot)+'<small>t</small>',vs(R.tTot,R.tp,R.psT,0),R.tTot,R.psT,stH(rit(cS),0.97,0.88,R.isCur?(cS>=elapsed*0.97?'En ritmo':'Atrasado'):undefined)));
-  k.push(kpiB('Viajes',`${R.vrT}<small>/ ${fmt(R.vpT,0)}</small>`,`ruta ${R.ruT} · faltan ${fmt(R.faltaT,0)}`,R.vrT,R.vpT));
-  k.push(kpi('%Adh. prog. guardia',pct(R.adhProg),'min(real, prog) por labor',R.adhProg,meta,stH(R.adhProg,meta,0.75)));
+  { const vPS=R.psT/(n0(CFG().tv)||38); k.push(kpiB('Viajes',`${R.vrT}<small>/ ${fmt(vPS,0)}</small>`,`ruta ${R.ruT} · faltan PS ${fmt(Math.max(0,Math.round(vPS)-R.vrT-n0(R.ruT)),0)}`,R.vrT,vPS)); }
   k.push(kpi('%Adh. plan semanal',pct(R.adhPS),`plan sem. turno ${fmt(R.psT)} t`,R.adhPS,meta,stH(R.adhPS,meta,0.75)));
-  const lv=(r,p,s)=>`prog <b>${fmt(p,2)}</b> · PS <b>${fmt(s,2)}</b>`;
+  const lv=(r,p,s)=>`PS <b>${fmt(s,2)}</b>`;
   k.push(kpi(R.hasNit?'%Zn Niton':'%Zn actual',fmt(zr,2)+'<small>%</small>',lv(zr,R.pzn,R.pszn),null,null,stH(R.pszn?zr/R.pszn:NaN,0.98,0.92)));
   k.push(kpi(R.hasNit?'%Pb Niton':'%Pb actual',fmt(br,2)+'<small>%</small>',lv(br,R.ppb,R.pspb),null,null,stH(R.pspb?br/R.pspb:NaN,0.98,0.92)));
   k.push(kpiB('Finos Zn',fmt(fzR,1)+'<small>t</small>',vs(fzR,fzP,fzS,1),fzR,fzS,stH(fzS?rit(fzR/fzS):NaN,0.97,0.88)));
@@ -1108,14 +1107,14 @@ function renderVivo(){
   const line=r=>{ const c=r.pt?r.tr/r.pt:NaN;
     return `<tr><td title="${esc([r.geo,r.obs].filter(Boolean).join(' — '))}"><b>${esc(r.lab)}</b>${r.obs?` <span class="tag" title="${esc(r.obs)}">obs</span>`:''}${r.xl?` <span class="tag" title="Agregada con [+]">extra</span>${r.vr?'':` <span class="x xdel" data-lab="${esc(r.lab)}" title="Quitar" style="cursor:pointer">✕</span>`}`:''}</td><td class="n">${r.isP?fmt(r.vp,r.vp%1?1:0):(r.xl&&r.faltaMan?fmt(r.vr+r.ru+r.falta):'—')}</td><td class="n">${r.isP?fmt(r.pt):(r.xl&&r.faltaMan?fmt((r.vr+r.ru+r.falta)*R.tv):'—')}</td>${r.isP?`<td class="n">${fmt(r.pzn,2)}</td><td class="n">${fmt(r.ppb,2)}</td>`:`<td class="n"><input class="ruta ley" data-k="zn" data-lab="${esc(r.lab)}" value="${isFinite(r.pzn)?r.pzn:''}" inputmode="decimal" placeholder="—" title="Ley %Zn para esta labor no programada"></td><td class="n"><input class="ruta ley" data-k="pb" data-lab="${esc(r.lab)}" value="${isFinite(r.ppb)?r.ppb:''}" inputmode="decimal" placeholder="—" title="Ley %Pb para esta labor no programada"></td>`}
     <td class="n">${r.vr}</td>${SR?`<td class="n"><input class="ruta" data-lab="${esc(r.lab)}" value="${r.ru||''}" inputmode="numeric" ${R.cut>=720&&!R.isCur?'title="Guardia cerrada"':''}></td><td class="n" style="white-space:nowrap"><input class="ruta" data-f="1" data-lab="${esc(r.lab)}" value="${r.faltaMan?r.falta:''}" placeholder="${fmt(r.faltaCalc,0)}" inputmode="numeric" title="Calculado: ${fmt(r.faltaCalc,1)} viajes (prog − balanza − ruta). Escribe otro valor si sabes que saldrán más o menos; bórralo para volver al cálculo." style="${r.faltaMan?'border-color:var(--acc);font-weight:600':''}"></td>`:''}
-    <td class="n">${fmt(r.tr)}</td>${XP?`<td class="n xcol">${fmt(pyP(r))}</td>`:''}<td class="n ${r.isP&&r.pt>0?(r.tr/r.pt>=0.95?'up':'dn'):''}">${r.isP&&r.pt>0?pct(r.tr/r.pt):'—'}</td>
+    <td class="n">${fmt(r.tr)}</td>${XP?`<td class="n xcol">${fmt(pyP(r))}</td>`:''}<td class="n ${r.isP&&r.pt>0?(r.tr/r.pt>=0.85?'up':'dn'):''}">${r.isP&&r.pt>0?pct(r.tr/r.pt):'—'}</td>
     <td class="n">${r.src?fmt(r.azn,2)+` <span class="tag">${r.src}</span>`:'—'}</td><td class="n">${r.src?fmt(r.apb,2):'—'}</td>${XM?(()=>{ const o=EM[r.lab]; if(!o||!(o.tr>0)||!isFinite(o.mT)) return '<td class="n xcol">—</td><td class="n xcol">—</td>'; const v=o.mT*avT; return `<td class="n xcol">${fmt(o.nsr,0)}</td><td class="n xcol" style="font-weight:700;color:${v<0?'var(--neg)':o.st==='Ajustado'?'var(--serious)':'var(--pos)'}" title="Margen ${usd(o.mT,1)}/t × ${fmt(avT,1)} t/viaje · ${o.st}">${usd(v)}</td>`; })():''}
     <td class="n">${r.pst?fmt(r.pst):(r.pstxt?`<span class="txtc">${esc(r.pstxt)}</span>`:'—')}</td><td class="n ${r.pst?(Math.min(r.tr,r.pst)/r.pst>=mAd?'up':'dn'):''}">${r.pst?pct(Math.min(r.tr,r.pst)/r.pst):'—'}</td>${XA?`<td class="n xcol">${r.pst?pct(Math.min(pyA(r),r.pst)/r.pst):'—'}</td>`:''}
     <td class="num">${r.last!=null?hhmm(R.s0+r.last):'—'}</td></tr>`; };
   const subt=(lbl,a)=>{ const pt=a.reduce((s,r)=>s+r.pt,0), tr=a.reduce((s,r)=>s+r.tr,0), ps=a.reduce((s,r)=>s+r.pst,0);
     const wz=a.filter(r=>r.isP&&r.pzn>0), pw=wz.reduce((s,r)=>s+r.pt,0), zp=pw?wz.reduce((s,r)=>s+r.pt*r.pzn,0)/pw:NaN, bp=pw?wz.reduce((s,r)=>s+r.pt*r.ppb,0)/pw:NaN;
     const wa=a.filter(r=>r.tr>0&&r.src), ta=wa.reduce((s,r)=>s+r.tr,0), za=ta?wa.reduce((s,r)=>s+r.tr*r.azn,0)/ta:NaN, ba=ta?wa.reduce((s,r)=>s+r.tr*r.apb,0)/ta:NaN;
-    return `<tr class="sub"><td>${lbl}</td><td class="n">${fmt(pt/R.tv,(pt/R.tv)%1?1:0)}</td><td class="n">${fmt(pt)}</td><td class="n">${fmt(zp,2)}</td><td class="n">${fmt(bp,2)}</td><td class="n">${a.reduce((s,r)=>s+r.vr,0)}</td>${SR?`<td class="n">${a.reduce((s,r)=>s+r.ru,0)}</td><td class="n">${fmt(a.reduce((s,r)=>s+r.falta,0),0)}</td>`:''}<td class="n">${fmt(tr)}</td>${XP?`<td class="n xcol">${fmt(a.reduce((s,r)=>s+pyP(r),0))}</td>`:''}<td class="n ${pt?(tr/pt>=0.95?'up':'dn'):''}">${pt?pct(tr/pt):'—'}</td><td class="n">${fmt(za,2)}</td><td class="n">${fmt(ba,2)}</td>${XM?(()=>{ const os=a.map(r=>EM[r.lab]).filter(o=>o&&o.tr>0&&isFinite(o.mT)); const tt=os.reduce((s,o)=>s+o.tr,0); if(!tt) return '<td class="n xcol">—</td><td class="n xcol">—</td>'; const n=os.reduce((s,o)=>s+o.nsr*o.tr,0)/tt, m=os.reduce((s,o)=>s+o.mT*o.tr,0)/tt; return `<td class="n xcol">${fmt(n,0)}</td><td class="n xcol" style="color:${m<0?'var(--neg)':'inherit'}">${usd(m*avT)}</td>`; })():''}<td class="n">${fmt(ps)}</td><td class="n ${ps?(a.filter(r=>r.pst>0).reduce((s,r)=>s+Math.min(r.tr,r.pst),0)/ps>=mAd?'up':'dn'):''}">${ps?pct(a.filter(r=>r.pst>0).reduce((s,r)=>s+Math.min(r.tr,r.pst),0)/ps):'—'}</td>${XA?`<td class="n xcol">${ps?pct(a.filter(r=>r.pst>0).reduce((s,r)=>s+Math.min(pyA(r),r.pst),0)/ps):'—'}</td>`:''}<td></td></tr>`; };
+    return `<tr class="sub"><td>${lbl}</td><td class="n">${fmt(pt/R.tv,(pt/R.tv)%1?1:0)}</td><td class="n">${fmt(pt)}</td><td class="n">${fmt(zp,2)}</td><td class="n">${fmt(bp,2)}</td><td class="n">${a.reduce((s,r)=>s+r.vr,0)}</td>${SR?`<td class="n">${a.reduce((s,r)=>s+r.ru,0)}</td><td class="n">${fmt(a.reduce((s,r)=>s+r.falta,0),0)}</td>`:''}<td class="n">${fmt(tr)}</td>${XP?`<td class="n xcol">${fmt(a.reduce((s,r)=>s+pyP(r),0))}</td>`:''}<td class="n ${pt?(tr/pt>=0.85?'up':'dn'):''}">${pt?pct(tr/pt):'—'}</td><td class="n">${fmt(za,2)}</td><td class="n">${fmt(ba,2)}</td>${XM?(()=>{ const os=a.map(r=>EM[r.lab]).filter(o=>o&&o.tr>0&&isFinite(o.mT)); const tt=os.reduce((s,o)=>s+o.tr,0); if(!tt) return '<td class="n xcol">—</td><td class="n xcol">—</td>'; const n=os.reduce((s,o)=>s+o.nsr*o.tr,0)/tt, m=os.reduce((s,o)=>s+o.mT*o.tr,0)/tt; return `<td class="n xcol">${fmt(n,0)}</td><td class="n xcol" style="color:${m<0?'var(--neg)':'inherit'}">${usd(m*avT)}</td>`; })():''}<td class="n">${fmt(ps)}</td><td class="n ${ps?(a.filter(r=>r.pst>0).reduce((s,r)=>s+Math.min(r.tr,r.pst),0)/ps>=mAd?'up':'dn'):''}">${ps?pct(a.filter(r=>r.pst>0).reduce((s,r)=>s+Math.min(r.tr,r.pst),0)/ps):'—'}</td>${XA?`<td class="n xcol">${ps?pct(a.filter(r=>r.pst>0).reduce((s,r)=>s+Math.min(pyA(r),r.pst),0)/ps):'—'}</td>`:''}<td></td></tr>`; };
   const P=R.rows.filter(r=>r.isP), NP=R.rows.filter(r=>!r.isP&&(r.tr>0||r.ru>0||r.xl)), PSonly=R.rows.filter(r=>!r.isP&&!r.xl&&r.tr===0&&r.ru===0&&r.pst>0);
   const cg=`<colgroup><col style="width:11%">${'<col>'.repeat(SR?8:6)}${XP?'<col>':''}${'<col>'.repeat(5+(XM?2:0))}${XA?'<col>':''}<col style="width:5%"></colgroup>`;
   let h=`<table class="rep">${cg}<thead>${cols}</thead><tbody>`;
@@ -1206,7 +1205,7 @@ function fitBig(box){ const t=box&&box.querySelector('table'); if(!t) return; co
   const over=()=>[...t.querySelectorAll('td,th')].some(c=>c.scrollWidth>c.clientWidth+1)||t.scrollWidth>box.clientWidth+1;
   let fs=30; for(; fs>12; fs-=0.5){ set(fs,fs*0.3); if(t.offsetHeight<=H&&!over()) break; }
   const rows=t.querySelectorAll('tr').length, extra=H-t.offsetHeight; if(extra>2&&rows){ set(fs,Math.min(fs*0.3+extra/rows/2,fs*0.9)); if(t.offsetHeight>H) set(fs,fs*0.3); } }
-function fitTable(){ if($('#repModal')) fitBig($('#vTab')); else if(!document.documentElement.classList.contains('mob')) fitBox($('#vTab'),17,8,3); placeX(); const c=$('#vCT'); if(c) fitCT(c); }
+function fitTable(){ if($('#repModal')) fitBig($('#vTab')); else if(!document.documentElement.classList.contains('mob')) fitBox($('#vTab'),19,8,3); placeX(); const c=$('#vCT'); if(c) fitCT(c); }
 function fitDia(){ const blk=$('#vDBlock'), box=$('#vDia'), cb=$('#cDayBox'); if(!blk||!box||!cb) return;
   if(window.innerWidth<1050){ blk.style.removeProperty('--dH'); box.style.height=''; cb.style.height='260px'; return; }
   const hh=$('header').getBoundingClientRect().height, H=Math.max(560,window.innerHeight-hh-16);
@@ -1218,7 +1217,7 @@ function fitDia(){ const blk=$('#vDBlock'), box=$('#vDia'), cb=$('#cDayBox'); if
 function fitVivo(){ const el=$('#vFit'); if(!el) return; el.style.zoom=''; // vista fija: sin zoom; alturas solo dependen del tamaño de la ventana
   const vr=$('#v-vivo .vrow'), tab=$('#vTab'), card=tab&&tab.parentElement;
   if(vr&&card&&!$('#repModal')){ if(window.innerWidth>=1050){ const hh=$('header').getBoundingClientRect().height, vh=$('#v-vivo .vhead').getBoundingClientRect().height;
-      const avail=Math.max(600,window.innerHeight-hh-vh-8-8-10), rowH=Math.max(300,Math.round((avail-10)*0.46));
+      const avail=Math.max(600,window.innerHeight-hh-vh-8-8-10), rowH=Math.max(270,Math.round((avail-10)*0.40));
       vr.style.height=rowH+'px'; $('#vBot').style.setProperty('--bH',Math.max(480,window.innerHeight-hh-24)+'px'); const chrome=card.offsetHeight-tab.offsetHeight; tab.style.height=Math.max(200,avail-rowH-10-chrome)+'px'; $('#vKpi').style.height=(card.offsetHeight+10+rowH)+'px'; }
     else { vr.style.height='auto'; tab.style.height=''; $('#vKpi').style.height=''; } }
   fitTable(); placeX(); try{ charts.cHour&&charts.cHour.resize(); }catch(e){} }
@@ -1709,11 +1708,10 @@ function renderDia(R){
   const rz=RZ(), rp=RP(), psW=Object.entries(ps).reduce((a,[l,q])=>{ const t=q.tD+q.tN; if(t>0){ a.t+=t; a.z+=t*(q.zn||0); a.b+=t*(q.pb||0); } return a; },{t:0,z:0,b:0});
   const sz=psW.t?psW.z/psW.t:NaN, sb=psW.t?psW.b/psW.t:NaN;
   const meta2=metaDia(d).v||tps, fzP=tpt*pzn/100*rz, fzR=ttr*azn/100*rz, fbP=tpt*ppb/100*rp, fbR=ttr*apb/100*rp, fzS=tps*sz/100*rz, fbS=tps*sb/100*rp;
-  const vs=(r,p,q,dd)=>`<span title="vs prog ${pct(p?r/p:NaN)} · vs PS ${pct(q?r/q:NaN)}">prog <b>${fmt(p,dd)} t</b> · PS <b>${fmt(q,dd)} t</b></span>`, lv=(r,p,q)=>`prog <b>${fmt(p,2)}</b> · PS <b>${fmt(q,2)}</b>`;
+  const vs=(r,p,q,dd)=>`<span title="vs PS ${pct(q?r/q:NaN)}">PS <b>${fmt(q,dd)} t</b> · ${pct(q?r/q:NaN)}</span>`, lv=(r,p,q)=>`PS <b>${fmt(q,2)}</b>`;
   const k=[];
   k.push(kpiB('Ton balanza día',fmt(ttr)+'<small>t</small>',vs(ttr,tpt,tps,0),ttr,tps,stH(tps?ttr/tps:NaN,0.99,0.95)));
-  k.push(kpiB('Viajes día',`${S('vr')}<small>/ ${fmt(S('vp'),0)}</small>`,`D ${fmt(A.tTot)} t + N ${fmt(B.tTot)} t`,S('vr'),S('vp')));
-  k.push(kpi('%Adh. prog. guardia',pct(adhPG),'día + noche, min(real, prog)',adhPG,meta,stH(adhPG,meta,0.75)));
+  { const vPS=tps/(n0(CFG().tv)||38); k.push(kpiB('Viajes día',`${S('vr')}<small>/ ${fmt(vPS,0)}</small>`,`D ${fmt(A.tTot)} t + N ${fmt(B.tTot)} t`,S('vr'),vPS)); }
   k.push(kpi('%Adh. plan semanal',pct(adhPS),`plan sem. día ${fmt(tps)} t`,adhPS,meta,stH(adhPS,meta,0.75)));
   k.push(kpi('%Zn real',fmt(azn,2)+'<small>%</small>',lv(azn,pzn,sz),null,null,stH(sz?azn/sz:NaN,0.98,0.92)));
   k.push(kpi('%Pb real',fmt(apb,2)+'<small>%</small>',lv(apb,ppb,sb),null,null,stH(sb?apb/sb:NaN,0.98,0.92)));
