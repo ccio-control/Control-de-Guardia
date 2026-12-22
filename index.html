@@ -331,6 +331,23 @@ details.card>summary{cursor:pointer;list-style:none;display:flex;align-items:cen
 #store{font-size:0;gap:0;padding:5px}#store::before{width:9px;height:9px}
 .hsel{flex-wrap:nowrap}
 @media (max-width:1500px){.brand>div:last-child{display:none}}
+/* KPI y cabecera en vivo (escritorio): letras más grandes y contenido centrado en cada tarjeta */
+html:not(.mob) #vKpi .kpi{justify-content:center;padding:6px 14px 8px}
+html:not(.mob) #vKpi .kpi .l{font-size:12.5px;line-height:1.3}
+html:not(.mob) #vKpi .kpi .v{font-size:28px;line-height:1.2;margin:1px 0}
+html:not(.mob) #vKpi .kpi .v small{font-size:14px}
+html:not(.mob) #vKpi .kpi .c{font-size:14px;line-height:1.35}
+html:not(.mob) #vKpi .kpi .st{font-size:11.5px;margin-left:4px}
+html:not(.mob) #vKpi .kpi .meter{margin-top:9px;height:6px}
+html:not(.mob) #vDBlock #vDKpi .kpi{justify-content:center!important;padding:6px 14px 8px}
+html:not(.mob) #vDBlock #vDKpi .kpi .l{font-size:calc(var(--kf,1)*12px)}
+html:not(.mob) #vDBlock #vDKpi .kpi .v{font-size:calc(var(--kf,1)*28px)}
+html:not(.mob) #vDBlock #vDKpi .kpi .c{font-size:calc(var(--kf,1)*14px)}
+html:not(.mob) #vDBlock #vDKpi .kpi .st{font-size:11.5px;margin-left:4px}
+html:not(.mob) #vDBlock #vDKpi .kpi .meter{margin-top:9px;height:6px}
+html:not(.mob) .live .lb span{font-size:10.5px}
+html:not(.mob) .live .lb b{font-size:19px}
+html:not(.mob) .live .lb.now b{font-size:29px}
 /* ===== CELULAR (html.mob: pantallas de teléfono; la vista de escritorio no cambia) ===== */
 html.mob .hrow{flex-wrap:wrap;row-gap:6px}
 html.mob .hr{flex-wrap:wrap}
@@ -1032,6 +1049,7 @@ function chart(id,cfg){
 // ============================================================ VIVO
 // raya negra (meta) al 80% de la barra; si lo real pasa el máximo, la barra se estira y la raya retrocede
 const bm=(r,t)=>{ r=r||0; const M=t>0?Math.max(t/0.8,r*1.02):r*1.02; return [M>0?r/M:NaN, M>0&&t>0?t/M:null]; };
+const pcPS=x=>`<b style="color:${!isFinite(x)?'inherit':x>=0.95?'var(--good)':'var(--crit)'}">${pct(x)}</b>`; // % vs PS: verde ≥ 95 %, rojo < 95 %
 function kpiB(l,v,c,real,target,status){ const [a,b]=bm(real,target); return kpi(l,v,c,a,b,status); }
 function kpi(l,v,c,meter,mark,status){ let m=''; if(meter!=null&&isFinite(meter)) m=`<div class="meter"><i style="width:${Math.min(100,meter*100)}%"></i>${mark!=null?`<b style="left:${Math.min(100,mark*100)}%"></b>`:''}</div>`;
   return `<div class="card kpi"><div class="l">${l}</div><div class="v">${v}${status?` <span style="font-size:11px;font-family:'IBM Plex Sans',system-ui,sans-serif">${status}</span>`:''}</div><div class="c" title="${esc(String(c||'').replace(/<[^>]+>/g,''))}">${c||''}</div>${m}</div>`; }
@@ -1088,11 +1106,11 @@ function renderVivo(){
   const k=[];
   const zr=R.hasNit?R.nzn:R.azn, br=R.hasNit?R.npb:R.apb;
   const rz=RZ(), rp=RP(), fzP=R.tp*R.pzn/100*rz, fzR=R.tTot*zr/100*rz, fbP=R.tp*R.ppb/100*rp, fbR=R.tTot*br/100*rp, fzS=R.psT*R.pszn/100*rz, fbS=R.psT*R.pspb/100*rp;
-  const cS=R.psT?R.tTot/R.psT:NaN, vs=(r,p,s,d)=>`<span title="vs PS ${pct(s?r/s:NaN)}">PS <b>${fmt(s,d)} t</b> · ${pct(s?r/s:NaN)}</span>`, rit=x=>R.isCur&&elapsed>0?x/elapsed:x;
+  const cS=R.psT?R.tTot/R.psT:NaN, vs=(r,p,s,d)=>`<span title="vs PS ${pct(s?r/s:NaN)}">PS <b>${fmt(s,d)} t</b> | ${pcPS(s?r/s:NaN)}</span>`, rit=x=>R.isCur&&elapsed>0?x/elapsed:x;
   k.push(kpiB('Ton balanza',fmt(R.tTot)+'<small>t</small>',vs(R.tTot,R.tp,R.psT,0),R.tTot,R.psT,stH(rit(cS),0.97,0.88,R.isCur?(cS>=elapsed*0.97?'En ritmo':'Atrasado'):undefined)));
-  { const vPS=R.psT/(n0(CFG().tv)||38); k.push(kpiB('Viajes',`${R.vrT}<small>/ ${fmt(vPS,0)}</small>`,`ruta ${R.ruT} · faltan PS ${fmt(Math.max(0,Math.round(vPS)-R.vrT-n0(R.ruT)),0)}`,R.vrT,vPS)); }
+  { const vPS=R.psT/(n0(CFG().tv)||38); k.push(kpiB('Viajes',`${R.vrT}<small>/ ${fmt(vPS,0)}</small>`,`ruta ${R.ruT} | faltan PS ${fmt(Math.max(0,Math.round(vPS)-R.vrT-n0(R.ruT)),0)}`,R.vrT,vPS)); }
   k.push(kpi('%Adh. plan semanal',pct(R.adhPS),`plan sem. turno ${fmt(R.psT)} t`,R.adhPS,meta,stH(R.adhPS,meta,0.75)));
-  const lv=(r,p,s)=>`PS <b>${fmt(s,2)}</b>`;
+  const lv=(r,p,s)=>`PS <b>${fmt(s,2)}</b> | ${pcPS(s?r/s:NaN)}`;
   k.push(kpi(R.hasNit?'%Zn Niton':'%Zn actual',fmt(zr,2)+'<small>%</small>',lv(zr,R.pzn,R.pszn),null,null,stH(R.pszn?zr/R.pszn:NaN,0.98,0.92)));
   k.push(kpi(R.hasNit?'%Pb Niton':'%Pb actual',fmt(br,2)+'<small>%</small>',lv(br,R.ppb,R.pspb),null,null,stH(R.pspb?br/R.pspb:NaN,0.98,0.92)));
   k.push(kpiB('Finos Zn',fmt(fzR,1)+'<small>t</small>',vs(fzR,fzP,fzS,1),fzR,fzS,stH(fzS?rit(fzR/fzS):NaN,0.97,0.88)));
@@ -1217,7 +1235,7 @@ function fitDia(){ const blk=$('#vDBlock'), box=$('#vDia'), cb=$('#cDayBox'); if
 function fitVivo(){ const el=$('#vFit'); if(!el) return; el.style.zoom=''; // vista fija: sin zoom; alturas solo dependen del tamaño de la ventana
   const vr=$('#v-vivo .vrow'), tab=$('#vTab'), card=tab&&tab.parentElement;
   if(vr&&card&&!$('#repModal')){ if(window.innerWidth>=1050){ const hh=$('header').getBoundingClientRect().height, vh=$('#v-vivo .vhead').getBoundingClientRect().height;
-      const avail=Math.max(600,window.innerHeight-hh-vh-8-8-10), rowH=Math.max(270,Math.round((avail-10)*0.40));
+      const avail=Math.max(600,window.innerHeight-hh-vh-8-8-10), rowH=Math.max(270,Math.round((avail-10)*0.425));
       vr.style.height=rowH+'px'; $('#vBot').style.setProperty('--bH',Math.max(480,window.innerHeight-hh-24)+'px'); const chrome=card.offsetHeight-tab.offsetHeight; tab.style.height=Math.max(200,avail-rowH-10-chrome)+'px'; $('#vKpi').style.height=(card.offsetHeight+10+rowH)+'px'; }
     else { vr.style.height='auto'; tab.style.height=''; $('#vKpi').style.height=''; } }
   fitTable(); placeX(); try{ charts.cHour&&charts.cHour.resize(); }catch(e){} }
@@ -1708,10 +1726,10 @@ function renderDia(R){
   const rz=RZ(), rp=RP(), psW=Object.entries(ps).reduce((a,[l,q])=>{ const t=q.tD+q.tN; if(t>0){ a.t+=t; a.z+=t*(q.zn||0); a.b+=t*(q.pb||0); } return a; },{t:0,z:0,b:0});
   const sz=psW.t?psW.z/psW.t:NaN, sb=psW.t?psW.b/psW.t:NaN;
   const meta2=metaDia(d).v||tps, fzP=tpt*pzn/100*rz, fzR=ttr*azn/100*rz, fbP=tpt*ppb/100*rp, fbR=ttr*apb/100*rp, fzS=tps*sz/100*rz, fbS=tps*sb/100*rp;
-  const vs=(r,p,q,dd)=>`<span title="vs PS ${pct(q?r/q:NaN)}">PS <b>${fmt(q,dd)} t</b> · ${pct(q?r/q:NaN)}</span>`, lv=(r,p,q)=>`PS <b>${fmt(q,2)}</b>`;
+  const vs=(r,p,q,dd)=>`<span title="vs PS ${pct(q?r/q:NaN)}">PS <b>${fmt(q,dd)} t</b> | ${pcPS(q?r/q:NaN)}</span>`, lv=(r,p,q)=>`PS <b>${fmt(q,2)}</b> | ${pcPS(q?r/q:NaN)}`;
   const k=[];
   k.push(kpiB('Ton balanza día',fmt(ttr)+'<small>t</small>',vs(ttr,tpt,tps,0),ttr,tps,stH(tps?ttr/tps:NaN,0.99,0.95)));
-  { const vPS=tps/(n0(CFG().tv)||38); k.push(kpiB('Viajes día',`${S('vr')}<small>/ ${fmt(vPS,0)}</small>`,`D ${fmt(A.tTot)} t + N ${fmt(B.tTot)} t`,S('vr'),vPS)); }
+  { const vPS=tps/(n0(CFG().tv)||38); k.push(kpiB('Viajes día',`${S('vr')}<small>/ ${fmt(vPS,0)}</small>`,`D ${fmt(A.tTot)} t | N ${fmt(B.tTot)} t`,S('vr'),vPS)); }
   k.push(kpi('%Adh. plan semanal',pct(adhPS),`plan sem. día ${fmt(tps)} t`,adhPS,meta,stH(adhPS,meta,0.75)));
   k.push(kpi('%Zn real',fmt(azn,2)+'<small>%</small>',lv(azn,pzn,sz),null,null,stH(sz?azn/sz:NaN,0.98,0.92)));
   k.push(kpi('%Pb real',fmt(apb,2)+'<small>%</small>',lv(apb,ppb,sb),null,null,stH(sb?apb/sb:NaN,0.98,0.92)));
