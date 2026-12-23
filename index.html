@@ -679,7 +679,7 @@ async function initSupabase(cf){
   setStore('off','Conectando a Supabase…');
   try{ if(!(window.supabase&&window.supabase.createClient)) await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js'); }
   catch(e){ setStore('err','Supabase no cargó: mostrando copia local'); return; }
-  const T=cf.tabla||'ccio_docs', sb=window.supabase.createClient(cf.url,cf.key); ST.sb=sb;
+  const T=cf.tabla||'ccio_docs', sb=window.supabase.createClient(cf.url,cf.key,{auth:{storage:{getItem:k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } },setItem:(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} },removeItem:k=>{ try{ localStorage.removeItem(k); }catch(e){} }}}}); ST.sb=sb;   // la sesión se guarda desde la propia web (Edge bloquea el almacenamiento a scripts de CDN)
   const fetchAll=async()=>{ const all=[]; for(let from=0;;from+=1000){ const {data,error}=await sb.from(T).select('coll,id,data').range(from,from+999); if(error) throw error; all.push(...data); if(data.length<1000) break; } return all; };
   let pre=fetchAll(); pre.catch(()=>{});   // la descarga de datos empieza ya, en paralelo con la sesión y el rol (ahorra 1–2 s al abrir)
   // ---- acceso (mismo inicio de sesión que la Línea de Tiempo): visores con correo @trafigura.com, editores con contraseña
@@ -732,7 +732,7 @@ async function initSupabase(cf){
   let subs=0;
   sb.channel('ccio-'+T).on('postgres_changes',{event:'*',schema:'public',table:T},pl=>{
     const n=pl.new||{}, o=pl.old||{}; const c=n.coll||o.coll, id=n.id||o.id; if(!c||!ST.d[c]||PEND[c+'/'+id]!==undefined) return;
-    if(pl.eventType==='DELETE') delete ST.d[c][id]; else ST.d[c][id]=n.data;
+    if(pl.eventType==='DELETE'){ if(!(id in ST.d[c])) return; delete ST.d[c][id]; } else { if(JSON.stringify(ST.d[c][id])===JSON.stringify(n.data)) return; ST.d[c][id]=n.data; }   // el eco de lo que uno mismo guardó no vuelve a redibujar
     cacheLocal(); applyRemote(c); scheduleRender(true);
   }).subscribe(st=>{ if(st==='SUBSCRIBED'){ if(subs++>0) loadAll(); else if(!Object.keys(PEND).length&&!/Sin conexión|Supabase:/.test($('#store').textContent)) setStore('db',okTxt()); }
     else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED'){ if(!pendStatus()) setStore('err','Sin conexión: datos pueden estar desactualizados'); } });
@@ -1053,7 +1053,7 @@ function chart(id,cfg){
   if(charts[id]) charts[id].destroy();
   const mut=css('--mut'); Chart.defaults.font.family='"IBM Plex Sans",system-ui'; Chart.defaults.font.size=11; Chart.defaults.color=mut;
   const up=(cfg.options&&cfg.options.plugins)||{};
-  cfg.options=Object.assign({responsive:true,maintainAspectRatio:false,animation:{duration:200},interaction:{mode:'index',intersect:false}},cfg.options||{});
+  cfg.options=Object.assign({responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:'index',intersect:false}},cfg.options||{});
   cfg.options.plugins=Object.assign({},up,{legend:{display:false},tooltip:Object.assign({backgroundColor:css('--s3'),titleColor:css('--tx'),bodyColor:css('--tx2'),borderColor:css('--line'),borderWidth:1,padding:9,boxPadding:4},up.tooltip||{})});
   for(const s of Object.values(cfg.options.scales||{})){ Object.assign(s,{border:{display:false}}); s.ticks=Object.assign({color:mut,padding:5},s.ticks||{}); s.grid=s.grid===false?{display:false}:{color:css('--grid'),drawTicks:false}; }
   if(typeof Chart==='undefined') return; charts[id]=new Chart(document.getElementById(id),cfg);
@@ -1255,9 +1255,9 @@ function fitVivo(){ const el=$('#vFit'); if(!el) return; el.style.zoom=''; // vi
 window.addEventListener('resize',()=>{ clearTimeout(window.__fz); window.__fz=setTimeout(()=>{ if(UI.view==='vivo') renderVivo(); },200); });
 let rutaTimer=null, rutaDraft=null;
 function rutaChanged(inp){ const k=sk(UI.d,UI.t); if(!rutaDraft||rutaDraft.k!==k){ const cur=ST.d.ruta[k]||{}; rutaDraft={k,r:Object.assign({},cur.r||{}),f:Object.assign({},cur.f||{})}; }
-  if(inp.dataset.f){ const v=String(inp.value).trim(); if(v==='') delete rutaDraft.f[inp.dataset.lab]; else { const x=Math.max(0,Math.round(n0(v))); rutaDraft.f[inp.dataset.lab]=x; } clearTimeout(rutaTimer); rutaTimer=setTimeout(saveRuta,900); return; }
+  if(inp.dataset.f){ const v=String(inp.value).trim(); if(v==='') delete rutaDraft.f[inp.dataset.lab]; else { const x=Math.max(0,Math.round(n0(v))); rutaDraft.f[inp.dataset.lab]=x; } clearTimeout(rutaTimer); rutaTimer=setTimeout(saveRuta,350); return; }
   const v=Math.max(0,Math.round(n0(inp.value))); if(v) rutaDraft.r[inp.dataset.lab]=v; else delete rutaDraft.r[inp.dataset.lab];
-  clearTimeout(rutaTimer); rutaTimer=setTimeout(saveRuta,900); }
+  clearTimeout(rutaTimer); rutaTimer=setTimeout(saveRuta,350); }
 function saveRuta(){ rutaTimer=null; if(!rutaDraft) return; const {k,r,f}=rutaDraft; rutaDraft=null; put('ruta',k,Object.assign({},ST.d.ruta[k]||{},{r,f,at:Date.now()})).catch(()=>{}); }
 
 function cycleMed(R){ const byV={}; for(const x of R.ts){ (byV[x.veh]=byV[x.veh]||[]).push(x.m); } const cyc=[]; for(const a of Object.values(byV)) for(let i=1;i<a.length;i++){ const g=a[i]-a[i-1]; if(g>5&&g<240) cyc.push(g); }
