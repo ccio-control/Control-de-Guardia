@@ -610,7 +610,7 @@ const COLLS=['plan','prog','niton','ruta','bal','cfg','obs','dia','sost','pre','
 const ST={mode:'local', db:null, d:lget('ccio4-cache',{plan:{},prog:{},niton:{},ruta:{},bal:{},cfg:{},obs:{},dia:{},sost:{},pre:{},cum:{},snap:{}})};
 for(const c of COLLS) if(!ST.d[c]) ST.d[c]={};
 const chains={};
-let cacheT=null; function cacheLocal(){ clearTimeout(cacheT); cacheT=setTimeout(()=>lset('ccio4-cache',ST.d),1500); }   // copia local agrupada (no en cada cambio)
+let cacheT=null; function cacheLocal(){ clearTimeout(cacheT); cacheT=setTimeout(()=>{ cacheT=null; lset('ccio4-cache',ST.d); },1500); }   // copia local agrupada (no en cada cambio)
 window.addEventListener('pagehide',()=>{ if(cacheT){ clearTimeout(cacheT); lset('ccio4-cache',ST.d); } });
 const isNet=e=>!!e&&(e.code==='unavailable'||/fetch|network|timeout|load failed|aborted/i.test(String(e.code||e.message||e)));
 let PEND=lget('ccio-pend',{});   // cambios hechos sin conexión, por subir: {"coll/id": data | null(borrar)}
@@ -680,6 +680,8 @@ async function initSupabase(cf){
   try{ if(!(window.supabase&&window.supabase.createClient)) await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js'); }
   catch(e){ setStore('err','Supabase no cargó: mostrando copia local'); return; }
   const T=cf.tabla||'ccio_docs', sb=window.supabase.createClient(cf.url,cf.key); ST.sb=sb;
+  const fetchAll=async()=>{ const all=[]; for(let from=0;;from+=1000){ const {data,error}=await sb.from(T).select('coll,id,data').range(from,from+999); if(error) throw error; all.push(...data); if(data.length<1000) break; } return all; };
+  let pre=fetchAll(); pre.catch(()=>{});   // la descarga de datos empieza ya, en paralelo con la sesión y el rol (ahorra 1–2 s al abrir)
   // ---- acceso (mismo inicio de sesión que la Línea de Tiempo): visores con correo @trafigura.com, editores con contraseña
   ST.sbCf=cf; let session=null, eS=null; try{ const g=await sb.auth.getSession(); session=g.data&&g.data.session; eS=g.error; }catch(e){ eS=e; }
   let rol=null, email=null, offline=false; const cached=lget('ccio-auth',null);
@@ -697,7 +699,7 @@ async function initSupabase(cf){
   ST.mode='supabase';
   // carga completa (se reintenta sola si no hay conexión; mientras tanto se trabaja con la copia del navegador)
   let first=true;
-  const loadAll=async()=>{ const all=[]; try{ for(let from=0;;from+=1000){ const {data,error}=await sb.from(T).select('coll,id,data').range(from,from+999); if(error) throw error; all.push(...data); if(data.length<1000) break; } }
+  const loadAll=async()=>{ let all=[]; try{ const p=pre; pre=null; all=await (p||fetchAll()); }
       catch(e){ if(isNet(e)){ if(!pendStatus()) setStore('err','Sin conexión: datos pueden estar desactualizados'); return false; } setStore('err','Supabase: '+(e.message||e.code)); return false; }
     const hasLocal=COLLS.some(c=>Object.keys(ST.d[c]||{}).length);
     const migK='ccio-mig-'+cf.url, mig=first&&hasLocal&&AUTH.edit&&!lget(migK,false);
