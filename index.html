@@ -1211,13 +1211,20 @@ function bindRep(R,RK,RD){
 function fitBox(box,maxFs,minFs,margin){ // alto fijo: se ajusta la letra y el espacio de filas
   const t=box&&box.querySelector('table'); if(!t) return; const H=box.clientHeight-margin;
   const set=(fs,py)=>{ box.style.setProperty('--fs',fs+'px'); box.style.setProperty('--py',py.toFixed(1)+'px'); };
-  let ok=null;
-  outer: for(let fs=maxFs; fs>=minFs; fs-=0.25){ for(let py=fs*0.45; py>=1; py-=0.5){ set(fs,py); if(t.offsetHeight<=H){ ok=[fs,py]; break outer; } } }
+  { const rows0=t.rows.length, c=box.__fit; if(c&&c.H===H&&c.rows===rows0&&c.w===box.clientWidth){ set(c.fs,c.py); if(t.offsetHeight<=H&&H-t.offsetHeight<=c.slack+2){ box.style.overflowY='hidden'; return; } } }   // mismo tamaño y filas que la vez anterior: se reutiliza (1 medición)
+  // búsqueda binaria (mismo resultado que probar todas las combinaciones, con ~10 mediciones en vez de cientos)
+  const fits=(fs,py)=>{ set(fs,py); return t.offsetHeight<=H; };
+  const pys=fs=>{ const a=[]; for(let py=fs*0.45; py>=1; py-=0.5) a.push(py); return a; };   // de mayor a menor
+  const fss=[]; for(let fs=maxFs; fs>=minFs; fs-=0.25) fss.push(fs);
+  const fitsAny=fs=>{ const a=pys(fs); return a.length&&fits(fs,a[a.length-1]); };
+  let ok=null, lo=0, hi=fss.length-1, best=-1;
+  while(lo<=hi){ const m=(lo+hi)>>1; if(fitsAny(fss[m])){ best=m; hi=m-1; } else lo=m+1; }
+  if(best>=0){ const fs=fss[best], a=pys(fs); let l=0, h=a.length-1, bp=h; while(l<=h){ const m=(l+h)>>1; if(fits(fs,a[m])){ bp=m; h=m-1; } else l=m+1; } ok=[fs,a[bp]]; }
   if(!ok) ok=[minFs,1];
   set(ok[0],ok[1]);
   const rows=t.querySelectorAll('tr').length, extra=H-t.offsetHeight;
   if(extra>2&&rows){ set(ok[0],Math.min(ok[1]+extra/rows/2,ok[0]*1.1)); if(t.offsetHeight>H) set(ok[0],ok[1]); }
-  box.style.overflowY=t.offsetHeight>H+margin?'auto':'hidden';
+  { const th=t.offsetHeight; box.style.overflowY=th>H+margin?'auto':'hidden'; box.__fit=th<=H?{H,rows:t.rows.length,w:box.clientWidth,fs:parseFloat(box.style.getPropertyValue('--fs')),py:parseFloat(box.style.getPropertyValue('--py')),slack:H-th}:null; }
 }
 function placeX(sel){ if(!sel){ placeX('#vTab'); placeX('#vDia'); return; } const box=$(sel); if(!box) return; const card=box.parentElement, ov=card.querySelector('.xov'), t=box.querySelector('table'), h3=card.querySelector('h3'); if(!ov||!t) return;
   const na=ov.querySelector('#vRepAdd'); if(na){ const th=t.querySelector('th'), thd=t.querySelector('thead'); const top=h3.offsetTop+h3.offsetHeight, lab=t.offsetTop+thd.offsetHeight-4-13;
