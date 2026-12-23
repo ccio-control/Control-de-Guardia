@@ -610,7 +610,8 @@ const COLLS=['plan','prog','niton','ruta','bal','cfg','obs','dia','sost','pre','
 const ST={mode:'local', db:null, d:lget('ccio4-cache',{plan:{},prog:{},niton:{},ruta:{},bal:{},cfg:{},obs:{},dia:{},sost:{},pre:{},cum:{},snap:{}})};
 for(const c of COLLS) if(!ST.d[c]) ST.d[c]={};
 const chains={};
-function cacheLocal(){ lset('ccio4-cache',ST.d); }
+let cacheT=null; function cacheLocal(){ clearTimeout(cacheT); cacheT=setTimeout(()=>lset('ccio4-cache',ST.d),1500); }   // copia local agrupada (no en cada cambio)
+window.addEventListener('pagehide',()=>{ if(cacheT){ clearTimeout(cacheT); lset('ccio4-cache',ST.d); } });
 const isNet=e=>!!e&&(e.code==='unavailable'||/fetch|network|timeout|load failed|aborted/i.test(String(e.code||e.message||e)));
 let PEND=lget('ccio-pend',{});   // cambios hechos sin conexión, por subir: {"coll/id": data | null(borrar)}
 const okTxt=()=>AUTH&&!AUTH.edit?'Solo lectura · en línea':'Supabase · en línea';
@@ -715,6 +716,16 @@ async function initSupabase(cf){
   scheduleRender(true);
   if(!(await loadAll())){ const t=setInterval(async()=>{ if(await loadAll()) clearInterval(t); },30000); }
   setInterval(()=>{ if(Object.keys(PEND).length) flushPend(); },20000);
+  // respaldo: cada 20 s trae solo lo que cambió (por si la red de la empresa corta el tiempo real de Supabase)
+  { let lastAt=new Date(Date.now()-180000).toISOString(), busy=false;
+    setInterval(async()=>{ if(busy||document.hidden) return; busy=true;
+      try{ const desde=new Date(Date.parse(lastAt)-120000).toISOString();
+        const {data,error}=await sb.from(T).select('coll,id,data,updated_at').gt('updated_at',desde).order('updated_at').limit(500);
+        if(!error&&data&&data.length){ let ch=false, cs=new Set();
+          for(const r of data){ if(r.updated_at>lastAt) lastAt=r.updated_at; if(!ST.d[r.coll]||PEND[r.coll+'/'+r.id]!==undefined) continue;
+            if(JSON.stringify(ST.d[r.coll][r.id])===JSON.stringify(r.data)) continue; ST.d[r.coll][r.id]=r.data; ch=true; cs.add(r.coll); }
+          if(ch){ cacheLocal(); cs.forEach(c=>applyRemote(c)); scheduleRender(true); } } }
+      catch(e){} finally{ busy=false; } },20000); }
   window.addEventListener('online',()=>{ loadAll(); });
   let subs=0;
   sb.channel('ccio-'+T).on('postgres_changes',{event:'*',schema:'public',table:T},pl=>{
